@@ -36,7 +36,7 @@ public:
 
     ~Authorization();
 
-    Q_INVOKABLE AuthStatus authorize(const QString &login, const QString &password);
+    Q_INVOKABLE AuthStatus authorize(const QString &password, const QString &DBHashpassword);
 
     int getRightsToModule(int moduleNumber);
 

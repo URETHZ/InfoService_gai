@@ -34,7 +34,7 @@ bool LibsLoader::loadModule(QString dllName) {
         QString path = libsPath + "\\" + dllName;
         QLibrary *lib = new QLibrary(path, this);
         if (!lib->load()) {
-            QString err = lib->errorString();
+            m_error = lib->errorString();
             delete lib;
             return false;
         }

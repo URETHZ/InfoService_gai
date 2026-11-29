@@ -28,11 +28,11 @@ Page {
 
     // Сюда придёт клик по любому листу меню
     function openModule(node) {
-        if(LibsLoader.loadModule(node.dll_name, node.func_name, node.menu_id)){
-            LibsLoader.runModuleFunction();
+        if(LibsLoader.loadModule(node.dll_name)){
+            LibsLoader.runModuleFunction(node.dll_name, node.func_name, node.menu_id);
         }
         else{
-            errorText.text = "● модуль не найден."
+            errorText.text = "● Ошибка: "+ LibsLoader.error() ? LibsLoader.error():"незвестная ошибка"
         }
     }
 

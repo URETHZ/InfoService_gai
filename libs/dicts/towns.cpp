@@ -54,14 +54,14 @@ public:
         return false;
     }
     static void callback (void* user, int requestId,
-                  const QVariantList &rows, const char *error) {
+                const QVariantList &rows, const char *error) {
         CityModule* self = static_cast<CityModule*>(user);
-        if (error) {
+        if (!error) {
             self->setModelData(rows);
             self->loadData();
         }
         else {
-
+            self->setError(error);
         }
         return;
     }
