@@ -52,12 +52,10 @@ Context createContext(int uR, ExecuteQueryFn eQ, CancelRequestsFn cR) {
     return ctx;
 }
 // Выполняем из обработчика метод создания объекта - результат передаем в контекст окна
-QObject* LibsLoader::runMouduleFunc(QString dllName, QString funcName, int menu_id) {
-
+QObject* LibsLoader::runMouduleFunction(QString dllName, QString funcName, int menu_id) {
     QLibrary *lib = loaded.value(dllName);
     typedef void* (*CreateFunc)(Context);
     CreateFunc createModule = (CreateFunc)lib->resolve(funcName.toUtf8());
-
     if (createModule) {
         // Получаем права,выданные на данный модуль
         int rights = Authorization::instance().getRightsToModule(menu_id);

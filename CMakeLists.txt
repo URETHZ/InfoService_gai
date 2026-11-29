@@ -76,6 +76,8 @@ qt_add_qml_module(appGai
         src/server/databaseWorker.h
         src/server/databaseWorker.cpp
         src/include/moduleAPI.h
+        src/server/queryManager.cpp
+        src/server/queryManager.h
 )
 # ВНИМАНИЕ: IDictionaryBackend.h и tableModel_Dictionary.h здесь НЕ указываем —
 # они уходят в модуль, иначе moc/vtable продублируются в exe и dll.

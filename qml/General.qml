@@ -29,7 +29,14 @@ Page {
     // Сюда придёт клик по любому листу меню
     function openModule(node) {
         if(LibsLoader.loadModule(node.dll_name)){
-            LibsLoader.runModuleFunction(node.dll_name, node.func_name, node.menu_id);
+            var lib = LibsLoader.runModuleFunction(node.dll_name, node.func_name, node.menu_id);
+            if(lib)
+            {
+
+            }
+            else{
+                errorText.text = "● Ошибка: "+ LibsLoader.error() ? LibsLoader.error():"незвестная ошибка"
+            }
         }
         else{
             errorText.text = "● Ошибка: "+ LibsLoader.error() ? LibsLoader.error():"незвестная ошибка"

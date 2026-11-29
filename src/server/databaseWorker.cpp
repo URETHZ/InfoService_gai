@@ -17,7 +17,6 @@ void DatabaseWorker::initConnection(const QString &role, const QString &password
         emit DatabaseWorker::connectionFailed("Не удалось подключиться к серверу БД.");
     }
 }
-
 // 2. Выполнение запроса (вызывается в фоновом потоке)
 void DatabaseWorker::executeSelect(int requestId, const QString &role, const QString &sql, const QVariantMap &params) {
     // Получаем соединение ДЛЯ ЭТОГО ПОТОКА (контроллер сделает это автоматически)
