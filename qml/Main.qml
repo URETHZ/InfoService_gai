@@ -17,4 +17,25 @@ ApplicationWindow {
         // При запуске программы показываем экран логина
         initialItem: "LoginScreen.qml"
     }
+
+    Item {
+        id:pageList
+        readonly property var pageMapping: ({
+            85: "modules/dict/DictionaryPage.qml",          // Справочники
+            73: "DtpPage.qml",                 // ДТП
+            75: "MileageReportPage.qml",       // Автомобили с пробегом
+            84: "OverdueInspectionPage.qml",   // Просроченный техосмотр
+            87: "StolenCarsPage.qml",          // Угнанные автомобили
+            88: "RightHandCarsPage.qml",       // Автомобили с правым рулём
+            74: "AboutPage.qml",               // О программе
+            76: "HelpPage.qml",                // Содержание
+            80: "SettingsPage.qml",            // Настройка
+            81: "ChangePasswordPage.qml"       // Сменить пароль
+        })
+
+        // Функция получения пути
+        function getPagePath(menuId) {
+            return pageMapping[menuId] || "modules/DefaultPage.qml"
+        }
+    }
 }

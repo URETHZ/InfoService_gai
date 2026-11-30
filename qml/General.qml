@@ -32,14 +32,20 @@ Page {
             var lib = LibsLoader.runModuleFunction(node.dll_name, node.func_name, node.menu_id);
             if(lib)
             {
-
+                const comp = Qt.createComponent(pageList.getPagePath(node.menu_id))
+                if (comp.status !== Component.Ready) {
+                    console.error(comp.errorString())
+                    return
+                }
+                const obj = comp.createObject(generalStack, {controller: lib})
+                generalStack.replace(obj)
             }
             else{
-                errorText.text = "● Ошибка: "+ LibsLoader.error() ? LibsLoader.error():"незвестная ошибка"
+                errorText.text = "● Ошибка: "+ LibsLoader.error ? LibsLoader.error:"незвестная ошибка"
             }
         }
-        else{
-            errorText.text = "● Ошибка: "+ LibsLoader.error() ? LibsLoader.error():"незвестная ошибка"
+        else {
+            errorText.text = "● Ошибка: "+ LibsLoader.error ? LibsLoader.error: "незвестная ошибка"
         }
     }
 

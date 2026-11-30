@@ -7,6 +7,7 @@
 #include <QtQml/qqmlregistration.h>
 #include <QAbstractItemModel>
 #include "moduleAPI.h"
+#include "defenitions.h"
 
 // контракт для .dll модулей, реализущих работу со справочниками
 class IDictionaryBackend : public QObject {
@@ -30,7 +31,7 @@ public:
     bool canDelete() const {
         return (context.userRights & 8 ) != 0;
     }
-    virtual void loadData() = 0;
+    Q_INVOKABLE virtual void loadData() = 0;
 
     Q_INVOKABLE virtual bool addRow(const QVariantMap &values) = 0;
     Q_INVOKABLE virtual bool editRow(int row, const QVariantMap &values) = 0;

@@ -2,7 +2,7 @@
 #define LIBSLOADER_H
 
 #include <QObject>
-#include <QString>
+#include <QVariant>
 #include <QHash>
 #include <QtQml/qqmlregistration.h>
 #include <QLibrary>
@@ -23,7 +23,7 @@ public:
     static LibsLoader* create(QQmlEngine *, QJSEngine *);
     bool isLoaded(QString dllName);
     Q_INVOKABLE bool loadModule(QString dllName);
-    Q_INVOKABLE QObject* runMouduleFunction(QString dllName, const QString funcName, int menu_id);
+    Q_INVOKABLE QObject* runModuleFunction(QString dllName, const QString funcName, int menu_id);
     QString error() const { return m_error; }
 signals:
     void errorChanged();

@@ -1,18 +1,20 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Gai
 
 Page {
-    anchors.fill: true
     property var controller
-    property string pageTitle: "Справочник"
+
+    Component.onCompleted: {
+            if (controller) controller.loadData()
+        }
 
     header: ToolBar {
         RowLayout {
-            Label { text: pageTitle; font.bold: true }
-            Item { Layout.fillWidth: true }
-            Button { text: "Добавить"; onClicked: controller.addNew() }
-            Button { text: "Удалить"; onClicked: controller.deleteCurrent() }
+            Button { text: "Добавить"; onClicked: controller.addRow() }
+            Button { text: "Удалить"; onClicked: controller.removeRow() }
+            Button { text: "Изменить"; onClicked: controller.editRow(1, {}) }
         }
     }
     // Таблица для отображения данных
@@ -25,10 +27,11 @@ Page {
             implicitWidth: 150
             implicitHeight: 30
             border.color: "#333"
+            //color: "trancparent"
             Text {
                 text: display // QML автоматически берет данные из модели
                 anchors.centerIn: parent
-                color: "white"
+                color: "blue"
             }
         }
     }

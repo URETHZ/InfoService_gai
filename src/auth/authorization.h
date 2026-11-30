@@ -2,10 +2,9 @@
 #define AUTHORIZATION_H
 
 #include <QObject>
-#include <QString>
+#include <QVariant>
 #include <QHash>
 #include <QtQml/qqmlregistration.h>
-#include "DatabaseWorker.h"
 
 class QQmlEngine;
 class QJSEngine;
@@ -17,8 +16,6 @@ class Authorization : public QObject {
 
     Q_PROPERTY(QVariantList menuTree READ menuTree NOTIFY menuTreeChanged)
     Q_PROPERTY(QString currentLogin READ currentLogin NOTIFY currentLoginChanged)
-private:
-    void shutdown();
 public:
     enum AuthStatus {
         OK = 0,
@@ -32,49 +29,47 @@ public:
 
     static Authorization& instance();
     static Authorization* create(QQmlEngine *, QJSEngine *);
-    void closeAsyncConnection();
-
-    ~Authorization();
-
-    Q_INVOKABLE AuthStatus authorize(const QString &password, const QString &DBHashpassword);
-
-    int getRightsToModule(int moduleNumber);
-
-    Q_INVOKABLE bool haveRightsToModule(int moduleNumber, int type); // 1 - r , 2 - w, 4 - e, 8 - d
-
-    Q_INVOKABLE void initConnectionAsync(const QString &ip, int port);
-
-    void executeSelectQueryAsync(int requestId, const QString &sql, const QVariantMap &params);
-
-    Q_INVOKABLE void takePassword(int requestId, const QVariantMap &params);
-
-    Q_INVOKABLE void takeMenuList(int requestId);
-
-    Q_INVOKABLE void takeRights(int requestId, const QVariantMap &params);
-
-    Q_INVOKABLE void setMenuList(const QVariantList &data);
-
-    Q_INVOKABLE void setRights(const QVariantList &data);
 
     QVariantList menuTree() const { return m_menuTree; }
 
     QString currentLogin() const { return m_currentLogin; }
 
+    static void executeCallback(void *user, int requestId,
+                                const QVariantList &rows, const char *error);
+    static void onConnectCheckResult(void* user, int requestId, const QVariantList &rows, const char* error);
+
+    int getRightsToModule(int moduleNumber);
+
+    int executeQueryAsync(const QString &sql, const QVariantMap &params);
+
+    Q_INVOKABLE AuthStatus authorize(const QString &password, const QString &DBHashpassword);
+
+    Q_INVOKABLE bool haveRightsToModule(int moduleNumber, int type); // 1 - r , 2 - w, 4 - e, 8 - d
+
+    Q_INVOKABLE int initConnectionAsync();
+
+    Q_INVOKABLE int takePassword(const QVariantMap &params);
+
+    Q_INVOKABLE int takeMenuList();
+
+    Q_INVOKABLE int takeRights(const QVariantMap &params);
+
+    Q_INVOKABLE void setMenuList(const QVariantList &data);
+
+    Q_INVOKABLE void setRights(const QVariantList &data);
+
 signals:
+    void queryFinished(int requestId, const QVariantList& data);
+    void queryError(int requestId, const QString& error);
     void connectionSuccess();
     void connectionFailed(const QString &error);
-    void queryFinished(int requestId, const QVariantList &data);
-    void queryError(int requestId, const QString &error);
     void menuTreeChanged();
     void currentLoginChanged();
 private:
-    explicit Authorization(QObject *parent = nullptr);
-
+    explicit Authorization(QObject *parent = nullptr) {}
     QString m_currentLogin = "";
     QVariantList m_menuTree;
     QHash<int, int> userRights; // id_menu + битовая маска прав
-    QThread *m_dbThread;
-    DatabaseWorker *m_dbWorker;
 };
 
 #endif

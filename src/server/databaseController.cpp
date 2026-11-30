@@ -1,6 +1,7 @@
 #include "databaseController.h"
 #include <QSqlDatabase>
 #include <QThread>
+#include <QVariant>
 
 
 DataBaseController& DataBaseController::instance() {
@@ -50,13 +51,16 @@ bool DataBaseController::ConnectToDB(const QString &user)
 
 // Универсальный метод для установки соединений
 bool DataBaseController::setNamedConnection(const QString &user, const QString &userPswd, const QString &ip, int port) {
-    // Если таких соедиений еще нет:
-    closeConnectionByName(user);
+    bool opened = DataBaseController::instance().getConnectionByName(user).isOpen(),
+         valid = DataBaseController::instance().getConnectionByName(user).isValid();
+
+    if(opened && valid) { return true; }
+
+    DataBaseController::instance().closeConnectionByName(user);
+
     DataBaseController::instance().addDatabaseName(user);
-    // Устанавлививаем параметры
     DataBaseController::instance().setConnectionParams(user, userPswd, ip, port);
-    if (DataBaseController::instance().ConnectToDB(user)) return true;
-    return false;
+    return DataBaseController::instance().ConnectToDB(user);
 }
 
 // Поиск соединения по ключу, если такого нету, возвращает  пустой объект
@@ -70,6 +74,19 @@ void DataBaseController::closeConnectionByName(const QString &user)
     if(connections.contains(name)){
         connections.take(name).close();
         QSqlDatabase::removeDatabase(name);
+    }
+}
+void DataBaseController::closeThreadConnections() {
+    QThread *currentThread = QThread::currentThread();
+    QString threadIdStr = QString::number(reinterpret_cast<quintptr>(currentThread));
+
+    // Проходим по всем соединениям и ищем те, что принадлежат текущему потоку
+    for (const QString &name : connections.keys()) {
+        if (name.endsWith(threadIdStr)) {
+            connections.value(name).close();
+            connections.remove(name);
+            QSqlDatabase::removeDatabase(name);
+        }
     }
 }
 

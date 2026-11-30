@@ -22,32 +22,41 @@ public:
         return m_headers.size();
     }
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override {
-        if (!index.isValid() || index.row() >= m_data.size()) return QVariant();
-
-        // Если QML просит отображаемый текст
-        if (role == Qt::DisplayRole) {
-            QString header = m_headers.at(index.column());
-            return m_data.at(index.row()).toMap().value(header);
-        }
-
-        // Если QML просит данные по имени роли (например, model.name)
-        if (role == Qt::UserRole) {
-            QString header = m_headers.at(index.column());
-            return m_data.at(index.row()).toMap().value(header);
-        }
-        return QVariant();
-    }
-
-    // Возвращаем имена колонок (чтобы QML знал, к чему обращаться)
+    // Заменяем метод roleNames()
     QHash<int, QByteArray> roleNames() const override {
         QHash<int, QByteArray> roles;
-        // Мы используем одну универсальную роль, а имя колонки берем из заголовков
-        // В QML это будет выглядеть как model[roleName]
+
+        // ОБЯЗАТЕЛЬНО: добавляем базовую роль DisplayRole
+        roles[Qt::DisplayRole] = "display";
+
+        // Кастомные роли для каждой колонки
         for (int i = 0; i < m_headers.size(); ++i) {
             roles[Qt::UserRole + i] = m_headers[i].toUtf8();
         }
         return roles;
+    }
+
+    // Упрощаем метод data()
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override {
+        if (!index.isValid() || index.row() >= m_data.size()) return QVariant();
+
+        int col = -1;
+
+        // Для DisplayRole берём колонку из index
+        if (role == Qt::DisplayRole) {
+            col = index.column();
+        }
+        // Для кастомных ролей (UserRole + 0, UserRole + 1...) используем роль как индекс
+        else if (role >= Qt::UserRole) {
+            col = role - Qt::UserRole;
+        }
+
+        if (col >= 0 && col < m_headers.size()) {
+            QString header = m_headers.at(col);
+            return m_data.at(index.row()).toMap().value(header);
+        }
+
+        return QVariant();
     }
 
     // Заголовки для отображения в шапке таблицы

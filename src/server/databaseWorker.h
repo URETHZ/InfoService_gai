@@ -2,31 +2,30 @@
 #define DATABASEWORKER_H
 
 #include <QObject>
-#include <QString>
-#include <QVariantList>
-#include <QVariantMap>
+#include <QVariant>
 #include <qsqlerror.h>
 #include <QSqlRecord>
+#include "databaseController.h"
 
 class DatabaseWorker : public QObject {
     Q_OBJECT
 public:
     explicit DatabaseWorker(QObject *parent = nullptr) : QObject(parent) {}
-    bool isConnectionAlive(const QString &role);
     ~DatabaseWorker();
-
 public slots:
-    // 1. Инициализация подключения (вызывается в фоновом потоке)
-    void initConnection(const QString &role, const QString &password, const QString &ip, int port);
-
-    // 2. Выполнение запроса (вызывается в фоновом потоке)
-    void executeSelect(int requestId, const QString &role, const QString &sql, const QVariantMap &params);
+    void executeQuery(int requestId, const QString &role, const QString &password, const QString &sql,
+                      const QVariantMap &params, const QString &ip, int port);
 
     void closeConnection(const QString &role);
+    void closeAllConnections() {
+        DataBaseController::instance().closeThreadConnections();
+    }
 signals:
     void connectionSuccess();
     void connectionFailed(const QString &error);
     void queryFinished(int requestId, const QVariantList &data);
     void queryError(int requestId, const QString &error);
+private:
+    bool initConnection(const QString &role, const QString &password, const QString &ip, int port);
 };
 #endif // DATABASEWORKER_H

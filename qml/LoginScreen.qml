@@ -7,6 +7,8 @@ import Gai
 // Страница авторизации
 Page {
     id: authFrame
+    property int idExecutePassword: 0
+    property int idConnection: 0
 
     // Первое подключение - когда включаем приложение
     Component.onCompleted:  {
@@ -15,7 +17,7 @@ Page {
         mainFrame.minimumWidth = 350
         statusConnFrame.visible = true
         statusConnFrame.setText = "Подключение..."
-        Authorization.initConnectionAsync(AppSettings.serverIp, AppSettings.serverPort)
+        idConnection = Authorization.initConnectionAsync()
     }
 
     // Когда возвращаемся из настроек
@@ -26,7 +28,7 @@ Page {
 
         statusConnFrame.visible = true
         statusConnFrame.setText = "Подключение..."
-        Authorization.initConnectionAsync(AppSettings.serverIp, AppSettings.serverPort)
+        idConnection = Authorization.initConnectionAsync()
     }
 
     Timer {
@@ -40,6 +42,8 @@ Page {
         target: Authorization
         property bool firstQuery: false
         property bool secondQuery: false
+        property int idExecuteMenuList: 0
+        property int idExecuteRights: 0
 
         function onConnectionSuccess() {
             statusConnFrame.setText = "Подключено"
@@ -51,22 +55,27 @@ Page {
             statusConnFrame.setText = error + " Переподключение..."
             statusConnFrame.isOnline = false
             statusConnFrame.visible = true
-            Authorization.initConnectionAsync(AppSettings.serverIp, AppSettings.serverPort);
+            idConnection = Authorization.initConnectionAsync();
         }
 
         function onQueryFinished(requestId, data) {
             switch (requestId)
             {
-            case 1000:
+            case idConnection:
+                statusConnFrame.setText = "Подключено"
+                statusConnFrame.isOnline = true
+                hideStatusTimer.restart()
+                break
+            case idExecutePassword:
                 var hashFromDb = data?.[0]?.password ?? ""
                 loginBtn.isProcessing = false
                 switch (Authorization.authorize(password.text, hashFromDb))
                 {
                 case 0:
                     // Загружаем описание меню
-                    Authorization.takeMenuList(500)
+                    idExecuteMenuList = Authorization.takeMenuList()
                     // Загружаем права доступа.
-                    Authorization.takeRights(400, {":login" : login.text} )
+                    idExecuteRights = Authorization.takeRights({":login" : login.text} )
                     break
                 case 1:
                     errorLabel.text = "Неверный логин"
@@ -91,7 +100,7 @@ Page {
                     break
                 }
             break
-            case 500:
+            case idExecuteMenuList:
                 Authorization.setMenuList(data)
                 firstQuery = true
                 if (secondQuery){
@@ -99,7 +108,7 @@ Page {
                 }
 
                 break
-            case 400:
+            case idExecuteRights:
                 Authorization.setRights(data)
                 secondQuery = true
                 if (firstQuery){
@@ -109,8 +118,16 @@ Page {
             }
         }
         function onQueryError(requestId, error) {
-            errorLabel.text = "["+requestId+"]: " + error
-            loginBtn.isProcessing = false
+            switch(requestId){
+            case(idConnection):
+
+                break
+            default:
+                errorLabel.text = "["+requestId+"]: " + error
+                loginBtn.isProcessing = false
+            }
+
+
         }
 
     }
@@ -432,7 +449,7 @@ Page {
 
                         loginBtn.isProcessing = true
 
-                        Authorization.takePassword(1000, {":login" : login.text})
+                        idExecutePassword = Authorization.takePassword({":login" : login.text})
                     }
                 }
             }

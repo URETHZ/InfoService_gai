@@ -5,10 +5,13 @@
 #include <QtSql/QSqlError>
 #include <QCoreApplication>
 #include <QThread>
+#include <QJSEngine>
+
 #include "appSettings.h"
 #include "authorization.h"
 #include "hexByArgon2.h"
-#include <QJSEngine>
+#include "queryManager.h"
+#include "defenitions.h"
 
 // Метод авторизации после запроса в БД
 Authorization::AuthStatus Authorization::authorize(const QString &password, const QString &DBHashpassword) {
@@ -41,25 +44,6 @@ int Authorization::getRightsToModule(int moduleNumber) {
     return userRights.value(moduleNumber, 0);
 }
 
-// Конструктор для инициализации потоков и сигналов
-Authorization::Authorization(QObject *parent) : QObject(parent) {
-    m_dbThread = new QThread(this);
-    // Создаем воркер (пока он в главном потоке)
-    m_dbWorker = new DatabaseWorker();
-
-    // воркер в фоновый поток
-    m_dbWorker->moveToThread(m_dbThread);
-    // подписка на уведомления от фонового потока
-    connect(m_dbWorker, &DatabaseWorker::queryFinished, this, &Authorization::queryFinished);
-    connect(m_dbWorker, &DatabaseWorker::queryError, this, &Authorization::queryError);
-    connect(m_dbWorker, &DatabaseWorker::connectionSuccess, this, &Authorization::connectionSuccess);
-    connect(m_dbWorker, &DatabaseWorker::connectionFailed, this, &Authorization::connectionFailed);
-    // Безопасное удаление воркера при завершении потока
-    connect(m_dbThread, &QThread::finished, m_dbWorker, &QObject::deleteLater);
-    // Сносим все соединения если уже вышли из программы
-    connect(qApp, &QCoreApplication::aboutToQuit, this, &Authorization::shutdown);
-}
-
 // Singleton
 Authorization& Authorization::instance() {
     static Authorization auth;
@@ -72,59 +56,79 @@ Authorization *Authorization::create(QQmlEngine *, QJSEngine *)
     QJSEngine::setObjectOwnership(&instance(), QJSEngine::CppOwnership);
     return &instance();
 }
-
-Authorization::~Authorization() {
-    if (m_dbThread->isRunning()) closeAsyncConnection();
-    m_dbThread->quit();
-    m_dbThread->wait();
-}
 // Устнановка соединеня с БД для окна авторизации
 
-void Authorization::initConnectionAsync(const QString &ip, int port) {
-    m_dbThread->start();
-    QMetaObject::invokeMethod(m_dbWorker, "initConnection", Qt::QueuedConnection,
-                              Q_ARG(QString, "gai_app_role"),
-                              Q_ARG(QString, "h4fr1sdpcg4s33"),
-                              Q_ARG(QString, ip),
-                              Q_ARG(int, port)
-                              );
+int Authorization::initConnectionAsync() {
+    return QueryManager::instance().execute(
+                    SYSTEMSHEMA,
+                    "SELECT 1",
+                    {},
+                    &Authorization::onConnectCheckResult,
+                    this,
+                    AppSettings::instance().serverIp(),
+                    AppSettings::instance().serverPort()
+                    );
+}
+
+void Authorization::onConnectCheckResult(void* user, int requestId, const QVariantList &rows, const char* error) {
+    Authorization* self = static_cast<Authorization*>(user);
+    if (error) {
+        emit self->connectionFailed(QString::fromUtf8(error));
+    } else {
+        emit self->connectionSuccess();
+    }
 }
 
 // Вызов SQL выражения в потоке
-void Authorization::executeSelectQueryAsync(int requestId, const QString &sql, const QVariantMap &params) {
-    // Отправляем запрос в фоновый поток
-    QMetaObject::invokeMethod(m_dbWorker, "executeSelect", Qt::QueuedConnection,
-                              Q_ARG(int, requestId),
-                              Q_ARG(QString, "gai_app_role"),
-                              Q_ARG(QString, sql),
-                              Q_ARG(QVariantMap, params)
-                              );
+int Authorization::executeQueryAsync(const QString &sql, const QVariantMap &params) {
+    return QueryManager::instance().execute(
+            SYSTEMSHEMA,
+            sql,
+            params,
+            &Authorization::executeCallback,
+            this,
+            AppSettings::instance().serverIp(),
+            AppSettings::instance().serverPort()
+            );
 }
 
-void Authorization::takePassword(int requestId, const QVariantMap &params) {
-    Authorization::executeSelectQueryAsync(requestId,
+// Результат SQL-запросов
+void Authorization::executeCallback(void *user, int requestId,
+                            const QVariantList &data, const char *error) {
+    Authorization* self = static_cast<Authorization*>(user);
+    if (error != nullptr) {
+        emit self->queryError(requestId, QString::fromUtf8(error));
+    } else {
+        emit self->queryFinished(requestId, data);
+    }
+}
+
+int Authorization::takePassword(const QVariantMap &params) {
+    return Authorization::executeQueryAsync(
                                         "SELECT password "
                                         "FROM \"systemval\".users "
                                         "WHERE username = :login", params);
 }
 
-void Authorization::takeMenuList(int requestId) {
-    Authorization::executeSelectQueryAsync(requestId,
-                                                                     "SELECT * FROM systemval.menu ORDER BY parent_id, sort_order", {});
+int Authorization::takeMenuList() {
+    return Authorization::executeQueryAsync("SELECT * FROM systemval.menu ORDER BY parent_id, sort_order", {});
 }
 
-void Authorization::takeRights(int requestId, const QVariantMap &params) {
-    Authorization::executeSelectQueryAsync(requestId,
-                                                                     "SELECT r.menu_id, "
-                                                                     "COALESCE(r.r, false) AS r,"
-                                                                     "COALESCE(r.w, false) AS w, "
-                                                                     "COALESCE(r.e, false) AS e, "
-                                                                     "COALESCE(r.d, false) AS d "
-                                                                     "FROM systemval.rights AS r "
-                                                                     "RIGHT JOIN systemval.users AS u ON r.user_id = u.user_id "
-                                                                     "WHERE u.username = :login ", params);
+int Authorization::takeRights(const QVariantMap &params) {
+
     m_currentLogin = params.value(":login").toString();
     emit currentLoginChanged();
+
+    return Authorization::executeQueryAsync(
+                                         "SELECT r.menu_id, "
+                                         "COALESCE(r.r, false) AS r,"
+                                         "COALESCE(r.w, false) AS w, "
+                                         "COALESCE(r.e, false) AS e, "
+                                         "COALESCE(r.d, false) AS d "
+                                         "FROM systemval.rights AS r "
+                                         "RIGHT JOIN systemval.users AS u ON r.user_id = u.user_id "
+                                         "WHERE u.username = :login ", params);
+
 }
 
 static QVariantMap buildNode(int id,
@@ -169,18 +173,4 @@ void Authorization::setRights(const QVariantList &data) {
         if (query.value("d").toBool()) mask |= 8; // Delete
         userRights.insert(query.value("menu_id").toInt(), mask);
     }
-}
-
-void Authorization::closeAsyncConnection() {
-    QMetaObject::invokeMethod(m_dbWorker, "closeConnection" , Qt::QueuedConnection,
-                               Q_ARG(QString, "gai_app_role"));
-}
-
-void Authorization::shutdown() {
-    if (!m_dbThread->isRunning())
-        return;
-
-    m_dbThread->quit();
-    if (!m_dbThread->wait(6000))
-        qWarning() << "DB thread did not stop in time";
 }

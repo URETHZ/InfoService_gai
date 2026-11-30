@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QObject>
-#include <QString>
+#include <QVariant>
 #include <QtQml/qqmlregistration.h>
 class QQmlEngine;
 class QJSEngine;

@@ -8,29 +8,23 @@
 #include "databaseWorker.h"
 #include <QDebug>
 
-// 1. Инициализация подключения (вызывается в фоновом потоке)
-void DatabaseWorker::initConnection(const QString &role, const QString &password, const QString &ip, int port) {
+bool DatabaseWorker::initConnection(const QString &role, const QString &password, const QString &ip, int port) {
     bool tryConn = DataBaseController::instance().setNamedConnection(role, password, ip, port);
     if (tryConn) {
         emit DatabaseWorker::connectionSuccess();
+        return true;
     } else {
         emit DatabaseWorker::connectionFailed("Не удалось подключиться к серверу БД.");
+        return false;
     }
 }
-// 2. Выполнение запроса (вызывается в фоновом потоке)
-void DatabaseWorker::executeSelect(int requestId, const QString &role, const QString &sql, const QVariantMap &params) {
-    // Получаем соединение ДЛЯ ЭТОГО ПОТОКА (контроллер сделает это автоматически)
+void DatabaseWorker::executeQuery(int requestId, const QString &role, const QString &password, const QString &sql
+                                  , const QVariantMap &params, const QString &ip, int port) {
+    if (!DatabaseWorker::initConnection(role, password, ip, port)) {
+        emit queryError(requestId, "Не удается установить cоединение.");
+        return;
+    }
     QSqlDatabase db = DataBaseController::instance().getConnectionByName(role);
-    if(!db.isValid()) {
-        emit queryError(requestId, "Соединение не установлено");
-        return;
-    }
-    if (!isConnectionAlive(role)) {
-        emit queryError(requestId, "Потеряно cоединение");
-        emit connectionFailed("Потеряно соединение с БД");
-        return;
-    }
-
     QSqlQuery query(db);
     query.prepare(sql);
 
@@ -59,12 +53,6 @@ void DatabaseWorker::executeSelect(int requestId, const QString &role, const QSt
 
 void DatabaseWorker::closeConnection(const QString &role) {
     DataBaseController::instance().closeConnectionByName(role);
-}
-
-bool DatabaseWorker::isConnectionAlive(const QString &role) {
-    QSqlDatabase db = DataBaseController::instance().getConnectionByName(role);
-    QSqlQuery query(db);
-    return query.exec("SELECT 1");
 }
 DatabaseWorker::~DatabaseWorker() {
     DataBaseController::instance().closeConnectionByName("gai_app_role");

@@ -1,13 +1,22 @@
 #include "libsLoader.h"
 #include "authorization.h"
+#include "queryManager.h"
 #include "moduleAPI.h"
+#include "appSettings.h"
 #include <QDir>
 #include <QJSEngine>
 
-// Анонимное пространство имен — функции видны ТОЛЬКО в этом файле
 namespace {
-    int executeQueryImpl(void *app, const char *sql, const QVariantMap *params, ResultFn callback, void *user) {
-        return 1;
+    int executeQueryImpl(void *app, const char *sql, const QVariantMap *params, ResultFn callback, const char* user) {
+        return QueryManager::instance().execute(
+            user,
+            QString::fromUtf8(sql),
+            *params,
+            callback,
+            app,
+            AppSettings::instance().serverIp(),
+            AppSettings::instance().serverPort()
+            );
     }
 
     void cancelRequestsImpl(void *app, void *user) {
@@ -43,16 +52,8 @@ bool LibsLoader::loadModule(QString dllName) {
     return true;
 }
 
-Context createContext(int uR, ExecuteQueryFn eQ, CancelRequestsFn cR) {
-    Context ctx = {
-        uR,
-        eQ,
-        cR
-    };
-    return ctx;
-}
 // Выполняем из обработчика метод создания объекта - результат передаем в контекст окна
-QObject* LibsLoader::runMouduleFunction(QString dllName, QString funcName, int menu_id) {
+QObject* LibsLoader::runModuleFunction(QString dllName, QString funcName, int menu_id) {
     QLibrary *lib = loaded.value(dllName);
     typedef void* (*CreateFunc)(Context);
     CreateFunc createModule = (CreateFunc)lib->resolve(funcName.toUtf8());
@@ -60,7 +61,7 @@ QObject* LibsLoader::runMouduleFunction(QString dllName, QString funcName, int m
         // Получаем права,выданные на данный модуль
         int rights = Authorization::instance().getRightsToModule(menu_id);
 
-        Context ctx = createContext(rights, executeQueryImpl, cancelRequestsImpl);
+        Context ctx = { rights, executeQueryImpl, cancelRequestsImpl };
         // Получаем void* и приводим его к нашему интерфейсу
         void* rawPtr = createModule(ctx);
 

@@ -3,9 +3,7 @@
 
 #include <QHash>
 #include <QObject>
-#include <QString>
-#include <QVariantList>
-#include <QVariantMap>
+#include <QVariant>
 #include <qsqlerror.h>
 #include <QSqlRecord>
 #include "moduleAPI.h"
@@ -15,13 +13,13 @@ class QueryManager : public QObject {
     Q_OBJECT
 public:
     static QueryManager& instance();
-
-    // Метод, который вызывают и DLL, и Authorization
-    int execute(const QString& role, const QString& sql, const QVariantMap& params, ResultFn callback, void* user);
-
+    int execute(const QString& role, const QString& sql, const QVariantMap& params,
+                ResultFn callback, void* user, const QString& ip, int port);
+    ~QueryManager();
 private:
     QueryManager();
     void shutdown();
+    void closeAsyncConnections();
     QThread* m_dbThread;
     DatabaseWorker* m_dbWorker;
 

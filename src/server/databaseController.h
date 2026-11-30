@@ -2,6 +2,7 @@
 #define DATABASECONTROLLER_H
 #define DATABASE_NAME "gai_db"
 #include <QSqlDatabase>
+#include <QVariant>
 #include <QSqlQuery>
 
 
@@ -26,6 +27,7 @@ public:
     QSqlDatabase getConnectionByName(const QString &user);
 
     void closeConnectionByName(const QString &user);
+    void closeThreadConnections();
     bool isOpenConnection(const QString &user) { return connections.value(getConnNameByUsername(user)).isOpen(); }
     QString getConnNameByUsername(const QString &user);
 

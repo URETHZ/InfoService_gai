@@ -1,7 +1,7 @@
 //#include "moduleAPI.h"
 #include "IDictionaryBackend.h"
 #include "tableModel_Dictionary.h"
-#include <QString>
+#include <QVariant>
 
 MODULE_EXPORT int moduleApiVersion()
 {
@@ -9,66 +9,74 @@ MODULE_EXPORT int moduleApiVersion()
 }
 
 class CityModule : public IDictionaryBackend {
+
 public:
-    CityModule(Context& ctx) : IDictionaryBackend(ctx) ,
-        m_model(std::make_unique<TableModel_Dictionary>())
-    {
-        loadData();
-    }
+    CityModule(Context ctx) : IDictionaryBackend(ctx) ,
+        m_model(std::make_unique<TableModel_Dictionary>()) { }
 
     QAbstractItemModel* model() const override {
         return m_model.get();
     }
     Q_INVOKABLE bool addRow(const QVariantMap &values) override {
-        const QString insertStr = "INSERT INTO mainschenma.towns (\"Название\") VALUES (:value);";
+        const QString insertStr = "INSERT INTO maindatabase.Город (Название) VALUES (:value);";
         QVariantMap params;
-        QString val = "\'";
-        val.append(values.value("Название").toString());
-        val.append("\'");
+        QString val = values.value("Название").toString();
         params.insert(":value", val);
 
-        int id = getContext().executeQuery(this, insertStr.toUtf8(), &params, &CityModule::callback, this);
+        QByteArray sqlUtf8 = insertStr.toUtf8();
 
-        if ( id != -1 ) return true;
-        return false;
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CityModule::modifyCallback, MAINSCHEMA);
+        return (id != -1);
     }
     Q_INVOKABLE bool editRow(int row, const QVariantMap &values) override {
-        const QString updateStr = "UPDATE mainschenma.towns SET (\"Название\" = :value) WHERE id = :term";
+        const QString updateStr = "UPDATE maindatabase.Город SET Название = :value WHERE id = :term";
         QVariantMap params;
-        QString val = "\'";
-        val.append(values.value("Название").toString());
-        val.append("\'");
+        QString val = values.value("Название").toString();
         params.insert(":value", val);
         params.insert(":term", row);
 
-        int id = getContext().executeQuery(this, updateStr.toUtf8(), &params, &CityModule::callback, this);
-        if ( id != -1 ) return true;
-        return false;
+        QByteArray sqlUtf8 = updateStr.toUtf8();
+
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CityModule::modifyCallback, MAINSCHEMA);
+        return (id != -1);
     }
     Q_INVOKABLE bool removeRow(int row) override {
-        const QString deleteStr = "DELETE FROM mainschenma.towns WHERE id = :term";
+        const QString deleteStr = "DELETE FROM maindatabase.Город WHERE id = :term";
         QVariantMap params;
         params.insert(":term", row);
-        int id = getContext().executeQuery(this, deleteStr.toUtf8(), &params, &CityModule::callback, this);
-        if ( id != -1 ) return true;
-        return false;
+
+        QByteArray sqlUtf8 = deleteStr.toUtf8();
+
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CityModule::modifyCallback, MAINSCHEMA);
+        return (id != -1);
     }
-    static void callback (void* user, int requestId,
-                const QVariantList &rows, const char *error) {
+
+    static void selectCallback(void* user, int requestId, const QVariantList &rows, const char* error) {
         CityModule* self = static_cast<CityModule*>(user);
         if (!error) {
-            self->setModelData(rows);
-            self->loadData();
-        }
-        else {
+            self->setModelData(rows); // Обновляем таблицу
+        } else {
             self->setError(error);
         }
-        return;
     }
-    void loadData() override {
-        QString sql = "SELECT id, \"Название\" FROM mainschenma.\"Город\" ORDER BY id";
+
+    static void modifyCallback(void* user, int requestId, const QVariantList &rows, const char* error) {
+        CityModule* self = static_cast<CityModule*>(user);
+        if (!error) {
+            // Если запрос успешен — перезапрашиваем актуальные данные из БД!
+            self->loadData();
+        } else {
+            self->setError(error);
+        }
+    }
+
+    Q_INVOKABLE void loadData() override {
+        QString sql = "SELECT Название FROM maindatabase.Город ORDER BY id";
         QVariantMap params;
-        getContext().executeQuery(this, sql.toUtf8().constData(), &params, callback, this);
+
+        QByteArray sqlUtf8 = sql.toUtf8();
+
+        getContext().executeQuery(this, sqlUtf8.constData(), &params, &CityModule::selectCallback, MAINSCHEMA);
     }
     void setModelData(const QVariantList &rows) {
         m_model->setData(rows);
@@ -76,7 +84,6 @@ public:
 private:
     std::unique_ptr<TableModel_Dictionary> m_model;
 };
-
 
 MODULE_EXPORT void* City(Context ctx){
     return static_cast<void*>(new CityModule(ctx));
