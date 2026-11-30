@@ -8,6 +8,8 @@ Page {
 
     Component.onCompleted: {
         mainFrame.title = "АИС ГАИ - Главное меню"
+        mainFrame.minimumWidth = 500
+        mainFrame.minimumHeight = 500
         buildMenu()
     }
 
@@ -166,14 +168,26 @@ Page {
         }
     }
 
-    StackView {
-        id: generalStack
+    Rectangle {
+
         anchors.top: topBar.bottom
         anchors.right: parent.right
         anchors.left: scroll.right
         anchors.bottom: statusBar.bottom
-        initialItem: "modules/DefaultPage.qml"
+        border.width: 3
+        border.color: "#37f"
+        radius: 5
+        clip: true
+        color: "transparent"
+
+        StackView {
+            id: generalStack
+            anchors.fill: parent
+            initialItem: "modules/DefaultPage.qml"
+        }
     }
+
+
     ScrollView {
         id: scroll
         width: 50
@@ -191,8 +205,8 @@ Page {
         Rectangle {
             id: leftMenuBar
             width: scroll.availableWidth
-            height: 500 // --- задать когда добавится само меню (rowLayout)
-            color: "#1a1a1a"
+            height: 1000 // --- задать когда добавится само меню (rowLayout)
+            color: "#363636"
             clip: true
             Text {
                 id: example1
