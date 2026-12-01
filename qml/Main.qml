@@ -22,6 +22,10 @@ ApplicationWindow {
         id:pageList
         readonly property var pageMapping: ({
             85: "modules/dict/DictionaryPage.qml",          // Справочники
+            77: "modules/dict/DictionaryPage.qml",
+            82: "modules/dict/DictionaryPage.qml",          // Справочники
+            79: "modules/dict/DictionaryPage.qml",
+            72: "modules/dict/DictionaryPage.qml",
             73: "DtpPage.qml",                 // ДТП
             75: "MileageReportPage.qml",       // Автомобили с пробегом
             84: "OverdueInspectionPage.qml",   // Просроченный техосмотр

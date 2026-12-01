@@ -2697,7 +2697,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uQCdrj_eC5DOOgumPqZH" name="БД_Курсовая">
-    <mxGraphModel dx="2049" dy="1619" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1320" dy="1268" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2764,7 +2764,7 @@
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Выбор технологий и проектирование архитектуры" vertex="1">
           <mxGeometry height="26" width="207" x="335.5" y="182" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка ядра приложения" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка ядра приложения" vertex="1">
           <mxGeometry height="26" width="207" x="335.5" y="143" as="geometry" />
         </mxCell>
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-30" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка функциональных модулей&amp;nbsp;" vertex="1">
@@ -2821,7 +2821,7 @@
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-57" edge="1" parent="1" source="cfFlo20oh4tJ4UWbmkyQ-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;curved=1;curveGeometry=1;dashed=1;" target="cfFlo20oh4tJ4UWbmkyQ-52">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-47" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка ядра приложения" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-47" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка ядра приложения" vertex="1">
           <mxGeometry height="51" width="138" x="781" y="36" as="geometry" />
         </mxCell>
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-49" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Настройка проекта в Qt Creator." vertex="1">
@@ -2833,7 +2833,7 @@
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-51" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Реализация динамического меню." vertex="1">
           <mxGeometry height="39" width="153" x="1069" y="81" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-52" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Реализация загрузчика DLL.&amp;nbsp;" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-52" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Реализация загрузчика DLL.&amp;nbsp;" vertex="1">
           <mxGeometry height="39" width="153" x="1053" y="139" as="geometry" />
         </mxCell>
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-80" edge="1" parent="1" source="cfFlo20oh4tJ4UWbmkyQ-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;curved=1;curveGeometry=1;dashed=1;" target="cfFlo20oh4tJ4UWbmkyQ-59">
@@ -2851,7 +2851,7 @@
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-58" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка функциональных модулей&amp;nbsp;" vertex="1">
           <mxGeometry height="56.5" width="126" x="952" y="-160" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-59" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка модуля «Справочники»" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-59" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка модуля «Справочники»" vertex="1">
           <mxGeometry height="39" width="153" x="1242" y="-241" as="geometry" />
         </mxCell>
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-60" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка модуля «Владельцы и Автомобили»" vertex="1">
