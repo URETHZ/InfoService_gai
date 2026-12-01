@@ -6,6 +6,9 @@ import Gai
 Page {
     id: generalFrame
 
+    property var sideItems: []     // справочники для левой панели
+    property int activeMenuId: -1  // открытый сейчас пункт
+
     Component.onCompleted: {
         mainFrame.title = "АИС ГАИ - Главное меню"
         mainFrame.minimumWidth = 500
@@ -13,7 +16,23 @@ Page {
         buildMenu()
     }
 
+    // Собирает из дерева меню все конечные пункты-справочники, доступные пользователю
+    function collectDictionaries(nodes, isRoot, result) {
+        for (const node of nodes) {
+            if (!Authorization.haveRightsToModule(node.menu_id, 1))
+                continue
+            const children = node.childrens || []
+            if (children.length > 0)
+                collectDictionaries(children, false, result)
+            else if (!isRoot && pageList.moduleName(node) === "refer")
+                result.push(node)
+        }
+        return result
+    }
+
     function buildMenu() {
+        sideItems = collectDictionaries(Authorization.menuTree, true, [])
+
         const comp = Qt.createComponent("MenuNode.qml")
         if (comp.status !== Component.Ready) {
             console.error(comp.errorString())
@@ -41,6 +60,8 @@ Page {
                 }
                 const obj = comp.createObject(generalStack, {controller: lib})
                 generalStack.replace(obj)
+                activeMenuId = node.menu_id
+                errorText.text = ""
             }
             else{
                 errorText.text = "● Ошибка: "+ LibsLoader.error ? LibsLoader.error:"незвестная ошибка"
@@ -209,6 +230,7 @@ Page {
     }
 
 
+    // Левая панель быстрого доступа к справочникам (как Activity Bar в VSCode)
     ScrollView {
         id: scroll
         width: 50
@@ -216,27 +238,80 @@ Page {
         anchors.left: parent.left
         anchors.bottom: statusBar.top
         background: Rectangle {
-                color: "#1a1a1a"
-            }
+            color: "#333333"
+        }
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
         contentWidth: availableWidth
         contentHeight: leftMenuBar.height
-        Rectangle {
+
+        Column {
             id: leftMenuBar
             width: scroll.availableWidth
-            height: 1000 // --- задать когда добавится само меню (rowLayout)
-            color: "#363636"
-            clip: true
-            Text {
-                id: example1
-                text: qsTr("тут будут дубликаты меню..")
-                anchors.centerIn: parent
-                color: "white"
-                font.pixelSize: 16
-                rotation: 90
-                transformOrigin: Item.Center
+
+            Repeater {
+                model: generalFrame.sideItems
+
+                delegate: AbstractButton {
+                    id: sideButton
+                    required property var modelData
+                    readonly property bool active: generalFrame.activeMenuId === modelData.menu_id
+
+                    width: leftMenuBar.width
+                    height: 48
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+
+                    // тот же обработчик, что и у пунктов верхнего меню
+                    onClicked: generalFrame.openModule(modelData)
+
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+
+                    contentItem: Item {
+                        Image {
+                            anchors.centerIn: parent
+                            width: 26
+                            height: 26
+                            sourceSize: Qt.size(26, 26)
+                            source: pageList.getIconPath(sideButton.modelData)
+                            opacity: sideButton.active || sideButton.hovered ? 1 : 0.5
+                        }
+                    }
+
+                    background: Rectangle {
+                        color: sideButton.down ? "#454545" : "transparent"
+
+                        // полоска активного пункта
+                        Rectangle {
+                            width: 2
+                            height: parent.height
+                            color: "#0078d4"
+                            visible: sideButton.active
+                        }
+                    }
+
+                    ToolTip {
+                        x: sideButton.width + 4
+                        y: (sideButton.height - height) / 2
+                        visible: sideButton.hovered
+                        delay: 400
+                        padding: 8
+                        text: sideButton.modelData.name
+
+                        contentItem: Text {
+                            text: sideButton.modelData.name
+                            textFormat: Text.PlainText
+                            color: "#cccccc"
+                            font.pixelSize: 13
+                        }
+                        background: Rectangle {
+                            color: "#252526"
+                            border.color: "#454545"
+                            radius: 4
+                        }
+                    }
+                }
             }
         }
     }

@@ -37,6 +37,27 @@ ApplicationWindow {
             81: "ChangePasswordPage.qml"       // Сменить пароль
         })
 
+        // Иконки пунктов меню. Ключ - "модуль:функция", потому что в одной dll
+        // несколько функций. Новый пункт: добавить svg и одну строку сюда
+        readonly property var iconMapping: ({
+            "refer:City":            "images/icons/dict_city.svg",
+            "refer:Department":      "images/icons/dict_department.svg",
+            "refer:Street":          "images/icons/dict_street.svg",
+            "refer:Brand":           "images/icons/dict_brand.svg",
+            "refer:Model":           "images/icons/dict_model.svg",
+            "refer:LicenseCategory": "images/icons/dict_license.svg"
+        })
+
+        // "REFER.dll" и "REFER" считаются одним модулем
+        function moduleName(node) {
+            return String(node.dll_name || "").toLowerCase().replace(/\.dll$/, "")
+        }
+
+        function getIconPath(node) {
+            return iconMapping[moduleName(node) + ":" + node.func_name]
+                    || "images/icons/menu_default.svg"
+        }
+
         // Функция получения пути
         function getPagePath(menuId) {
             return pageMapping[menuId] || "modules/DefaultPage.qml"
