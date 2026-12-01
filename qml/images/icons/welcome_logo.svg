@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<g fill="none" stroke="#55565b" stroke-linecap="round" stroke-linejoin="round">
+  <!-- щит -->
+  <path stroke-width="10" d="M128 18L220 50V122C220 180 182 218 128 240C74 218 36 180 36 122V50Z"/>
+  <!-- автомобиль спереди -->
+  <path stroke-width="9" d="M74 130L90 94Q93 87 101 87H155Q163 87 166 94L182 130"/>
+  <rect stroke-width="9" x="66" y="130" width="124" height="44" rx="12"/>
+  <path stroke-width="9" d="M82 175V186M174 175V186M111 155H145"/>
+  <path stroke-width="9" d="M66 117H54M190 117H202"/>
+</g>
+<g fill="#55565b">
+  <circle cx="88" cy="152" r="8"/>
+  <circle cx="168" cy="152" r="8"/>
+  <!-- проблесковый маячок -->
+  <rect x="108" y="64" width="40" height="14" rx="6"/>
+</g>
+</svg>

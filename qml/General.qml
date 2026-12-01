@@ -5,6 +5,7 @@ import Gai
 
 Page {
     id: generalFrame
+    background: null // прозрачно: виден узор главного окна
 
     Component.onCompleted: {
         mainFrame.title = "АИС ГАИ - Главное меню"
@@ -184,6 +185,19 @@ Page {
             id: generalStack
             anchors.fill: parent
             initialItem: "modules/DefaultPage.qml"
+
+            // Страницы прозрачные, поэтому вместо сдвига - быстрое проявление,
+            // чтобы старая и новая не наезжали друг на друга
+            replaceEnter: Transition {
+                SequentialAnimation {
+                    PropertyAction { property: "opacity"; value: 0 }
+                    PauseAnimation { duration: 80 }
+                    NumberAnimation { property: "opacity"; to: 1; duration: 120 }
+                }
+            }
+            replaceExit: Transition {
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 80 }
+            }
         }
     }
 
