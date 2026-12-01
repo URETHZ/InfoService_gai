@@ -9,22 +9,6 @@ ApplicationWindow {
     title: "АИС ГАИ"
     color: "#1e1e1e"
 
-    // Общий фон всего приложения. Страницы с прозрачным фоном показывают его.
-    background: Rectangle {
-        color: "#1e1e1e"
-
-        // Плитка не растягивается и привязана к левому верхнему углу,
-        // поэтому при ресайзе узор стоит на месте, а лишнее обрезается
-        Image {
-            anchors.fill: parent
-            source: "images/icons/bg_pattern.svg"
-            sourceSize: Qt.size(320, 320)
-            fillMode: Image.Tile
-            horizontalAlignment: Image.AlignLeft
-            verticalAlignment: Image.AlignTop
-        }
-    }
-
     // Стек экранов
     StackView {
         id: mainStack

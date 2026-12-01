@@ -1,32 +1,37 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQml.Models
 
 Page {
     id: page
     property var controller
 
-    background: null // прозрачно: виден узор главного окна
+    background: null // прозрачно: виден узор рабочей области
 
     Shortcut {
         sequence: "F5"
-        onActivated: if (controller) controller.loadData()
+        enabled: page.visible // иначе скрытые старые страницы тоже ловят F5
+        onActivated: if (page.controller) page.controller.loadData()
     }
 
     Component.onCompleted: {
         if (controller) controller.loadData()
     }
 
-    // Контейнер таблицы. Именно он отвечает за отступы и скругление
+    // Рамка таблицы: по центру страницы, одинаковые отступы со всех сторон
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 10
-        color: "transparent" // под таблицей виден общий узор
+        anchors.margins: 8
+        color: "transparent"
         radius: 8
-        clip: true // Это свойство обрезает квадратные края таблицы под наш радиус
+        border.width: 1
+        border.color: "#45464a"
 
+        // Внутренний отступ не даёт квадратным ячейкам вылезать на скругления
         ColumnLayout {
             anchors.fill: parent
+            anchors.margins: 6
             spacing: 0
 
             // --- ЗАГОЛОВКИ СТОЛБЦОВ ---
@@ -34,6 +39,7 @@ Page {
                 id: header
                 syncView: table
                 Layout.fillWidth: true
+                clip: true
                 // Отключаем выделение в шапке, чтобы убрать синюю подсветку
                 selectionModel: null
 
@@ -46,8 +52,11 @@ Page {
                     border.width: 1
 
                     Text {
-                        text: display
+                        text: parent.display
                         anchors.centerIn: parent
+                        width: parent.width - 10
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
                         color: "#cccccc" // Светло-серый текст
                         font.bold: true
                         font.pixelSize: 14
@@ -56,50 +65,92 @@ Page {
             }
 
             // --- САМА ТАБЛИЦА ---
-            TableView {
-                id: table
+            ScrollView {
                 Layout.fillWidth: true
-                Layout.fillHeight: true // Заставляем таблицу занять всё оставшееся место
+                Layout.fillHeight: true
                 clip: true
 
-                model: controller ? controller.model : null
+                TableView {
+                    id: table
 
-                selectionModel: ItemSelectionModel {}
-                selectionMode: TableView.SingleSelection
+                    readonly property int idWidth: 80
+                    readonly property int minColumnWidth: 150
 
-                // Полосы прокрутки
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+                    model: page.controller ? page.controller.model : null
+                    boundsBehavior: Flickable.StopAtBounds
 
-                delegate: Rectangle {
-                    required property bool selected
-                    required property string display
-                    required property int row
-                    required property int column
+                    selectionModel: ItemSelectionModel { model: table.model }
+                    selectionBehavior: TableView.SelectRows
+                    selectionMode: TableView.SingleSelection
+                    pointerNavigationEnabled: false // клик обрабатываем сами
 
-                    implicitWidth: 150
-                    implicitHeight: 32
+                    // Столбцы растягиваются на всю ширину: id узкий, остальные делят остаток.
+                    // Если места не хватает, появляется горизонтальная прокрутка
+                    columnWidthProvider: function(column) {
+                        const hasId = columns > 1
+                                    && model.headerData(0, Qt.Horizontal, Qt.DisplayRole) === "id"
+                        if (hasId && column === 0)
+                            return idWidth
 
-                    // Цвета: при выделении - синевато-серый, иначе чередование серых
-                    color: selected ? "#3b4d61" : (row % 2 === 0 ? "#333333" : "#2a2a2a")
-                    border.color: "#1a1a1a"
-                    border.width: 1
+                        const fixed = hasId ? idWidth : 0
+                        const count = Math.max(1, columns - (hasId ? 1 : 0))
+                        const share = Math.max(minColumnWidth, Math.floor((width - fixed) / count))
 
-                    Text {
-                        text: display
-                        anchors.centerIn: parent
-                        color: "white"
-                        font.pixelSize: 14
-                        elide: Text.ElideRight
-                        width: parent.width - 10
-                        horizontalAlignment: Text.AlignHCenter
+                        // последний столбец забирает пиксели, потерянные при округлении
+                        if (column === columns - 1)
+                            return Math.max(minColumnWidth, width - fixed - share * (count - 1))
+                        return share
+                    }
+                    onWidthChanged: Qt.callLater(table.forceLayout)
+
+                    // Выделяет всю строку, в которой находится ячейка
+                    function selectRow(index) {
+                        selectionModel.select(index, ItemSelectionModel.ClearAndSelect
+                                                     | ItemSelectionModel.Rows)
                     }
 
-                    // Обработка клика для выделения
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            table.selectionModel.setCurrentIndex(table.index(row, column), ItemSelectionModel.ClearAndSelect)
+                    delegate: Rectangle {
+                        id: cell
+                        required property bool selected
+                        required property var display
+                        required property int row
+                        required property int column
+
+                        implicitWidth: 150
+                        implicitHeight: 32
+
+                        // Выделенная строка - синяя, остальные чередуются серым
+                        color: selected ? "#04395e" : (row % 2 === 0 ? "#333333" : "#2a2a2a")
+                        border.color: "#1a1a1a"
+                        border.width: 1
+
+                        Text {
+                            text: cell.display ?? ""
+                            textFormat: Text.PlainText
+                            anchors.centerIn: parent
+                            width: parent.width - 10
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignHCenter
+                            color: "white"
+                            font.pixelSize: 14
+                        }
+
+                        TapHandler {
+                            onTapped: {
+                                const index = table.index(cell.row, cell.column)
+                                table.forceActiveFocus() // чтобы работали стрелки
+                                table.selectionModel.setCurrentIndex(index, ItemSelectionModel.NoUpdate)
+                                table.selectRow(index)
+                            }
+                        }
+                    }
+
+                    // Перемещение стрелками тоже выделяет строку
+                    Connections {
+                        target: table.selectionModel
+                        function onCurrentChanged(current, previous) {
+                            if (current.valid)
+                                table.selectRow(current)
                         }
                     }
                 }
