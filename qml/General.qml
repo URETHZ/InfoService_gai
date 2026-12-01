@@ -5,7 +5,6 @@ import Gai
 
 Page {
     id: generalFrame
-    background: null // прозрачно: виден узор главного окна
 
     Component.onCompleted: {
         mainFrame.title = "АИС ГАИ - Главное меню"
@@ -169,17 +168,25 @@ Page {
         }
     }
 
+    // Рабочая область: общий узорный фон для всех страниц модулей
     Rectangle {
-
         anchors.top: topBar.bottom
         anchors.right: parent.right
         anchors.left: scroll.right
-        anchors.bottom: statusBar.bottom
-        border.width: 3
-        border.color: "#37f"
-        radius: 5
+        anchors.bottom: statusBar.top
+        color: "#1e1e1e"
         clip: true
-        color: "transparent"
+
+        // Плитка не растягивается и привязана к левому верхнему углу,
+        // поэтому при ресайзе узор стоит на месте, а лишнее обрезается
+        Image {
+            anchors.fill: parent
+            source: "images/icons/bg_pattern.svg"
+            sourceSize: Qt.size(320, 320)
+            fillMode: Image.Tile
+            horizontalAlignment: Image.AlignLeft
+            verticalAlignment: Image.AlignTop
+        }
 
         StackView {
             id: generalStack
