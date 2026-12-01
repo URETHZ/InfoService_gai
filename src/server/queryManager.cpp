@@ -84,7 +84,9 @@ QueryManager::~QueryManager() {
 }
 
 void QueryManager::closeAsyncConnections(){
-
+    if (m_dbThread && m_dbThread->isRunning()) {
+        QMetaObject::invokeMethod(m_dbWorker, "closeAllConnections", Qt::BlockingQueuedConnection);
+    }
 }
 
 void QueryManager::shutdown() {

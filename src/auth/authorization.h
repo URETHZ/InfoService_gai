@@ -58,6 +58,8 @@ public:
 
     Q_INVOKABLE void setRights(const QVariantList &data);
 
+    Q_INVOKABLE void logout();
+
 signals:
     void queryFinished(int requestId, const QVariantList& data);
     void queryError(int requestId, const QString& error);

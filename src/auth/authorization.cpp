@@ -174,3 +174,9 @@ void Authorization::setRights(const QVariantList &data) {
         userRights.insert(query.value("menu_id").toInt(), mask);
     }
 }
+void Authorization::logout(){
+    m_menuTree = {};
+    userRights = {};
+    m_currentLogin = "";
+    QueryManager::instance().closeAsyncConnections();
+}

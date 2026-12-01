@@ -43,7 +43,7 @@ bool LibsLoader::loadModule(QString dllName) {
         QString path = libsPath + "\\" + dllName;
         QLibrary *lib = new QLibrary(path, this);
         if (!lib->load()) {
-            m_error = lib->errorString();
+            m_error = "Модуль " +dllName+ " не найден";
             delete lib;
             return false;
         }
@@ -67,6 +67,6 @@ QObject* LibsLoader::runModuleFunction(QString dllName, QString funcName, int me
 
         return static_cast<QObject*>(rawPtr);
     }
-    m_error = "функция не найдена";
+    m_error = "Функция не найдена";
     return nullptr;
 }

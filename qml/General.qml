@@ -8,6 +8,7 @@ Page {
 
     property var sideItems: []     // справочники для левой панели
     property int activeMenuId: -1  // открытый сейчас пункт
+    property bool working: true
 
     Component.onCompleted: {
         mainFrame.title = "АИС ГАИ - Главное меню"
@@ -28,6 +29,14 @@ Page {
                 result.push(node)
         }
         return result
+    }
+    property int connId: 0
+
+    Timer {
+        interval: 3000
+        repeat: true
+        onTriggered: connId = Authorization.initConnectionAsync()
+        running: generalFrame.visible
     }
 
     function buildMenu() {
@@ -64,11 +73,22 @@ Page {
                 errorText.text = ""
             }
             else{
-                errorText.text = "● Ошибка: "+ LibsLoader.error ? LibsLoader.error:"незвестная ошибка"
+                errorText.text = LibsLoader.error ? "● Ошибка: "+ LibsLoader.error: "Незвестная ошибка"
             }
         }
         else {
-            errorText.text = "● Ошибка: "+ LibsLoader.error ? LibsLoader.error: "незвестная ошибка"
+            errorText.text = LibsLoader.error ? "● Ошибка: "+ LibsLoader.error: "Незвестная ошибка"
+        }
+    }
+
+    Connections {
+        target: Authorization
+        function onConnectionSuccess() {
+            dbConnection.isOnline = true
+        }
+
+        function onConnectionFailed(error) {
+            dbConnection.isOnline = false
         }
     }
 
@@ -320,23 +340,68 @@ Page {
         id: statusBar
         height: 30
         anchors.bottom: parent.bottom
-        anchors.left: scroll.left
+        anchors.left: parent.left
         anchors.right: parent.right
         color: "#1a1a1a"
+
         Rectangle {
+            id: separator
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 1
+            height: 2
             color: "#212121"
         }
+
+        RowLayout {
+            id: connStatusBox
+            anchors.top: separator.bottom
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            spacing: 5
+
+            Text {
+                id: dbConnectionText
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: 5
+                font.pixelSize: 14
+                color: "#8b8b8b"
+                text: "Соединение:"
+            }
+            Text {
+                id: dbConnection
+                property bool isOnline: true
+
+                Layout.alignment: Qt.AlignVCenter
+                Layout.rightMargin: 5
+
+                font.pixelSize: 16
+                color: isOnline ? "green" : "red"
+                text: "●"
+            }
+        }
+
+        Rectangle {
+            id: verticalSep1
+            anchors.top: separator.bottom
+            anchors.left: connStatusBox.right
+            anchors.bottom: parent.bottom
+            width: 2
+            color: "#212121"
+        }
+
         Text {
             id: errorText
-            anchors.centerIn: parent
-            font.pixelSize: 16
+            anchors.top: separator.bottom
+            anchors.left: verticalSep1.right
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 5
+            verticalAlignment: Text.AlignVCenter
+
+            font.pixelSize: 14
             color: "red"
+            elide: Text.ElideRight
         }
     }
-
-
 }

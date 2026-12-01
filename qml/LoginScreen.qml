@@ -17,7 +17,6 @@ Page {
         mainFrame.minimumWidth = 350
         statusConnFrame.visible = true
         statusConnFrame.setText = "Подключение..."
-        idConnection = Authorization.initConnectionAsync()
     }
 
     // Когда возвращаемся из настроек
@@ -28,7 +27,6 @@ Page {
 
         statusConnFrame.visible = true
         statusConnFrame.setText = "Подключение..."
-        idConnection = Authorization.initConnectionAsync()
     }
 
     Timer {
@@ -38,34 +36,40 @@ Page {
         onTriggered: statusConnFrame.visible = false
     }
 
+    Timer {
+        interval: 3000
+        repeat: true
+        onTriggered: Authorization.initConnectionAsync()
+        running: authFrame.visible
+    }
+
     Connections {
         target: Authorization
         property bool firstQuery: false
         property bool secondQuery: false
         property int idExecuteMenuList: 0
         property int idExecuteRights: 0
+        property bool lastSignalSuccess: false
 
         function onConnectionSuccess() {
-            statusConnFrame.setText = "Подключено"
-            statusConnFrame.isOnline = true
-            hideStatusTimer.restart()
+            if(!lastSignalSuccess) {
+                statusConnFrame.setText = "Подключено"
+                statusConnFrame.isOnline = true
+                hideStatusTimer.restart()
+                lastSignalSuccess=true
+            }
         }
 
         function onConnectionFailed(error) {
-            statusConnFrame.setText = error + " Переподключение..."
+            lastSignalSuccess = false
+            statusConnFrame.setText = "Переподключение..."
             statusConnFrame.isOnline = false
             statusConnFrame.visible = true
-            idConnection = Authorization.initConnectionAsync();
         }
 
         function onQueryFinished(requestId, data) {
             switch (requestId)
             {
-            case idConnection:
-                statusConnFrame.setText = "Подключено"
-                statusConnFrame.isOnline = true
-                hideStatusTimer.restart()
-                break
             case idExecutePassword:
                 var hashFromDb = data?.[0]?.password ?? ""
                 loginBtn.isProcessing = false
@@ -119,15 +123,11 @@ Page {
         }
         function onQueryError(requestId, error) {
             switch(requestId){
-            case(idConnection):
-
-                break
             default:
-                errorLabel.text = "["+requestId+"]: " + error
+                errorLabel.visible = true
+                errorLabel.text = error
                 loginBtn.isProcessing = false
             }
-
-
         }
 
     }

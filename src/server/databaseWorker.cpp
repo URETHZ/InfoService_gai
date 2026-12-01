@@ -21,7 +21,7 @@ bool DatabaseWorker::initConnection(const QString &role, const QString &password
 void DatabaseWorker::executeQuery(int requestId, const QString &role, const QString &password, const QString &sql
                                   , const QVariantMap &params, const QString &ip, int port) {
     if (!DatabaseWorker::initConnection(role, password, ip, port)) {
-        emit queryError(requestId, "Не удается установить cоединение.");
+        emit DatabaseWorker::queryError(requestId, "Не удается установить cоединение.");
         return;
     }
     QSqlDatabase db = DataBaseController::instance().getConnectionByName(role);

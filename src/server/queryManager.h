@@ -15,11 +15,13 @@ public:
     static QueryManager& instance();
     int execute(const QString& role, const QString& sql, const QVariantMap& params,
                 ResultFn callback, void* user, const QString& ip, int port);
-    ~QueryManager();
+
+    void closeAsyncConnections();
 private:
     QueryManager();
+    ~QueryManager();
     void shutdown();
-    void closeAsyncConnections();
+
     QThread* m_dbThread;
     DatabaseWorker* m_dbWorker;
 
