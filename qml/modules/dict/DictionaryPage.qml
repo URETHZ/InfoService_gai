@@ -6,7 +6,7 @@ Page {
     id: page
     property var controller
 
-    background: Rectangle { color: "#1e1e24" } // Общий фон страницы
+    background: null // прозрачно: виден узор главного окна
 
     Shortcut {
         sequence: "F5"
@@ -21,7 +21,7 @@ Page {
     Rectangle {
         anchors.fill: parent
         anchors.margins: 10
-        color: "#1e1e24" // Темный фон под таблицей
+        color: "transparent" // под таблицей виден общий узор
         radius: 8
         clip: true // Это свойство обрезает квадратные края таблицы под наш радиус
 
