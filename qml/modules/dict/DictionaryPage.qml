@@ -19,6 +19,12 @@ Page {
     property real panelHeight: 170             // желаемая высота, меняется перетаскиванием
     property bool panelCollapsed: false
 
+    // Редактор записи (добавление и изменение)
+    property string editorMode: ""   // "" - закрыт, "add" или "edit"
+    property var editorFields: []    // [{ name, value }]
+    property var editorId: null      // id изменяемой записи
+    readonly property bool editorOpen: editorMode !== ""
+
     background: null // прозрачно: виден узор рабочей области
 
     Shortcut {
@@ -35,6 +41,7 @@ Page {
     component PanelButton: Button {
         id: btn
         property color accent: "#3a3d41"
+        property color textColor: "#ffffff"
 
         Layout.fillWidth: true
         Layout.preferredHeight: 28
@@ -43,7 +50,7 @@ Page {
 
         contentItem: Text {
             text: btn.text
-            color: btn.enabled ? "#ffffff" : "#808080"
+            color: btn.enabled ? btn.textColor : "#808080"
             font.pixelSize: 14
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
@@ -62,6 +69,81 @@ Page {
     function togglePanel() {
         content.animateBody = true
         panelCollapsed = !panelCollapsed
+    }
+
+    // Выделенная в таблице строка или -1
+    function selectedRow() {
+        const list = table.selectionModel ? table.selectionModel.selectedIndexes : []
+        return list.length > 0 ? list[0].row : -1
+    }
+
+    // Открывает редактор. Поля берутся из столбцов таблицы, кроме id.
+    // Для изменения они заполняются данными выделенной строки
+    function openEditor(mode) {
+        if (!controller)
+            return
+        const row = mode === "edit" ? selectedRow() : -1
+        if (mode === "edit" && row < 0)
+            return
+
+        const fields = []
+        let idValue = null
+        for (let c = 0; c < table.columns; ++c) {
+            const name = table.model.headerData(c, Qt.Horizontal, Qt.DisplayRole)
+            const value = row >= 0 ? table.model.data(table.index(row, c), Qt.DisplayRole) : ""
+            if (name === "id")
+                idValue = value
+            else
+                fields.push({ name: name, value: String(value ?? "") })
+        }
+        if (mode === "edit" && idValue === null)
+            return                       // без id запись не определить
+        if (fields.length === 0)
+            fields.push({ name: "Название", value: "" }) // пустой справочник: столбцов в модели нет
+
+        editorFields = fields
+        editorId = idValue === null ? null : Number(idValue)
+        editorMode = mode
+    }
+
+    function closeEditor() {
+        editorMode = ""
+    }
+
+    // Отправляет значения в dll. Таблицу и ошибки (в поле ответа) дальше ведёт сама dll
+    function saveEditor() {
+        if (!editorOpen || !controller)
+            return
+        const values = {}
+        for (let i = 0; i < editorRepeater.count; ++i) {
+            const item = editorRepeater.itemAt(i)
+            if (!item)
+                continue
+            const text = item.input.text.trim()
+            if (text === "")
+                return
+            values[item.fieldName] = text
+        }
+        if (editorMode === "add")
+            controller.addRow(values)
+        else
+            controller.editRow(editorId, values)
+        closeEditor()
+    }
+
+    // Ошибка при свёрнутом блоке: раскрываем его, иначе её не будет видно
+    Connections {
+        target: page.controller
+        function onErrorOccurred() {
+            if (page.controller.lastError !== "" && page.panelCollapsed)
+                page.togglePanel()
+        }
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        enabled: page.editorOpen
+        onActivated: page.closeEditor()
     }
 
     // Отправляет текст из поля запроса. Таблицу обновляет сама dll
@@ -390,7 +472,7 @@ Page {
                             id: addButton
                             text: "Добавить"
                             visible: page.controller ? page.controller.canAdd : false
-                            // TODO: реализация позже
+                            onClicked: page.openEditor("add")
                         }
                         PanelButton {
                             id: deleteButton
@@ -404,7 +486,7 @@ Page {
                             text: "Изменить"
                             visible: page.controller ? page.controller.canEdit : false
                             enabled: table.selectionModel ? table.selectionModel.hasSelection : false
-                            // TODO: реализация позже
+                            onClicked: page.openEditor("edit")
                         }
                         Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                         PanelButton {
@@ -493,6 +575,199 @@ Page {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- РЕДАКТОР ЗАПИСИ: поверх всего модуля ---
+    Item {
+        id: editorLayer
+        anchors.fill: parent
+        z: 100
+        opacity: page.editorOpen ? 1 : 0
+        visible: page.editorOpen || opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+
+        // Клик мимо полей и кнопок = «Отмена». Он же не пускает клики к таблице под слоем
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.closeEditor()
+        }
+
+        // Затемнение вокруг панели: у её границы непрозрачное, к краю модуля исчезает,
+        // а на половине пути уже полностью прозрачное
+        Canvas {
+            id: halo
+            anchors.fill: parent
+
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            Connections {
+                target: editorRow
+                function onXChanged() { halo.requestPaint() }
+                function onYChanged() { halo.requestPaint() }
+                function onWidthChanged() { halo.requestPaint() }
+                function onHeightChanged() { halo.requestPaint() }
+            }
+            onVisibleChanged: if (visible) requestPaint()
+
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+
+                const x = editorRow.x, y = editorRow.y
+                const w = editorRow.width, h = editorRow.height
+                // ширина затухания с каждой стороны - половина зазора до края модуля
+                const fl = x / 2
+                const fr = (width - x - w) / 2
+                const ft = y / 2
+                const fb = (height - y - h) / 2
+                const opaque = "rgba(30, 30, 30, 1)"
+                const clear = "rgba(30, 30, 30, 0)"
+
+                function band(x0, y0, x1, y1, rx, ry, rw, rh) {
+                    if (rw <= 0 || rh <= 0)
+                        return
+                    const g = ctx.createLinearGradient(x0, y0, x1, y1)
+                    g.addColorStop(0, opaque)
+                    g.addColorStop(1, clear)
+                    ctx.fillStyle = g
+                    ctx.fillRect(rx, ry, rw, rh)
+                }
+                // угол: эллипс с центром в углу панели, ax и ay - его полуоси
+                function corner(cx, cy, ax, ay, qx, qy) {
+                    if (ax <= 0 || ay <= 0)
+                        return
+                    ctx.save()
+                    ctx.beginPath()
+                    ctx.rect(qx < 0 ? cx - ax : cx, qy < 0 ? cy - ay : cy, ax, ay)
+                    ctx.clip()
+                    ctx.translate(cx, cy)
+                    ctx.scale(ax, ay)
+                    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+                    g.addColorStop(0, opaque)
+                    g.addColorStop(1, clear)
+                    ctx.fillStyle = g
+                    ctx.fillRect(-1, -1, 2, 2)
+                    ctx.restore()
+                }
+
+                ctx.fillStyle = opaque
+                ctx.fillRect(x, y, w, h)
+                band(x, 0, x - fl, 0, x - fl, y, fl, h)                 // слева
+                band(x + w, 0, x + w + fr, 0, x + w, y, fr, h)          // справа
+                band(0, y, 0, y - ft, x, y - ft, w, ft)                 // сверху
+                band(0, y + h, 0, y + h + fb, x, y + h, w, fb)          // снизу
+                corner(x, y, fl, ft, -1, -1)
+                corner(x + w, y, fr, ft, 1, -1)
+                corner(x, y + h, fl, fb, -1, 1)
+                corner(x + w, y + h, fr, fb, 1, 1)
+            }
+        }
+
+        // Панель с полями и кнопками. Её фон не пропускает клики, но клик по пустому
+        // месту панели доходит до слоя ниже и тоже закрывает редактор
+        Rectangle {
+            id: editorRow
+            width: Math.min(editorLayer.width - 32, editorRowLayout.implicitWidth + 32)
+            height: editorRowLayout.implicitHeight + 32
+            x: Math.round((editorLayer.width - width) / 2)
+            y: Math.round((editorLayer.height - height) / 2)
+            color: "#252526"
+            radius: 10
+            border.width: 1
+            border.color: "#45464a"
+
+            RowLayout {
+                id: editorRowLayout
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                Repeater {
+                    id: editorRepeater
+                    model: page.editorFields
+
+                    delegate: ColumnLayout {
+                        id: fieldBox
+                        required property var modelData
+                        required property int index
+                        readonly property string fieldName: modelData.name
+                        readonly property bool filled: input.text.trim() !== ""
+                        property alias input: input
+
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 140
+                        Layout.preferredWidth: 220
+                        spacing: 4
+
+                        Text {
+                            text: fieldBox.fieldName
+                            textFormat: Text.PlainText
+                            color: "#8b8b8b"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        TextField {
+                            id: input
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            text: fieldBox.modelData.value
+                            color: "#d4d4d4"
+                            selectionColor: "#264f78"
+                            selectByMouse: true
+                            font.pixelSize: 14
+                            leftPadding: 10
+                            rightPadding: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            background: Rectangle {
+                                radius: 6
+                                color: "#1e1e1e"
+                                border.width: 1
+                                border.color: input.activeFocus ? "#0e639c" : "#45464a"
+                            }
+                            onAccepted: page.saveEditor()
+                            Component.onCompleted: {
+                                if (fieldBox.index === 0) {
+                                    forceActiveFocus()
+                                    selectAll()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.alignment: Qt.AlignBottom
+                    spacing: 8
+
+                    PanelButton {
+                        text: "Сохранить"
+                        accent: "#0e639c"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 100
+                        Layout.preferredHeight: 32
+                        enabled: {
+                            const n = editorRepeater.count
+                            for (let i = 0; i < n; ++i) {
+                                if (!editorRepeater.itemAt(i)?.filled)
+                                    return false
+                            }
+                            return n > 0
+                        }
+                        onClicked: page.saveEditor()
+                    }
+                    PanelButton {
+                        text: "Отмена"
+                        accent: "#c8c8c8"
+                        textColor: "#1e1e1e"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 100
+                        Layout.preferredHeight: 32
+                        onClicked: page.closeEditor()
                     }
                 }
             }
