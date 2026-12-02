@@ -37,25 +37,31 @@ ApplicationWindow {
             81: "ChangePasswordPage.qml"       // Сменить пароль
         })
 
-        // Иконки пунктов меню. Ключ - "модуль:функция", потому что в одной dll
-        // несколько функций. Новый пункт: добавить svg и одну строку сюда
-        readonly property var iconMapping: ({
-            "refer:City":            "images/icons/dict_city.svg",
-            "refer:Department":      "images/icons/dict_department.svg",
-            "refer:Street":          "images/icons/dict_street.svg",
-            "refer:Brand":           "images/icons/dict_brand.svg",
-            "refer:Model":           "images/icons/dict_model.svg",
-            "refer:LicenseCategory": "images/icons/dict_license.svg"
-        })
+        // Обязательные кнопки левой панели, сверху вниз. Ключ листа - "модуль:функция"
+        // (в одной dll несколько функций), ключ корневого пункта - "root:menu_id"
+        readonly property var sideBarItems: [
+            { key: "root:50",                icon: "images/icons/nav_dictionaries.svg" }, // Справочники
+            { key: "docs:AccidentsReport",   icon: "images/icons/doc_accidents.svg" },    // ДТП
+            { key: "docs:OverdueInspection", icon: "images/icons/doc_overdue.svg" },      // Просроченный ТО
+            { key: "refer:Company",          icon: "images/icons/owner_company.svg" },    // Юрлица
+            { key: "refer:Person",           icon: "images/icons/owner_person.svg" },     // Физлица
+            { key: "refer:Inspector",        icon: "images/icons/staff_inspector.svg" },  // Инспекторы
+            { key: "docs:StolenCars",        icon: "images/icons/doc_stolen.svg" },       // Угнанные авто
+            { key: "main:Settings",          icon: "images/icons/main_settings.svg" }     // Настройки
+        ]
 
         // "REFER.dll" и "REFER" считаются одним модулем
         function moduleName(node) {
             return String(node.dll_name || "").toLowerCase().replace(/\.dll$/, "")
         }
 
-        function getIconPath(node) {
-            return iconMapping[moduleName(node) + ":" + node.func_name]
-                    || "images/icons/menu_default.svg"
+        function isRootNode(node) {
+            return Number(node.parent_id) === 0
+        }
+
+        function nodeKey(node) {
+            return isRootNode(node) ? "root:" + node.menu_id
+                                    : moduleName(node) + ":" + node.func_name
         }
 
         // Функция получения пути
