@@ -54,6 +54,7 @@ public:
         ReferenceModule* self = static_cast<ReferenceModule*>(user);
         if (!error) {
             self->setModelData(rows);
+            self->clearError();
         } else {
             self->setError(error);
         }
@@ -68,8 +69,11 @@ public:
         }
     }
 
-    Q_INVOKABLE void loadData() override {
-        QString sql = QString("SELECT id, Название FROM maindatabase.%1 ORDER BY id").arg(m_tableName);
+    Q_INVOKABLE void loadData(const QString &userSql = QString()) override {
+        // Пустой запрос - таблица справочника целиком, иначе пользовательский SELECT
+        QString sql = userSql.isEmpty()
+            ? QString("SELECT id, Название FROM maindatabase.%1 ORDER BY id").arg(m_tableName)
+            : userSql;
         QVariantMap params;
 
         QByteArray sqlUtf8 = sql.toUtf8();
