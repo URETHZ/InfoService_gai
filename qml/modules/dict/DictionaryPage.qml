@@ -20,9 +20,10 @@ Page {
     property bool panelCollapsed: false
 
     // Редактор записи (добавление и изменение)
-    property string editorMode: ""   // "" - закрыт, "add" или "edit"
+    property string editorMode: ""   // "" - закрыт, "add", "edit" или "delete"
     property var editorFields: []    // [{ name, value }]
-    property var editorId: null      // id изменяемой записи
+    property var editorId: null      // id изменяемой или удаляемой записи
+    property string editorSummary: "" // значения удаляемой записи для подтверждения
     readonly property bool editorOpen: editorMode !== ""
 
     background: null // прозрачно: виден узор рабочей области
@@ -77,31 +78,35 @@ Page {
         return list.length > 0 ? list[0].row : -1
     }
 
-    // Открывает редактор. Поля берутся из столбцов таблицы, кроме id.
-    // Для изменения они заполняются данными выделенной строки
+    // Открывает панель. Режимы: "add", "edit" и "delete" (подтверждение).
+    // Поля берутся из столбцов таблицы, кроме id. Для изменения они заполняются
+    // данными выделенной строки
     function openEditor(mode) {
         if (!controller)
             return
-        const row = mode === "edit" ? selectedRow() : -1
-        if (mode === "edit" && row < 0)
+        const row = mode !== "add" ? selectedRow() : -1
+        if (mode !== "add" && row < 0)
             return
 
         const fields = []
+        const lines = []
         let idValue = null
         for (let c = 0; c < table.columns; ++c) {
             const name = table.model.headerData(c, Qt.Horizontal, Qt.DisplayRole)
             const value = row >= 0 ? table.model.data(table.index(row, c), Qt.DisplayRole) : ""
+            lines.push(name + ": " + String(value ?? ""))
             if (name === "id")
                 idValue = value
             else
                 fields.push({ name: name, value: String(value ?? "") })
         }
-        if (mode === "edit" && idValue === null)
+        if (mode !== "add" && idValue === null)
             return                       // без id запись не определить
         if (fields.length === 0)
             fields.push({ name: "Название", value: "" }) // пустой справочник: столбцов в модели нет
 
-        editorFields = fields
+        editorFields = mode === "delete" ? [] : fields
+        editorSummary = lines.join("\n")
         editorId = idValue === null ? null : Number(idValue)
         editorMode = mode
     }
@@ -114,6 +119,11 @@ Page {
     function saveEditor() {
         if (!editorOpen || !controller)
             return
+        if (editorMode === "delete") {
+            controller.removeRow(editorId)
+            closeEditor()
+            return
+        }
         const values = {}
         for (let i = 0; i < editorRepeater.count; ++i) {
             const item = editorRepeater.itemAt(i)
@@ -479,7 +489,7 @@ Page {
                             text: "Удалить"
                             visible: page.controller ? page.controller.canDelete : false
                             enabled: table.selectionModel ? table.selectionModel.hasSelection : false
-                            // TODO: реализация позже
+                            onClicked: page.openEditor("delete")
                         }
                         PanelButton {
                             id: editButton
@@ -686,6 +696,32 @@ Page {
                 anchors.margins: 16
                 spacing: 12
 
+                // Подтверждение удаления: вопрос и значения записи
+                ColumnLayout {
+                    visible: page.editorMode === "delete"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 140
+                    Layout.preferredWidth: 260
+                    spacing: 6
+
+                    Text {
+                        text: "Удалить запись?"
+                        color: "#d4d4d4"
+                        font.pixelSize: 16
+                        Layout.fillWidth: true
+                    }
+                    Text {
+                        text: page.editorSummary
+                        textFormat: Text.PlainText
+                        color: "#8b8b8b"
+                        font.pixelSize: 13
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 5
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+
                 Repeater {
                     id: editorRepeater
                     model: page.editorFields
@@ -745,12 +781,14 @@ Page {
                     spacing: 8
 
                     PanelButton {
-                        text: "Сохранить"
-                        accent: "#0e639c"
+                        text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
+                        accent: page.editorMode === "delete" ? "#a1260d" : "#0e639c"
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
                         enabled: {
+                            if (page.editorMode === "delete")
+                                return true
                             const n = editorRepeater.count
                             for (let i = 0; i < n; ++i) {
                                 if (!editorRepeater.itemAt(i)?.filled)
