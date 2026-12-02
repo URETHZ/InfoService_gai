@@ -12,6 +12,13 @@ Page {
     readonly property int rowHeight: 32
     readonly property int tableRadius: 8
 
+    // Нижний блок (кнопки, запрос, ответ)
+    readonly property int splitBarHeight: 18  // полоска с кнопкой сворачивания и границей
+    readonly property int minPanelHeight: 144  // меньше нельзя: перестанут помещаться кнопки
+    readonly property int minTableHeight: 120  // таблице всегда остаётся место
+    property real panelHeight: 170             // желаемая высота, меняется перетаскиванием
+    property bool panelCollapsed: false
+
     background: null // прозрачно: виден узор рабочей области
 
     Shortcut {
@@ -30,7 +37,7 @@ Page {
         property color accent: "#3a3d41"
 
         Layout.fillWidth: true
-        Layout.preferredHeight: 30
+        Layout.preferredHeight: 28
         hoverEnabled: true
         focusPolicy: Qt.NoFocus
 
@@ -51,22 +58,52 @@ Page {
         }
     }
 
+    // Сворачивает блок до одной полоски или разворачивает обратно
+    function togglePanel() {
+        content.animateBody = true
+        panelCollapsed = !panelCollapsed
+    }
+
     // Отправляет текст из поля запроса. Таблицу обновляет сама dll
     function runUserQuery() {
         if (controller)
             controller.executeUserQuery(sqlInput.text)
     }
 
-    ColumnLayout {
+    Item {
+        id: content
         anchors.fill: parent
         anchors.margins: 8
-        spacing: 8
 
-        // Рамка таблицы: по центру страницы, одинаковые отступы со всех сторон
+        // Предел высоты блока: таблице остаётся не меньше minTableHeight
+        readonly property real maxBodyHeight: Math.max(page.minPanelHeight,
+            height - page.splitBarHeight - page.minTableHeight - 4)
+
+        // Фактическая высота блока: 0 в свёрнутом виде
+        property real bodyHeight: page.panelCollapsed
+            ? 0
+            : Math.min(maxBodyHeight, Math.max(page.minPanelHeight, page.panelHeight))
+
+        // Анимация только при сворачивании, чтобы не отставать от перетаскивания и ресайза
+        property bool animateBody: false
+        Behavior on bodyHeight {
+            enabled: content.animateBody
+            NumberAnimation {
+                duration: 150
+                easing.type: Easing.OutCubic
+                onRunningChanged: if (!running) content.animateBody = false
+            }
+        }
+
+        // Рамка таблицы: по центру страницы, одинаковые отступы со всех сторон.
+        // Занимает всё место над блоком и подстраивается под его высоту
         Item {
             id: tableArea
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: splitBar.top
+            anchors.bottomMargin: 4
             // Сама таблица: высота по строкам, но не больше доступной.
             // Маска скругляет все четыре угла, в том числе при прокрутке
             Item {
@@ -232,68 +269,198 @@ Page {
             }
         }
 
-        // --- НИЖНЯЯ ПАНЕЛЬ: кнопки слева, SQL-запрос и ответ справа ---
-        RowLayout {
-            id: bottomPanel
-            Layout.fillWidth: true
-            Layout.preferredHeight: 164
-            spacing: 8
+        // --- ГРАНИЦА: тянется мышью, справа кнопка свернуть/развернуть ---
+        Item {
+            id: splitBar
+            height: page.splitBarHeight
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: bottomBody.top
 
-            // Блок кнопок. Кнопки без права в интерфейс не попадают (visible),
-            // а оставшиеся занимают всё место блока
-            Rectangle {
-                Layout.preferredWidth: 150
-                Layout.fillHeight: true
-                color: "#252526"
-                radius: 8
-                border.width: 1
-                border.color: "#45464a"
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: 6
-
-                    PanelButton {
-                        id: addButton
-                        text: "Добавить"
-                        visible: page.controller ? page.controller.canAdd : false
-                        // TODO: реализация позже
-                    }
-                    PanelButton {
-                        id: deleteButton
-                        text: "Удалить"
-                        visible: page.controller ? page.controller.canDelete : false
-                        enabled: table.selectionModel ? table.selectionModel.hasSelection : false
-                        // TODO: реализация позже
-                    }
-                    PanelButton {
-                        id: editButton
-                        text: "Изменить"
-                        visible: page.controller ? page.controller.canEdit : false
-                        enabled: table.selectionModel ? table.selectionModel.hasSelection : false
-                        // TODO: реализация позже
-                    }
-                    Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
-                    PanelButton {
-                        id: runButton
-                        text: "Выполнить"
-                        accent: "#0e639c"
-                        visible: page.controller ? page.controller.canSelect : false
-                        onClicked: page.runUserQuery()
-                    }
-                }
+            Rectangle { // линия границы
+                anchors.left: parent.left
+                anchors.right: toggleButton.left
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: splitMouse.containsMouse || splitMouse.pressed ? "#0e639c" : "#45464a"
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 8
+            Rectangle { // ручка по центру
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -19
+                width: 40
+                height: 4
+                radius: 2
+                visible: !page.panelCollapsed
+                color: splitMouse.containsMouse || splitMouse.pressed ? "#0e639c" : "#6a6a6a"
+            }
 
-                // Поле SQL-запроса (как консоль)
+            MouseArea {
+                id: splitMouse
+                anchors.fill: parent
+                anchors.rightMargin: toggleButton.width + 8
+                hoverEnabled: true
+                preventStealing: true
+                cursorShape: page.panelCollapsed ? Qt.ArrowCursor : Qt.SizeVerCursor
+
+                property real grabOffset: 0
+
+                onPressed: (mouse) => {
+                    grabOffset = mapToItem(content, mouse.x, mouse.y).y - splitBar.y
+                }
+                onPositionChanged: (mouse) => {
+                    if (!pressed || page.panelCollapsed)
+                        return
+                    const y = mapToItem(content, mouse.x, mouse.y).y - grabOffset
+                    page.panelHeight = Math.max(page.minPanelHeight,
+                        Math.min(content.maxBodyHeight, content.height - y - page.splitBarHeight))
+                }
+                onDoubleClicked: page.togglePanel()
+            }
+
+            // Свернуть / развернуть. В свёрнутом виде остаётся только эта полоска
+            Rectangle {
+                id: toggleButton
+                width: 30
+                height: 16
+                radius: 4
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                color: toggleMouse.pressed ? "#0e639c" : toggleMouse.containsMouse ? "#4a4d52" : "#3a3d41"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: page.panelCollapsed ? "▴" : "▾"
+                    color: "#ffffff"
+                    font.pixelSize: 12
+                }
+
+                MouseArea {
+                    id: toggleMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.togglePanel()
+                }
+
+                ToolTip {
+                    visible: toggleMouse.containsMouse
+                    delay: 500
+                    text: page.panelCollapsed ? "Развернуть панель" : "Свернуть панель"
+                }
+            }
+        }
+
+        // --- НИЖНИЙ БЛОК: кнопки слева, SQL-запрос и ответ справа ---
+        Item {
+            id: bottomBody
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: content.bodyHeight
+            visible: height > 0.5
+            clip: true
+
+            // Содержимое не сжимается вместе с блоком, а просто обрезается
+            Item {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: Math.max(bottomBody.height, page.minPanelHeight)
+
+                // Блок кнопок. Кнопки без права не показываются и не занимают места
                 Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    id: buttonsBlock
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 150
+                    color: "#252526"
+                    radius: 8
+                    border.width: 1
+                    border.color: "#45464a"
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 4
+
+                        PanelButton {
+                            id: addButton
+                            text: "Добавить"
+                            visible: page.controller ? page.controller.canAdd : false
+                            // TODO: реализация позже
+                        }
+                        PanelButton {
+                            id: deleteButton
+                            text: "Удалить"
+                            visible: page.controller ? page.controller.canDelete : false
+                            enabled: table.selectionModel ? table.selectionModel.hasSelection : false
+                            // TODO: реализация позже
+                        }
+                        PanelButton {
+                            id: editButton
+                            text: "Изменить"
+                            visible: page.controller ? page.controller.canEdit : false
+                            enabled: table.selectionModel ? table.selectionModel.hasSelection : false
+                            // TODO: реализация позже
+                        }
+                        Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
+                        PanelButton {
+                            id: runButton
+                            text: "Выполнить"
+                            accent: "#0e639c"
+                            visible: page.controller ? page.controller.canSelect : false
+                            onClicked: page.runUserQuery()
+                        }
+                    }
+                }
+
+                // Поле ответа: ошибка запроса или OK
+                Rectangle {
+                    id: errorBox
+                    anchors.left: buttonsBlock.right
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 56
+                    color: "#1e1e1e"
+                    radius: 8
+                    border.width: 1
+                    border.color: "#45464a"
+                    clip: true
+
+                    ScrollView {
+                        id: errorScroll
+                        anchors.fill: parent
+                        anchors.margins: 2
+
+                        TextArea {
+                            id: errorOutput
+                            readonly property string message: page.controller ? page.controller.lastError : ""
+                            width: errorScroll.availableWidth
+                            readOnly: true
+                            wrapMode: TextArea.Wrap
+                            selectByMouse: true
+                            text: message !== "" ? message : "OK"
+                            color: message !== "" ? "#f48771" : "#89d185"
+                            selectionColor: "#264f78"
+                            font.family: "Consolas"
+                            font.pixelSize: 13
+                            background: null
+                        }
+                    }
+                }
+
+                // Поле SQL-запроса (как консоль): занимает всё место над ответом
+                Rectangle {
+                    anchors.left: buttonsBlock.right
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: errorBox.top
+                    anchors.bottomMargin: 8
                     color: "#1e1e1e"
                     radius: 8
                     border.width: 1
@@ -325,38 +492,6 @@ Page {
                                     event.accepted = true
                                 }
                             }
-                        }
-                    }
-                }
-
-                // Поле ответа: ошибка запроса или OK
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 56
-                    color: "#1e1e1e"
-                    radius: 8
-                    border.width: 1
-                    border.color: "#45464a"
-                    clip: true
-
-                    ScrollView {
-                        id: errorScroll
-                        anchors.fill: parent
-                        anchors.margins: 2
-
-                        TextArea {
-                            id: errorOutput
-                            readonly property string message: page.controller ? page.controller.lastError : ""
-                            width: errorScroll.availableWidth
-                            readOnly: true
-                            wrapMode: TextArea.Wrap
-                            selectByMouse: true
-                            text: message !== "" ? message : "OK"
-                            color: message !== "" ? "#f48771" : "#89d185"
-                            selectionColor: "#264f78"
-                            font.family: "Consolas"
-                            font.pixelSize: 13
-                            background: null
                         }
                     }
                 }
