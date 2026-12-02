@@ -115,6 +115,7 @@ add_library(REFER SHARED
     libs/dicts/towns.cpp
     libs/dicts/tableModel_Dictionary.h
     src/include/IDictionaryBackend.h
+    src/include/sqlGuard.h
     src/include/moduleAPI.h
 )
 target_include_directories(REFER PRIVATE src/include libs/dicts)
