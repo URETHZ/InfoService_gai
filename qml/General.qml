@@ -6,7 +6,7 @@ import Gai
 Page {
     id: generalFrame
 
-    property var sideItems: []     // справочники для левой панели
+    property var sideItems: []     // кнопки левой панели: { node, icon }
     property int activeMenuId: -1  // открытый сейчас пункт
     property bool working: true
 
@@ -17,19 +17,36 @@ Page {
         buildMenu()
     }
 
-    // Собирает из дерева меню все конечные пункты-справочники, доступные пользователю
-    function collectDictionaries(nodes, isRoot, result) {
+    // Все доступные пользователю пункты меню по ключу.
+    // Без права на родителя дочерние пункты тоже недоступны, как в верхнем меню
+    function indexNodes(nodes, result) {
         for (const node of nodes) {
             if (!Authorization.haveRightsToModule(node.menu_id, 1))
                 continue
-            const children = node.childrens || []
-            if (children.length > 0)
-                collectDictionaries(children, false, result)
-            else if (!isRoot && pageList.moduleName(node) === "refer")
-                result.push(node)
+            result[pageList.nodeKey(node)] = node
+            indexNodes(node.childrens || [], result)
         }
         return result
     }
+
+    // Кнопки левой панели в порядке из pageList.sideBarItems
+    function collectSideItems() {
+        const available = indexNodes(Authorization.menuTree, {})
+        const result = []
+        for (const entry of pageList.sideBarItems) {
+            const node = available[entry.key]
+            if (node)
+                result.push({ node: node, icon: entry.icon })
+        }
+        return result
+    }
+
+    // Есть ли пункт с таким menu_id внутри ветки
+    function containsMenuId(node, menuId) {
+        return (node.childrens || []).some(
+                    child => child.menu_id === menuId || containsMenuId(child, menuId))
+    }
+
     property int connId: 0
 
     Timer {
@@ -40,7 +57,7 @@ Page {
     }
 
     function buildMenu() {
-        sideItems = collectDictionaries(Authorization.menuTree, true, [])
+        sideItems = collectSideItems()
 
         const comp = Qt.createComponent("MenuNode.qml")
         if (comp.status !== Component.Ready) {
@@ -250,7 +267,7 @@ Page {
     }
 
 
-    // Левая панель быстрого доступа к справочникам (как Activity Bar в VSCode)
+    // Левая панель быстрого доступа (как Activity Bar в VSCode)
     ScrollView {
         id: scroll
         width: 50
@@ -276,15 +293,48 @@ Page {
                 delegate: AbstractButton {
                     id: sideButton
                     required property var modelData
-                    readonly property bool active: generalFrame.activeMenuId === modelData.menu_id
+                    readonly property var node: modelData.node
+                    readonly property bool isRoot: pageList.isRootNode(node)
+                    property var flyout: null // всплывающее меню корневого пункта
+                    readonly property bool menuOpened: flyout !== null && flyout.visible
+                    readonly property bool active: isRoot
+                        ? menuOpened || generalFrame.containsMenuId(node, generalFrame.activeMenuId)
+                        : generalFrame.activeMenuId === node.menu_id
 
                     width: leftMenuBar.width
                     height: 48
                     hoverEnabled: true
                     focusPolicy: Qt.NoFocus
 
-                    // тот же обработчик, что и у пунктов верхнего меню
-                    onClicked: generalFrame.openModule(modelData)
+                    // Открывает и закрывает рекурсивное меню справа от кнопки
+                    function toggleMenu() {
+                        if (!flyout) {
+                            const comp = Qt.createComponent("MenuNode.qml")
+                            if (comp.status !== Component.Ready) {
+                                console.error(comp.errorString())
+                                return
+                            }
+                            flyout = comp.createObject(sideButton, {
+                                nodeData: node,
+                                // повторное нажатие на кнопку не должно открывать меню заново
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                            })
+                            flyout.itemTriggered.connect(generalFrame.openModule)
+                        }
+                        if (flyout.visible)
+                            flyout.close()
+                        else
+                            flyout.popup(sideButton, sideButton.width, 0)
+                    }
+
+                    // Корневой пункт показывает меню, остальные - тот же обработчик,
+                    // что и у пунктов верхнего меню
+                    onClicked: {
+                        if (isRoot)
+                            toggleMenu()
+                        else
+                            generalFrame.openModule(node)
+                    }
 
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
@@ -294,7 +344,7 @@ Page {
                             width: 26
                             height: 26
                             sourceSize: Qt.size(26, 26)
-                            source: pageList.getIconPath(sideButton.modelData)
+                            source: sideButton.modelData.icon
                             opacity: sideButton.active || sideButton.hovered ? 1 : 0.5
                         }
                     }
@@ -314,13 +364,13 @@ Page {
                     ToolTip {
                         x: sideButton.width + 4
                         y: (sideButton.height - height) / 2
-                        visible: sideButton.hovered
+                        visible: sideButton.hovered && !sideButton.menuOpened
                         delay: 400
                         padding: 8
-                        text: sideButton.modelData.name
+                        text: sideButton.node.name
 
                         contentItem: Text {
-                            text: sideButton.modelData.name
+                            text: sideButton.node.name
                             textFormat: Text.PlainText
                             color: "#cccccc"
                             font.pixelSize: 13
