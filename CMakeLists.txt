@@ -18,6 +18,18 @@ set(CPP_SOURCES
     src/parse/1.cpp
     src/server/databaseController.cpp
     src/server/databaseController.h
+    src/auth/authorization.h
+    src/auth/authorization.cpp
+    src/auth/hexByArgon2.h
+    src/auth/hexByArgon2.cpp
+    src/config/appSettings.h
+    src/config/appSettings.cpp
+    src/config/libsLoader.h
+    src/config/libsLoader.cpp
+    src/server/databaseWorker.h
+    src/server/databaseWorker.cpp
+    src/server/queryManager.cpp
+    src/server/queryManager.h
 )
 
 set(QML_SOURCES
@@ -27,7 +39,7 @@ set(QML_SOURCES
     qml/ChangePasswordFrame.qml
     qml/SettingsAuthFrame.qml
     qml/modules/documents/DtpForm.qml
-    qml/modules/documents/MileageReportPage.qml
+    qml/modules/documents/MileageDOCSPage.qml
     qml/modules/documents/OverdueInspectionPage.qml
     qml/modules/documents/StolenCarsPage.qml
     qml/modules/documents/RightHandCarsPage.qml
@@ -36,10 +48,18 @@ set(QML_SOURCES
     qml/modules/about/HelpPage.qml
     qml/modules/other/ChangePasswordPage.qml
     qml/modules/DefaultPage.qml
+    qml/modules/DateTale.qml
     qml/MenuNode.qml
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
 )
+
+set(GAI_MODULE_COMMON
+    src/include/moduleAPI.h
+    src/include/defenitions.h
+    src/include/ITableBackend.h
+    src/include/TableModel.h
+    src/include/sqlGuard.h)
 
 # ещё не созданные страницы не валят сборку
 set(QML_READY "")
@@ -65,20 +85,8 @@ qt_add_qml_module(appGai
     QML_FILES ${QML_SOURCES}
     RESOURCES ${IMAGE_FILES}
     SOURCES
-        src/auth/authorization.h
-        src/auth/authorization.cpp
-        src/auth/hexByArgon2.h
-        src/auth/hexByArgon2.cpp
-        src/config/appSettings.h
-        src/config/appSettings.cpp
-        src/config/libsLoader.h
-        src/config/libsLoader.cpp
-        src/server/databaseWorker.h
-        src/server/databaseWorker.cpp
-        src/include/moduleAPI.h
-        src/server/queryManager.cpp
-        src/server/queryManager.h
-        src/include/defenitions.h
+        ${CPP_SOURCES}
+        ${GAI_MODULE_COMMON}
 )
 # ВНИМАНИЕ: IDictionaryBackend.h и tableModel_Dictionary.h здесь НЕ указываем —
 # они уходят в модуль, иначе moc/vtable продублируются в exe и dll.
@@ -105,7 +113,12 @@ target_include_directories(appGai PRIVATE
     src/include
     libs
     libs/dicts
+    libs/docs
+    libs/other
+    libs/help
+    libs/owners
 )
+
 
 target_link_libraries(appGai PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Sql)
 set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
@@ -115,34 +128,67 @@ add_library(REFER SHARED
     libs/dicts/towns.cpp
     libs/dicts/tableModel_Dictionary.h
     src/include/IDictionaryBackend.h
-    src/include/sqlGuard.h
-    src/include/moduleAPI.h
+    ${GAI_MODULE_COMMON}
 )
 target_include_directories(REFER PRIVATE src/include libs/dicts)
 target_link_libraries(REFER PRIVATE Qt6::Core Qt6::Qml)
 set_target_properties(REFER PROPERTIES PREFIX "")   # REFER.dll, а не libREFER.dll
 
-# ================= 3. МОДУЛЬ ДОКУМЕНТОВ (когда будет код) =================
-# add_library(REPORT SHARED
-#     libs/docs/any.cpp
-#     src/include/moduleAPI.h
-# )
-# target_include_directories(REPORT PRIVATE src/include libs/docs)
-# target_link_libraries(REPORT PRIVATE Qt6::Core Qt6::Qml)
-# set_target_properties(REPORT PROPERTIES PREFIX "")
-# set_target_properties(REPORT PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
-# add_dependencies(appGai REPORT)
+# ================= 3. МОДУЛЬ ДОКУМЕНТЫ (DOCS.dll) =================
+add_library(DOCS SHARED
+     libs/docs/accidents.cpp
+     libs/docs/carsMialage50to200.cpp
+     libs/docs/overdueInspections.cpp
+     libs/docs/rightHandCar.cpp
+     libs/docs/stolens.cpp
+     ${GAI_MODULE_COMMON}
+)
+target_include_directories(DOCS PRIVATE src/include libs/docs)
+target_link_libraries(DOCS PRIVATE Qt6::Core Qt6::Qml)
+set_target_properties(DOCS PROPERTIES PREFIX "")
+set_target_properties(DOCS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+add_dependencies(appGai DOCS)
+
+# ================= 3. МОДУЛЬ ДОКУМЕНТЫ (MAIN.dll) =================
+add_library(MAIN SHARED
+     libs/other/changePassword.cpp
+     libs/other/settings.cpp
+     ${GAI_MODULE_COMMON}
+)
+target_include_directories(MAIN PRIVATE src/include libs/other)
+target_link_libraries(MAIN PRIVATE Qt6::Core Qt6::Qml)
+set_target_properties(MAIN PROPERTIES PREFIX "")
+set_target_properties(MAIN PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+add_dependencies(appGai MAIN)
+
+# ================= 3. МОДУЛЬ ДОКУМЕНТЫ (HELP.dll) =================
+add_library(HELP SHARED
+     libs/help/about.cpp
+     libs/help/content.cpp
+     ${GAI_MODULE_COMMON}
+)
+target_include_directories(HELP PRIVATE src/include libs/help)
+target_link_libraries(HELP PRIVATE Qt6::Core Qt6::Qml)
+set_target_properties(HELP PROPERTIES PREFIX "")
+set_target_properties(HELP PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+add_dependencies(appGai HELP)
 
 # ================= размещение бинарников =================
 set_target_properties(appGai PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_BIN_DIR}")
-set_target_properties(REFER  PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+set_target_properties(REFER DOCS MAIN HELP PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 foreach(cfg IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
     set_target_properties(appGai PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_BIN_DIR}")
-    set_target_properties(REFER  PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_LIBS_DIR}")
+    set_target_properties(REFER DOCS MAIN HELP PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_LIBS_DIR}")
 endforeach()
 
 # чтобы dll собиралась всегда вместе с exe
 add_dependencies(appGai REFER)
+add_dependencies(appGai DOCS)
+add_dependencies(appGai MAIN)
+add_dependencies(appGai HELP)
 
 install(TARGETS appGai RUNTIME DESTINATION .)
 install(TARGETS REFER  RUNTIME DESTINATION libs)
+install(TARGETS DOCS  RUNTIME DESTINATION libs)
+install(TARGETS MAIN  RUNTIME DESTINATION libs)
+install(TARGETS HELP  RUNTIME DESTINATION libs)
