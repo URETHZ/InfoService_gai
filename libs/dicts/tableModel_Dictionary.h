@@ -1,15 +1,15 @@
-#ifndef TABLEMODEL_DICTIONARY_H
-#define TABLEMODEL_DICTIONARY_H
+#ifndef TABLEMODEL_H
+#define TABLEMODEL_H
 
 #include <QAbstractTableModel>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QStringList>
 
-class TableModel_Dictionary : public QAbstractTableModel {
+class TableModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    explicit TableModel_Dictionary(QObject *parent = nullptr) : QAbstractTableModel(parent) {}
+    explicit TableModel(QObject *parent = nullptr) : QAbstractTableModel(parent) {}
 
     // ОБЯЗАТЕЛЬНЫЕ МЕТОДЫ
     int rowCount(const QModelIndex &parent = QModelIndex()) const override {
@@ -86,4 +86,4 @@ private:
     QStringList m_headers;   // Названия колонок
 };
 
-#endif // TABLEMODEL_DICTIONARY_H
+#endif // TABLEMODEL_H

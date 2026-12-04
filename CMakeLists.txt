@@ -58,7 +58,7 @@ set(GAI_MODULE_COMMON
     src/include/moduleAPI.h
     src/include/defenitions.h
     src/include/ITableBackend.h
-    src/include/TableModel.h
+    src/include/tableModel.h
     src/include/sqlGuard.h)
 
 # ещё не созданные страницы не валят сборку
