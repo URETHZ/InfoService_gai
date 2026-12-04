@@ -48,7 +48,7 @@ set(QML_SOURCES
     qml/modules/about/HelpPage.qml
     qml/modules/other/ChangePasswordPage.qml
     qml/modules/DefaultPage.qml
-    qml/modules/DateTale.qml
+    qml/modules/DateTable.qml
     qml/MenuNode.qml
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
