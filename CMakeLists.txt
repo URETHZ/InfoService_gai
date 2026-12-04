@@ -52,14 +52,16 @@ set(QML_SOURCES
     qml/MenuNode.qml
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
+    qml/modules/DateTable.qml
 )
 
 set(GAI_MODULE_COMMON
     src/include/moduleAPI.h
     src/include/defenitions.h
-    src/include/ITableBackend.h
+    src/include/IBackend.h
     src/include/tableModel.h
-    src/include/sqlGuard.h)
+    src/include/sqlGuard.h
+)
 
 # ещё не созданные страницы не валят сборку
 set(QML_READY "")
@@ -126,7 +128,6 @@ set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
 # ================= 2. МОДУЛЬ СПРАВОЧНИКОВ (REFER.dll) =================
 add_library(REFER SHARED
     libs/dicts/towns.cpp
-    libs/dicts/tableModel_Dictionary.h
     src/include/IDictionaryBackend.h
     ${GAI_MODULE_COMMON}
 )
@@ -141,6 +142,7 @@ add_library(DOCS SHARED
      libs/docs/overdueInspections.cpp
      libs/docs/rightHandCar.cpp
      libs/docs/stolens.cpp
+     src/include/IDocsBackend.h
      ${GAI_MODULE_COMMON}
 )
 target_include_directories(DOCS PRIVATE src/include libs/docs)
@@ -153,6 +155,7 @@ add_dependencies(appGai DOCS)
 add_library(MAIN SHARED
      libs/other/changePassword.cpp
      libs/other/settings.cpp
+     src/include/IMainBackend.h
      ${GAI_MODULE_COMMON}
 )
 target_include_directories(MAIN PRIVATE src/include libs/other)
@@ -165,6 +168,7 @@ add_dependencies(appGai MAIN)
 add_library(HELP SHARED
      libs/help/about.cpp
      libs/help/content.cpp
+     src/include/IHelpBackend.h
      ${GAI_MODULE_COMMON}
 )
 target_include_directories(HELP PRIVATE src/include libs/help)

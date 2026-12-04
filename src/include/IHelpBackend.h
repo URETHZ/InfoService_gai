@@ -1,0 +1,4 @@
+#ifndef IHELPBACKEND_H
+#define IHELPBACKEND_H
+
+#endif // IHELPBACKEND_H
