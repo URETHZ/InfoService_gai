@@ -1,8 +1,8 @@
-#include "IReportBackend.h"
+#include "reportBackend.h"
 
 MODULE_EXPORT void *StolenCars(Context ctx)
 {
-    return static_cast<void *>(new IReportBackend(ctx, {
+    return static_cast<void *>(new ReportBackend(ctx, {
         QStringLiteral("Угнанные автомобили"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",

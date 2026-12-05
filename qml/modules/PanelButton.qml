@@ -13,6 +13,7 @@ Button {
     hoverEnabled: true
     focusPolicy: Qt.NoFocus
 
+
     contentItem: Text {
         text: btn.text
         color: btn.enabled ? btn.textColor : "#808080"

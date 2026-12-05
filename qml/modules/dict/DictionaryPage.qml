@@ -139,6 +139,7 @@ Page {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             errorMessage: page.controller ? page.controller.lastError : ""
+            buttonsWidth: Math.max(200, page.width * 0.2)
             onRunRequested: page.runUserQuery()
 
             // Кнопки без права не показываются и не занимают места
@@ -165,7 +166,7 @@ Page {
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
-                        text: "Выполнить"
+                        text: "Выполнить SQL-запрос"
                         accent: "#0e639c"
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()

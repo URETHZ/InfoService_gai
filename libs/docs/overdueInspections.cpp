@@ -1,8 +1,8 @@
-#include "IReportBackend.h"
+#include "reportBackend.h"
 
 MODULE_EXPORT void *OverdueInspection(Context ctx)
 {
-    return static_cast<void *>(new IReportBackend(ctx, {
+    return static_cast<void *>(new ReportBackend(ctx, {
         QStringLiteral("Просроченный техосмотр"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",

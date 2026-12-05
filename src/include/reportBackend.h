@@ -1,5 +1,5 @@
-#ifndef IREPORTBACKEND_H
-#define IREPORTBACKEND_H
+#ifndef REPORTBACKEND_H
+#define REPORTBACKEND_H
 
 #include <QObject>
 #include <QString>
@@ -16,7 +16,7 @@
 #include "defenitions.h"
 #include "sqlGuard.h"
 #include "tableModel.h"
-#include "OfficeExport.h"
+#include "officeExport.h"
 
 // Описание отчёта: всё, чем один отчёт отличается от другого
 struct ReportInfo {
@@ -29,7 +29,7 @@ struct ReportInfo {
 // Контракт и готовая реализация для модулей-отчётов (только чтение + выгрузка).
 // Модуль-отчёт возвращает `new IReportBackend(ctx, {...})`; если нужна своя логика,
 // наследуется и переопределяет loadData()
-class IReportBackend : public QObject {
+class ReportBackend : public QObject {
     Q_OBJECT
     Q_PROPERTY(QAbstractItemModel *model READ model CONSTANT)
     Q_PROPERTY(bool canSelect READ canSelect CONSTANT)
@@ -40,7 +40,7 @@ class IReportBackend : public QObject {
     Q_PROPERTY(QString lastInfo READ lastInfo NOTIFY statusChanged)
 
 public:
-    IReportBackend(Context ctx, ReportInfo info)
+    ReportBackend(Context ctx, ReportInfo info)
         : m_context(ctx), m_info(std::move(info)),
           m_model(std::make_unique<TableModel>()) {}
 
@@ -67,7 +67,7 @@ public:
         const QByteArray utf8 = (isDefault ? m_info.defaultSql : sql).toUtf8();
         QVariantMap params;
         const int id = m_context.executeQuery(this, utf8.constData(), &params,
-                                              &IReportBackend::selectCallback, MAINSCHEMA);
+                                              &ReportBackend::selectCallback, MAINSCHEMA);
         if (id == -1)
             setError(QStringLiteral("Не удалось отправить запрос"));
     }
@@ -141,7 +141,8 @@ private:
             setError(QStringLiteral("Укажите имя файла"));
             return false;
         }
-        if (name.contains(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")))) {
+        static const QRegularExpression forbiddenCharsRegex(QStringLiteral("[\\\\/:*?\"<>|]"));
+        if (name.contains(forbiddenCharsRegex)) {
             setError(QStringLiteral("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
             return false;
         }
@@ -179,7 +180,7 @@ private:
     }
 
     static void selectCallback(void *user, int, const QVariantList &rows, const char *error) {
-        IReportBackend *self = static_cast<IReportBackend *>(user);
+        ReportBackend *self = static_cast<ReportBackend *>(user);
         if (error) {
             self->setError(QString::fromUtf8(error));
             return;
@@ -198,4 +199,4 @@ private:
     bool m_lastWasDefault = true;
 };
 
-#endif // IREPORTBACKEND_H
+#endif // REPORTBACKEND_H

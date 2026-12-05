@@ -56,7 +56,7 @@ set(QML_SOURCES
 set(GAI_MODULE_COMMON
     src/include/moduleAPI.h
     src/include/defenitions.h
-    src/include/ITableBackend.h
+    src/include/IBackend.h
     src/include/tableModel.h
     src/include/sqlGuard.h)
 
@@ -87,8 +87,6 @@ qt_add_qml_module(appGai
         ${CPP_SOURCES}
         ${GAI_MODULE_COMMON}
 )
-# ВНИМАНИЕ: IDictionaryBackend.h и tableModel_Dictionary.h здесь НЕ указываем —
-# они уходят в модуль, иначе moc/vtable продублируются в exe и dll.
 
 target_sources(appGai PRIVATE
     thirdparty/argon2/src/argon2.c
@@ -125,7 +123,6 @@ set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
 # ================= 2. МОДУЛЬ СПРАВОЧНИКОВ (REFER.dll) =================
 add_library(REFER SHARED
     libs/dicts/towns.cpp
-    libs/dicts/tableModel_Dictionary.h
     src/include/IDictionaryBackend.h
     ${GAI_MODULE_COMMON}
 )
@@ -140,8 +137,8 @@ add_library(DOCS SHARED
      libs/docs/overdueInspections.cpp
      libs/docs/rightHandCar.cpp
      libs/docs/stolens.cpp
-     src/include/IReportBackend.h
-     src/include/OfficeExport.h
+     src/include/reportBackend.h
+     src/include/officeExport.h
      ${GAI_MODULE_COMMON}
 )
 target_include_directories(DOCS PRIVATE src/include libs/docs)

@@ -1,5 +1,5 @@
-#ifndef ITABLEBACKEND_H
-#define ITABLEBACKEND_H
+#ifndef IBACKEND_H
+#define IBACKEND_H
 
 #include <QObject>
 #include <QString>
@@ -11,7 +11,7 @@
 #include "sqlGuard.h"
 
 // контракт для .dll модулей, реализущих работу со справочниками
-class ITableBackend : public QObject {
+class IBackend : public QObject {
     Q_OBJECT
     Q_PROPERTY(QAbstractItemModel *model READ model CONSTANT)
     Q_PROPERTY(bool canSelect READ canSelect CONSTANT)
@@ -22,7 +22,7 @@ class ITableBackend : public QObject {
 
 public:
     Context& getContext() { return context; }
-    ITableBackend(Context ctx) { context=ctx; }
+    IBackend(Context ctx) { context=ctx; }
     virtual QAbstractItemModel *model() const = 0;
     bool canSelect() const {
         return (context.userRights & 1 ) != 0;
@@ -80,7 +80,7 @@ public:
         QVariantMap params;
         const QByteArray utf8 = text.toUtf8();
         const int id = context.executeQuery(this, utf8.constData(), &params,
-                                            &ITableBackend::userModifyCallback, MAINSCHEMA);
+                                            &IBackend::userModifyCallback, MAINSCHEMA);
         if (id == -1)
             setError(QStringLiteral("Не удалось отправить запрос"));
     }
@@ -109,7 +109,7 @@ signals:
 private:
     // INSERT/UPDATE/DELETE выполнен: перезагружаем таблицу запросом по умолчанию
     static void userModifyCallback(void *user, int, const QVariantList &, const char *error) {
-        ITableBackend *self = static_cast<ITableBackend *>(user);
+        IBackend *self = static_cast<IBackend *>(user);
         if (error)
             self->setError(QString::fromUtf8(error));
         else
@@ -120,4 +120,4 @@ private:
     Context context;
 };
 
-#endif // ITABLEBACKEND_H
+#endif // IBACKEND_H

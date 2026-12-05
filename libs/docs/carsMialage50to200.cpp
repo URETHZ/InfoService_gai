@@ -1,8 +1,8 @@
-#include "IReportBackend.h"
+#include "reportBackend.h"
 
 MODULE_EXPORT void *CarsMileage50to200k(Context ctx)
 {
-    return static_cast<void *>(new IReportBackend(ctx, {
+    return static_cast<void *>(new ReportBackend(ctx, {
         QStringLiteral("Автомобили с пробегом 50-200 тыс. км"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",

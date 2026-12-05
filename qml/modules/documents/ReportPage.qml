@@ -113,6 +113,7 @@ Page {
             anchors.bottom: parent.bottom
             errorMessage: page.controller ? page.controller.lastError : ""
             infoMessage: page.controller ? page.controller.lastInfo : ""
+            buttonsWidth: Math.max(200, page.width * 0.2)
             placeholder: "Свой SELECT для выгрузки, например: SELECT * FROM maindatabase.\"Автомобиль\"   (Ctrl+Enter - выполнить)"
             onRunRequested: page.runUserQuery()
 
@@ -122,19 +123,21 @@ Page {
 
                     PanelButton {
                         text: "Экспорт в Word"
+                        accent: "#2968e5"
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
                         onClicked: page.openExport("word")
                     }
                     PanelButton {
                         text: "Экспорт в Excel"
+                        accent: "#149952"
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
                         onClicked: page.openExport("excel")
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
-                        text: "Выполнить"
+                        text: "Выполнить SQL-запрос"
                         accent: "#0e639c"
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()

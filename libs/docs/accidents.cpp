@@ -1,4 +1,4 @@
-#include "IReportBackend.h"
+#include "reportBackend.h"
 
 // Версию API экспортирует только один файл модуля
 MODULE_EXPORT int moduleApiVersion()
@@ -8,7 +8,7 @@ MODULE_EXPORT int moduleApiVersion()
 
 MODULE_EXPORT void *AccidentsReport(Context ctx)
 {
-    return static_cast<void *>(new IReportBackend(ctx, {
+    return static_cast<void *>(new ReportBackend(ctx, {
         QStringLiteral("ДТП"),
         QString::fromUtf8(R"sql(
 SELECT d.id AS "№",
