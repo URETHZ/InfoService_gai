@@ -75,14 +75,26 @@ public:
 
         // Если данные пришли, берем имена колонок из первого словаря (ключа)
         if (!m_data.isEmpty()) {
-            m_headers = m_data.first().toMap().keys();
+            const QStringList keys = m_data.first().toMap().keys(); // QVariantMap: по алфавиту
+            // Заданный порядок столбцов: сначала они, остальные следом
+            for (const QString &name : m_order)
+                if (keys.contains(name))
+                    m_headers.append(name);
+            for (const QString &name : keys)
+                if (!m_headers.contains(name))
+                    m_headers.append(name);
         }
 
 
         endResetModel();   // Говорим QML: "Я закончил, перерисуй таблицу"
     }
 
+    // Порядок столбцов (QVariantMap его не хранит). Действует со следующего setData();
+    // пустой список - столбцы по алфавиту
+    void setColumnOrder(const QStringList &order) { m_order = order; }
+
 private:
+    QStringList m_order;
     QVariantList m_data;     // Сами данные
     QStringList m_headers;   // Названия колонок
 };

@@ -38,17 +38,16 @@ set(QML_SOURCES
     qml/General.qml
     qml/ChangePasswordFrame.qml
     qml/SettingsAuthFrame.qml
-    qml/modules/documents/DtpForm.qml
-    qml/modules/documents/MileageDOCSPage.qml
-    qml/modules/documents/OverdueInspectionPage.qml
-    qml/modules/documents/StolenCarsPage.qml
-    qml/modules/documents/RightHandCarsPage.qml
+    qml/modules/documents/ReportPage.qml
     qml/modules/about/AboutPage.qml
     qml/modules/other/SettingsPage.qml
     qml/modules/about/HelpPage.qml
     qml/modules/other/ChangePasswordPage.qml
     qml/modules/DefaultPage.qml
     qml/modules/DateTable.qml
+    qml/modules/PanelButton.qml
+    qml/modules/QueryPanel.qml
+    qml/modules/EditorOverlay.qml
     qml/MenuNode.qml
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
@@ -141,6 +140,8 @@ add_library(DOCS SHARED
      libs/docs/overdueInspections.cpp
      libs/docs/rightHandCar.cpp
      libs/docs/stolens.cpp
+     src/include/IReportBackend.h
+     src/include/OfficeExport.h
      ${GAI_MODULE_COMMON}
 )
 target_include_directories(DOCS PRIVATE src/include libs/docs)
