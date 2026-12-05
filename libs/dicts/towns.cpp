@@ -1,6 +1,6 @@
 //#include "moduleAPI.h"
 #include "IDictionaryBackend.h"
-#include "tableModel_Dictionary.h"
+#include "tableModel.h"
 #include <QVariant>
 
 MODULE_EXPORT int moduleApiVersion()
@@ -13,7 +13,7 @@ class ReferenceModule : public IDictionaryBackend {
 public:
     ReferenceModule(Context ctx, const QString& tableName)
         : IDictionaryBackend(ctx), m_tableName(tableName),
-        m_model(std::make_unique<TableModel_Dictionary>()) { }
+        m_model(std::make_unique<TableModel>()) { }
 
     QAbstractItemModel* model() const override {
         return m_model.get();
@@ -86,7 +86,7 @@ public:
 
 private:
     QString m_tableName;
-    std::unique_ptr<TableModel_Dictionary> m_model;
+    std::unique_ptr<TableModel> m_model;
 };
 
 MODULE_EXPORT void* City(Context ctx) {

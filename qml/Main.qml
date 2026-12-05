@@ -26,11 +26,11 @@ ApplicationWindow {
             82: "modules/dict/DictionaryPage.qml",          // Справочники
             79: "modules/dict/DictionaryPage.qml",
             72: "modules/dict/DictionaryPage.qml",
-            73: "DtpPage.qml",                 // ДТП
-            75: "MileageReportPage.qml",       // Автомобили с пробегом
-            84: "OverdueInspectionPage.qml",   // Просроченный техосмотр
-            87: "StolenCarsPage.qml",          // Угнанные автомобили
-            88: "RightHandCarsPage.qml",       // Автомобили с правым рулём
+            73: "modules/documents/ReportPage.qml", // ДТП
+            75: "modules/documents/ReportPage.qml", // Автомобили с пробегом
+            84: "modules/documents/ReportPage.qml", // Просроченный техосмотр
+            87: "modules/documents/ReportPage.qml", // Угнанные автомобили
+            88: "modules/documents/ReportPage.qml", // Автомобили с правым рулём
             74: "AboutPage.qml",               // О программе
             76: "HelpPage.qml",                // Содержание
             80: "SettingsPage.qml",            // Настройка
