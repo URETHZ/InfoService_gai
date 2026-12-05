@@ -12,9 +12,7 @@
 #include <QRegularExpression>
 #include <QAbstractItemModel>
 #include <memory>
-#include "moduleAPI.h"
-#include "defenitions.h"
-#include "sqlGuard.h"
+#include "IBackend.h"
 #include "tableModel.h"
 #include "officeExport.h"
 
@@ -26,13 +24,13 @@ struct ReportInfo {
     QStringList columns;      // порядок столбцов запроса по умолчанию
 };
 
-// Контракт и готовая реализация для модулей-отчётов (только чтение + выгрузка).
-// Модуль-отчёт возвращает `new IReportBackend(ctx, {...})`; если нужна своя логика,
-// наследуется и переопределяет loadData()
-class ReportBackend : public QObject {
+// Готовая реализация IBackend для модулей-отчётов: только чтение + выгрузка в Word/Excel.
+// Модуль-отчёт возвращает `new ReportBackend(ctx, {...})`; если нужна своя логика,
+// наследуется и переопределяет loadData().
+// model, права (canSelect...), lastError и executeUserQuery берутся из IBackend;
+// здесь executeUserQuery сужен до SELECT, а к ошибке добавлено информационное сообщение
+class ReportBackend : public IBackend {
     Q_OBJECT
-    Q_PROPERTY(QAbstractItemModel *model READ model CONSTANT)
-    Q_PROPERTY(bool canSelect READ canSelect CONSTANT)
     Q_PROPERTY(QString title READ title CONSTANT)
     Q_PROPERTY(QString defaultFileName READ defaultFileName CONSTANT)
     Q_PROPERTY(QString defaultExportDir READ defaultExportDir CONSTANT)
@@ -41,50 +39,47 @@ class ReportBackend : public QObject {
 
 public:
     ReportBackend(Context ctx, ReportInfo info)
-        : m_context(ctx), m_info(std::move(info)),
+        : IBackend(ctx), m_info(std::move(info)),
           m_model(std::make_unique<TableModel>()) {}
 
-    Context &getContext() { return m_context; }
-    QAbstractItemModel *model() const { return m_model.get(); }
-    bool canSelect() const { return (m_context.userRights & 1) != 0; }
+    QAbstractItemModel *model() const override { return m_model.get(); }
     QString title() const { return m_info.title; }
     QString defaultFileName() const { return m_info.defaultFileName; }
     // Папка «Документы» текущего пользователя
     QString defaultExportDir() const {
         return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     }
-    QString lastError() const { return m_lastError; }
     QString lastInfo() const { return m_lastInfo; }
 
     // Пустой sql - запрос отчёта по умолчанию, иначе пользовательский SELECT
-    Q_INVOKABLE virtual void loadData(const QString &sql = QString()) {
+    Q_INVOKABLE void loadData(const QString &sql = QString()) override {
         if (!canSelect()) {
-            setError(QStringLiteral("Недостаточно прав для чтения"));
+            fail(QStringLiteral("Недостаточно прав для чтения"));
             return;
         }
         const bool isDefault = sql.trimmed().isEmpty();
         m_lastWasDefault = isDefault;
         const QByteArray utf8 = (isDefault ? m_info.defaultSql : sql).toUtf8();
         QVariantMap params;
-        const int id = m_context.executeQuery(this, utf8.constData(), &params,
+        const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                               &ReportBackend::selectCallback, MAINSCHEMA);
         if (id == -1)
-            setError(QStringLiteral("Не удалось отправить запрос"));
+            fail(QStringLiteral("Не удалось отправить запрос"));
     }
 
     // Пользовательский запрос. В отчётах допустим только SELECT (право R)
-    Q_INVOKABLE void executeUserQuery(const QString &sql) {
+    Q_INVOKABLE void executeUserQuery(const QString &sql) override {
         const QString text = sql.trimmed();
         if (text.isEmpty()) {
-            setError(QStringLiteral("Запрос пуст"));
+            fail(QStringLiteral("Запрос пуст"));
             return;
         }
         if (SqlGuard::hasMultipleStatements(text)) {
-            setError(QStringLiteral("Допускается только один запрос за раз"));
+            fail(QStringLiteral("Допускается только один запрос за раз"));
             return;
         }
         if (SqlGuard::detectQueryType(text) != SqlGuard::QueryType::Select) {
-            setError(QStringLiteral("В отчётах допустим только SELECT"));
+            fail(QStringLiteral("В отчётах допустим только SELECT"));
             return;
         }
         loadData(text);
@@ -108,29 +103,34 @@ public:
     }
     Q_INVOKABLE void clearStatus() { setStatus(QString(), QString()); }
 
-    void setError(const QString &error) { setStatus(error, QString()); }
     void setInfo(const QString &info) { setStatus(QString(), info); }
 
 signals:
-    void statusChanged();
+    void statusChanged(); // изменилась ошибка или информационное сообщение
 
 private:
+    // Ошибка хранится в IBackend (lastError / errorOccurred), сообщение - здесь.
+    // Одновременно показывается что-то одно
     void setStatus(const QString &error, const QString &info) {
-        if (m_lastError == error && m_lastInfo == info)
+        if (lastError() == error && m_lastInfo == info)
             return;
-        m_lastError = error;
         m_lastInfo = info;
+        if (error.isEmpty())
+            clearError();
+        else
+            IBackend::setError(error);
         emit statusChanged();
     }
+    void fail(const QString &error) { setStatus(error, QString()); }
 
     bool exportTable(const QString &dir, const QString &fileName, const QString &ext) {
         if (!canSelect()) {
-            setError(QStringLiteral("Недостаточно прав для выгрузки"));
+            fail(QStringLiteral("Недостаточно прав для выгрузки"));
             return false;
         }
         QAbstractItemModel *m = m_model.get();
         if (m->columnCount() == 0 || m->rowCount() == 0) {
-            setError(QStringLiteral("Нет данных для выгрузки"));
+            fail(QStringLiteral("Нет данных для выгрузки"));
             return false;
         }
 
@@ -138,21 +138,21 @@ private:
         if (name.endsWith(ext, Qt::CaseInsensitive))
             name.chop(ext.size());
         if (name.isEmpty()) {
-            setError(QStringLiteral("Укажите имя файла"));
+            fail(QStringLiteral("Укажите имя файла"));
             return false;
         }
         static const QRegularExpression forbiddenCharsRegex(QStringLiteral("[\\\\/:*?\"<>|]"));
         if (name.contains(forbiddenCharsRegex)) {
-            setError(QStringLiteral("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
+            fail(QStringLiteral("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
             return false;
         }
         if (dir.trimmed().isEmpty()) {
-            setError(QStringLiteral("Выберите папку для сохранения"));
+            fail(QStringLiteral("Выберите папку для сохранения"));
             return false;
         }
         QDir target(dir);
         if (!target.exists() && !target.mkpath(QStringLiteral("."))) {
-            setError(QStringLiteral("Не удалось создать папку: ") + QDir::toNativeSeparators(dir));
+            fail(QStringLiteral("Не удалось создать папку: ") + QDir::toNativeSeparators(dir));
             return false;
         }
 
@@ -172,7 +172,7 @@ private:
             ? OfficeExport::writeDocx(path, m_info.title, headers, rows)
             : OfficeExport::writeXlsx(path, m_info.title, headers, rows);
         if (!error.isEmpty()) {
-            setError(error);
+            fail(error);
             return false;
         }
         setInfo(QStringLiteral("Сохранено: ") + QDir::toNativeSeparators(path));
@@ -182,7 +182,7 @@ private:
     static void selectCallback(void *user, int, const QVariantList &rows, const char *error) {
         ReportBackend *self = static_cast<ReportBackend *>(user);
         if (error) {
-            self->setError(QString::fromUtf8(error));
+            self->fail(QString::fromUtf8(error));
             return;
         }
         // порядок столбцов задан только для запроса по умолчанию
@@ -191,10 +191,8 @@ private:
         self->clearStatus(); // в поле ответа снова «OK»
     }
 
-    Context m_context;
     ReportInfo m_info;
     std::unique_ptr<TableModel> m_model;
-    QString m_lastError;
     QString m_lastInfo;
     bool m_lastWasDefault = true;
 };

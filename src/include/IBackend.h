@@ -42,7 +42,7 @@ public:
     // Пользовательский запрос: определяет тип, проверяет права по маске (R=1, W=2, E=4, D=8)
     // и сам обновляет таблицу: SELECT - по своему запросу, остальные - loadData() по умолчанию.
     // Результат (текст ошибки или пусто) приходит через lastError
-    Q_INVOKABLE void executeUserQuery(const QString &sql) {
+    Q_INVOKABLE virtual void executeUserQuery(const QString &sql) {
         const QString text = sql.trimmed();
         if (text.isEmpty()) {
             setError(QStringLiteral("Запрос пуст"));
