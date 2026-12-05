@@ -1,6 +1,5 @@
 //#include "moduleAPI.h"
 #include "IDictionaryBackend.h"
-#include "defenitions.h"
 #include "tableModel.h"
 #include <QVariant>
 
