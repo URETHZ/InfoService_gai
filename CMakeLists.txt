@@ -166,6 +166,10 @@ add_library(OWNERS SHARED
     libs/owners/company.cpp
     libs/owners/companyCars.cpp
     libs/owners/companyBackend.h
+    libs/owners/personCars.cpp
+    libs/owners/personLicense.cpp
+    libs/owners/personBackend.h
+    libs/owners/ownersCommon.h
     src/include/ICrudBackend.h
     src/include/IOwnerBackend.h
     ${GAI_MODULE_COMMON}

@@ -1,10 +1,13 @@
 #include <QVariant>
 #include "companyBackend.h"
+#include "ownersCommon.h"
 
 MODULE_EXPORT int moduleApiVersion()
 {
     return MODULE_API_VERSION;
 }
+
+using namespace OwnersSql;
 
 namespace {
 
@@ -27,40 +30,6 @@ const Field kFields[] = {
 
 const char *kCompanyTable = R"(maindatabase."Юридическое_лицо")";
 const char *kOwnerTable   = R"(maindatabase."Владелец")";
-
-QVariant nullInt()  { return QVariant(QMetaType(QMetaType::Int)); }
-QVariant nullText() { return QVariant(QMetaType(QMetaType::QString)); }
-
-bool hasValue(const QVariant &v)
-{
-    return v.isValid() && !v.isNull() && !v.toString().trimmed().isEmpty();
-}
-
-// Выражение для внешнего ключа справочника (Город/Улица) и его параметры.
-// Приоритет: id_* -> название -> NULL. Возвращает false, если ключ в values не указан вовсе
-bool fkExpr(const QVariantMap &values, const char *idKey, const char *nameKey,
-            const char *dictTable, const QString &idParam, const QString &nameParam,
-            QString &expr, QVariantMap &params)
-{
-    const QString idK = QString::fromUtf8(idKey);
-    const QString nameK = QString::fromUtf8(nameKey);
-    if (!values.contains(idK) && !values.contains(nameK))
-        return false;
-
-    if (hasValue(values.value(idK))) {
-        expr = QStringLiteral("CAST(%1 AS integer)").arg(idParam);
-        params.insert(idParam, values.value(idK).toInt());
-    } else if (hasValue(values.value(nameK))) {
-        expr = QStringLiteral("(SELECT d.id FROM maindatabase.\"%1\" d "
-                              "WHERE lower(btrim(d.\"Название\")) = lower(btrim(%2)))")
-                   .arg(QString::fromUtf8(dictTable), nameParam);
-        params.insert(nameParam, values.value(nameK).toString().trimmed());
-    } else {
-        expr = QStringLiteral("CAST(%1 AS integer)").arg(idParam);
-        params.insert(idParam, nullInt());
-    }
-    return true;
-}
 
 QVariant fieldValue(const Field &f, const QVariantMap &values)
 {
