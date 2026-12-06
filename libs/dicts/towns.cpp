@@ -1,5 +1,5 @@
 //#include "moduleAPI.h"
-#include "ICRUDBackend.h"
+#include "ICrudBackend.h"
 #include "tableModel.h"
 #include <QVariant>
 
@@ -8,11 +8,11 @@ MODULE_EXPORT int moduleApiVersion()
     return MODULE_API_VERSION;
 }
 
-class ReferenceModule : public ICRUDBackend {
+class ReferenceModule : public ICrudBackend {
 
 public:
     ReferenceModule(Context ctx, const QString& tableName)
-        : ICRUDBackend(ctx), m_tableName(tableName),
+        : ICrudBackend(ctx), m_tableName(tableName),
         m_model(std::make_unique<TableModel>()) { }
 
     QAbstractItemModel* model() const override {

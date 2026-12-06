@@ -1,5 +1,5 @@
 #include <QVariant>
-#include "ICRUDBackend.h"
+#include "ICrudBackend.h"
 #include "tableModel.h"
 
 class CompanyModel : public ICRUDBackend  {

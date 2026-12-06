@@ -123,7 +123,7 @@ set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
 # ================= 2. МОДУЛЬ СПРАВОЧНИКОВ (REFER.dll) =================
 add_library(REFER SHARED
     libs/dicts/towns.cpp
-    src/include/ICRUDBackend.h
+    src/include/ICrudBackend.h
     ${GAI_MODULE_COMMON}
 )
 target_include_directories(REFER PRIVATE src/include libs/dicts)
@@ -163,7 +163,7 @@ add_dependencies(appGai MAIN)
 add_library(OWNERS SHARED
     libs/owners/persons.cpp
     libs/owners/company.cpp
-    src/include/ICRUDBackend.h
+    src/include/ICrudBackend.h
     ${GAI_MODULE_COMMON}
 )
 target_include_directories(OWNERS PRIVATE src/include libs/other)
