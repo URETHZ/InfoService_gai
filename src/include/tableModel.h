@@ -19,7 +19,7 @@ public:
 
     int columnCount(const QModelIndex &parent = QModelIndex()) const override {
         if (parent.isValid()) return 0;
-        return m_headers.size();
+        return m_visible.size();   // скрытые столбцы таблицей не показываются
     }
 
     // Заменяем метод roleNames()
@@ -36,35 +36,38 @@ public:
         return roles;
     }
 
-    // Упрощаем метод data()
+    // data(): DisplayRole берёт столбец из index (только видимые), пользовательские роли
+    // (UserRole + n) дают доступ к любому столбцу по имени, в том числе скрытому
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override {
         if (!index.isValid() || index.row() >= m_data.size()) return QVariant();
 
-        int col = -1;
-
-        // Для DisplayRole берём колонку из index
+        QString header;
         if (role == Qt::DisplayRole) {
-            col = index.column();
+            if (index.column() < 0 || index.column() >= m_visible.size()) return QVariant();
+            header = m_visible.at(index.column());
+        } else if (role >= Qt::UserRole) {
+            const int col = role - Qt::UserRole;
+            if (col < 0 || col >= m_headers.size()) return QVariant();
+            header = m_headers.at(col);
+        } else {
+            return QVariant();
         }
-        // Для кастомных ролей (UserRole + 0, UserRole + 1...) используем роль как индекс
-        else if (role >= Qt::UserRole) {
-            col = role - Qt::UserRole;
-        }
+        return m_data.at(index.row()).toMap().value(header);
+    }
 
-        if (col >= 0 && col < m_headers.size()) {
-            QString header = m_headers.at(col);
-            return m_data.at(index.row()).toMap().value(header);
+    // Заголовки для отображения в шапке таблицы (только видимые столбцы)
+    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override {
+        if (role == Qt::DisplayRole && orientation == Qt::Horizontal
+            && section >= 0 && section < m_visible.size()) {
+            return m_visible.at(section);
         }
-
         return QVariant();
     }
 
-    // Заголовки для отображения в шапке таблицы
-    QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override {
-        if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
-            return m_headers.at(section);
-        }
-        return QVariant();
+    // Значение ячейки по имени столбца - работает и для скрытых столбцов (например, id внешних ключей)
+    Q_INVOKABLE QVariant value(int row, const QString &column) const {
+        if (row < 0 || row >= m_data.size()) return QVariant();
+        return m_data.at(row).toMap().value(column);
     }
 
     void setData(const QVariantList &newData) {
@@ -85,6 +88,11 @@ public:
                     m_headers.append(name);
         }
 
+        m_visible.clear();
+        for (const QString &name : std::as_const(m_headers))
+            if (!m_hidden.contains(name))
+                m_visible.append(name);
+
 
         endResetModel();   // Говорим QML: "Я закончил, перерисуй таблицу"
     }
@@ -93,8 +101,14 @@ public:
     // пустой список - столбцы по алфавиту
     void setColumnOrder(const QStringList &order) { m_order = order; }
 
+    // Скрытые столбцы: данные остаются в модели (value(), роли), но в таблице не видны.
+    // Действует со следующего setData()
+    void setHiddenColumns(const QStringList &hidden) { m_hidden = hidden; }
+
 private:
     QStringList m_order;
+    QStringList m_hidden;    // имена скрытых столбцов
+    QStringList m_visible;   // m_headers без скрытых - то, что видит таблица
     QVariantList m_data;     // Сами данные
     QStringList m_headers;   // Названия колонок
 };

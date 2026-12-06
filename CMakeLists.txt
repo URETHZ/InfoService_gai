@@ -160,14 +160,17 @@ set_target_properties(MAIN PROPERTIES PREFIX "")
 set_target_properties(MAIN PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 add_dependencies(appGai MAIN)
 
-# ================= 5. МОДУЛЬ ДОКУМЕНТЫ (OWNERS.dll) =================
+# ================= 5. МОДУЛЬ ВЛАДЕЛЬЦЫ (OWNERS.dll) =================
 add_library(OWNERS SHARED
     libs/owners/persons.cpp
     libs/owners/company.cpp
+    libs/owners/companyCars.cpp
+    libs/owners/companyBackend.h
     src/include/ICrudBackend.h
+    src/include/IOwnerBackend.h
     ${GAI_MODULE_COMMON}
 )
-target_include_directories(OWNERS PRIVATE src/include libs/other)
+target_include_directories(OWNERS PRIVATE src/include libs/owners)
 target_link_libraries(OWNERS PRIVATE Qt6::Core Qt6::Qml)
 set_target_properties(OWNERS PROPERTIES PREFIX "")
 set_target_properties(OWNERS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
