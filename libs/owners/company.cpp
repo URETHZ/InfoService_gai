@@ -2,11 +2,13 @@
 #include "ICrudBackend.h"
 #include "tableModel.h"
 
-class CompanyModel : public ICRUDBackend  {
+class CompanyModel : public ICrudBackend  {
 public:
     CompanyModel(Context ctx, const QString& tableName)
-        : ICRUDBackend(ctx), m_tableName(tableName),
-        m_model(std::make_unique<TableModel>()) { }
+        : ICrudBackend(ctx), m_tableName(tableName), m_model(std::make_unique<TableModel>()) { }
+    QAbstractItemModel* model() const override {
+        return m_model.get();
+    }
 
     Q_INVOKABLE bool addRow(const QVariantMap &values) override {
         QString insertStr = QString("INSERT INTO maindatabase.%1 (Название) VALUES (:value);").arg(m_tableName);
@@ -14,7 +16,7 @@ public:
         params.insert(":value", values.value("Название"));
 
         QByteArray sqlUtf8 = insertStr.toUtf8();
-        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CompanyModel::modifyCallback, MAINSCHEMA);
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &ICrudBackend::modifyCallback, MAINSCHEMA);
         return (id != -1);
     }
 
@@ -25,7 +27,7 @@ public:
         params.insert(":term", row);
 
         QByteArray sqlUtf8 = updateStr.toUtf8();
-        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CompanyModel::modifyCallback, MAINSCHEMA);
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &ICrudBackend::modifyCallback, MAINSCHEMA);
         return (id != -1);
     }
 
@@ -35,8 +37,23 @@ public:
         params.insert(":term", row);
 
         QByteArray sqlUtf8 = deleteStr.toUtf8();
-        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &CompanyModel::modifyCallback, MAINSCHEMA);
+        int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &ICrudBackend::modifyCallback, MAINSCHEMA);
         return (id != -1);
+    }
+
+    Q_INVOKABLE void loadData(const QString &userSql = QString()) override {
+        // Пустой запрос - таблица справочника целиком, иначе пользовательский SELECT
+        QString sql = userSql.isEmpty()
+                          ? QString("SELECT id, Название FROM maindatabase.%1 ORDER BY id").arg(m_tableName)
+                          : userSql;
+        QVariantMap params;
+
+        QByteArray sqlUtf8 = sql.toUtf8();
+        getContext().executeQuery(this, sqlUtf8.constData(), &params, &ICrudBackend::selectCallback, MAINSCHEMA);
+    }
+
+    void setModelData(const QVariantList &rows) override {
+        m_model->setData(rows);
     }
 private:
     QString m_tableName;

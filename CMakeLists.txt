@@ -51,6 +51,7 @@ set(QML_SOURCES
     qml/MenuNode.qml
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
+    qml/modules/owners/Owners.qml
 )
 
 set(GAI_MODULE_COMMON
