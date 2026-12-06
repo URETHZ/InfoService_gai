@@ -1,5 +1,5 @@
-#ifndef IDICTIONARYBACKEND_H
-#define IDICTIONARYBACKEND_H
+#ifndef ICRUDBACKEND_H
+#define ICRUDBACKEND_H
 
 #include <QObject>
 #include <QString>
@@ -9,17 +9,10 @@
 #include "IBackend.h"
 
 // контракт для .dll модулей, реализущих работу со справочниками
-class IDictionaryBackend : public IBackend {
+class ICRUDBackend : public IBackend {
     Q_OBJECT
-    Q_PROPERTY(QAbstractItemModel *model READ model CONSTANT)
-    Q_PROPERTY(bool canSelect READ canSelect CONSTANT)
-    Q_PROPERTY(bool canAdd    READ canAdd    CONSTANT)
-    Q_PROPERTY(bool canEdit   READ canEdit   CONSTANT)
-    Q_PROPERTY(bool canDelete READ canDelete CONSTANT)
-    Q_PROPERTY(QString lastError READ lastError NOTIFY errorOccurred)
-
 public:
-    IDictionaryBackend(Context ctx) : IBackend(ctx) {}
+    ICRUDBackend(Context ctx) : IBackend(ctx) {}
 
     Q_INVOKABLE virtual bool addRow(const QVariantMap &values) = 0;
     Q_INVOKABLE virtual bool editRow(int row, const QVariantMap &values) = 0;
@@ -28,7 +21,7 @@ public:
 private:
     // INSERT/UPDATE/DELETE выполнен: перезагружаем таблицу запросом по умолчанию
     static void userModifyCallback(void *user, int, const QVariantList &, const char *error) {
-        IDictionaryBackend *self = static_cast<IDictionaryBackend *>(user);
+        ICRUDBackend *self = static_cast<ICRUDBackend *>(user);
         if (error)
             self->setError(QString::fromUtf8(error));
         else
@@ -36,4 +29,4 @@ private:
     }
 };
 
-#endif // IDICTIONARYBACKEND_H
+#endif // ICRUDBACKEND_H

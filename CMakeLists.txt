@@ -123,7 +123,7 @@ set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
 # ================= 2. МОДУЛЬ СПРАВОЧНИКОВ (REFER.dll) =================
 add_library(REFER SHARED
     libs/dicts/towns.cpp
-    src/include/IDictionaryBackend.h
+    src/include/ICRUDBackend.h
     ${GAI_MODULE_COMMON}
 )
 target_include_directories(REFER PRIVATE src/include libs/dicts)
@@ -147,7 +147,7 @@ set_target_properties(DOCS PROPERTIES PREFIX "")
 set_target_properties(DOCS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 add_dependencies(appGai DOCS)
 
-# ================= 3. МОДУЛЬ ДОКУМЕНТЫ (MAIN.dll) =================
+# ================= 4. МОДУЛЬ ДОКУМЕНТЫ (MAIN.dll) =================
 add_library(MAIN SHARED
      libs/other/changePassword.cpp
      libs/other/settings.cpp
@@ -158,6 +158,19 @@ target_link_libraries(MAIN PRIVATE Qt6::Core Qt6::Qml)
 set_target_properties(MAIN PROPERTIES PREFIX "")
 set_target_properties(MAIN PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 add_dependencies(appGai MAIN)
+
+# ================= 5. МОДУЛЬ ДОКУМЕНТЫ (OWNERS.dll) =================
+add_library(OWNERS SHARED
+    libs/owners/persons.cpp
+    libs/owners/company.cpp
+    src/include/ICRUDBackend.h
+    ${GAI_MODULE_COMMON}
+)
+target_include_directories(OWNERS PRIVATE src/include libs/other)
+target_link_libraries(OWNERS PRIVATE Qt6::Core Qt6::Qml)
+set_target_properties(OWNERS PROPERTIES PREFIX "")
+set_target_properties(OWNERS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+add_dependencies(appGai OWNERS)
 
 # ================= 3. МОДУЛЬ ДОКУМЕНТЫ (HELP.dll) =================
 add_library(HELP SHARED
@@ -173,10 +186,10 @@ add_dependencies(appGai HELP)
 
 # ================= размещение бинарников =================
 set_target_properties(appGai PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_BIN_DIR}")
-set_target_properties(REFER DOCS MAIN HELP PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
+set_target_properties(REFER DOCS MAIN HELP OWNERS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 foreach(cfg IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
     set_target_properties(appGai PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_BIN_DIR}")
-    set_target_properties(REFER DOCS MAIN HELP PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_LIBS_DIR}")
+    set_target_properties(REFER DOCS MAIN HELP OWNERS PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${GAI_LIBS_DIR}")
 endforeach()
 
 # чтобы dll собиралась всегда вместе с exe
@@ -184,9 +197,11 @@ add_dependencies(appGai REFER)
 add_dependencies(appGai DOCS)
 add_dependencies(appGai MAIN)
 add_dependencies(appGai HELP)
+add_dependencies(appGai OWNERS)
 
 install(TARGETS appGai RUNTIME DESTINATION .)
 install(TARGETS REFER  RUNTIME DESTINATION libs)
 install(TARGETS DOCS  RUNTIME DESTINATION libs)
 install(TARGETS MAIN  RUNTIME DESTINATION libs)
 install(TARGETS HELP  RUNTIME DESTINATION libs)
+install(TARGETS OWNERS  RUNTIME DESTINATION libs)
