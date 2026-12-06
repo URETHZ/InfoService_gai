@@ -54,6 +54,17 @@ Page {
     property string editorSummary: "" // значения удаляемой записи для подтверждения
     readonly property bool editorOpen: editorMode !== ""
 
+    // Карточка ВУ (только физлица)
+    property string licenseMode: ""      // "" - закрыта, "view" - данные ВУ, "empty" - ВУ нет, "create" - ввод нового ВУ
+    property bool licenseWaiting: false  // ждём ответ loadLicenses после нажатия «ВУ»
+    property bool licenseEditing: false  // поля «значение» разблокированы для правки
+    property bool licenseAdding: false   // показан выбор новой категории
+    property int licensePersonId: -1
+    property string licensePersonName: ""
+    property var licenseData: ({})       // { id, number, date, categories: [] } первого ВУ лица
+    property var categoryNames: []       // названия всех категорий из справочника
+    readonly property bool licenseOpen: licenseMode !== ""
+
     // Число видимых кнопок нижнего блока: от него зависит минимальная высота блока
     readonly property int buttonCount: {
         if (!controller)
@@ -164,6 +175,77 @@ Page {
         closeEditor()
     }
 
+    // ---------- карточка ВУ ----------
+    function splitCategories(text) {
+        const parts = String(text).split(",")
+        const result = []
+        for (const part of parts) {
+            const t = part.trim()
+            if (t !== "")
+                result.push(t)
+        }
+        return result
+    }
+
+    function refreshCategoryNames() {
+        const result = []
+        const m = controller ? controller.categoriesModel : null
+        if (m) {
+            for (let i = 0; i < m.rowCount(); ++i)
+                result.push(String(m.value(i, "Название")))
+        }
+        categoryNames = result
+    }
+
+    // Кнопка «ВУ»: загружаем удостоверения выделенного лица, плашка откроется по ответу
+    function openLicense() {
+        const row = selectedRow()
+        if (!controller || !isPerson || row < 0)
+            return
+        const id = modelValue(row, "id")
+        if (id === null)
+            return
+        licensePersonId = Number(id)
+        const parts = [modelValue(row, "Фамилия"), modelValue(row, "Имя"), modelValue(row, "Отчество")]
+        licensePersonName = parts.filter(p => p !== null && String(p).trim() !== "").join(" ")
+        licenseEditing = false
+        licenseAdding = false
+        licenseWaiting = true
+        controller.loadLicenses(licensePersonId)
+    }
+
+    function closeLicense() {
+        licenseMode = ""
+        licenseWaiting = false
+        licenseEditing = false
+        licenseAdding = false
+        if (controller && isPerson)
+            controller.clearLicenses()
+    }
+
+    // Ответ loadLicenses: показываем данные ВУ или предупреждение, что ВУ нет
+    function applyLicenses() {
+        const m = controller.licenseModel
+        if (m.rowCount() > 0) {
+            licenseData = {
+                id: Number(m.value(0, "id")),
+                number: String(m.value(0, "Номер_ВУ") ?? ""),
+                date: String(m.value(0, "Дата_выдачи") ?? ""),
+                categories: splitCategories(m.value(0, "Категории") ?? "")
+            }
+            licenseMode = "view"
+        } else {
+            if (!licenseWaiting && licenseMode === "create")
+                return                   // старый ответ, пока вводится новое ВУ
+            licenseData = ({})
+            licenseMode = "empty"
+        }
+        licenseWaiting = false
+        licenseEditing = false
+        licenseAdding = false
+        refreshCategoryNames()
+    }
+
     // Отправляет текст из поля запроса. Таблицу обновляет сама dll
     function runUserQuery() {
         if (controller)
@@ -179,10 +261,40 @@ Page {
         }
     }
 
+    // Сигналы карточки ВУ есть только у физлиц, у юрлиц цели нет
+    Connections {
+        target: page.isPerson ? page.controller : null
+        function onLicensesLoaded() {
+            if (page.licenseWaiting || page.licenseOpen)
+                page.applyLicenses()
+        }
+        function onLicenseErrorChanged() {
+            // ошибка при открытии: плашка не появится, текст виден в поле ответа
+            if (page.licenseWaiting && page.controller.licenseError !== "") {
+                page.licenseWaiting = false
+                queryPanel.expand()
+            }
+        }
+    }
+    Connections {
+        target: page.isPerson ? page.controller.categoriesModel : null
+        function onModelReset() { page.refreshCategoryNames() }
+    }
+
     Shortcut {
         sequence: "Esc"
         enabled: page.editorOpen
         onActivated: page.closeEditor()
+    }
+    Shortcut {
+        sequence: "Esc"
+        enabled: page.licenseOpen
+        onActivated: {
+            if (page.licenseAdding)
+                page.licenseAdding = false
+            else
+                page.closeLicense()
+        }
     }
 
     Item {
@@ -210,7 +322,9 @@ Page {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            errorMessage: page.controller ? page.controller.lastError : ""
+            errorMessage: !page.controller ? ""
+                : page.controller.lastError !== "" ? page.controller.lastError
+                : (page.isPerson && !page.licenseOpen ? page.controller.licenseError : "")
             buttonsWidth: Math.max(200, page.width * 0.2)
             // кнопок больше, чем в справочнике: 8 + 8 полей отступа, 28 - кнопка, 4 - зазор
             minPanelHeight: Math.max(144, 16 + page.buttonCount * 28 + Math.max(0, page.buttonCount - 1) * 4)
@@ -250,8 +364,7 @@ Page {
                         // только у физических лиц
                         visible: page.isPerson && (page.controller ? page.controller.canSelect : false)
                         enabled: dataTable.hasSelection
-                        // TODO: карточка водительского удостоверения (controller.loadLicenses(id))
-                        onClicked: {}
+                        onClicked: page.openLicense()
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
@@ -416,6 +529,359 @@ Page {
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
                         onClicked: page.closeEditor()
+                    }
+                }
+            }
+        }
+    }
+
+    // --- КАРТОЧКА ВУ (физлица): поверх всего модуля ---
+    EditorOverlay {
+        id: licenseOverlay
+        anchors.fill: parent
+        open: page.licenseOpen
+        onCancelRequested: page.closeLicense()
+
+        content: Component {
+            ColumnLayout {
+                id: card
+                spacing: 14
+
+                readonly property bool isCreate: page.licenseMode === "create"
+                readonly property bool isView: page.licenseMode === "view"
+                readonly property bool isEmpty: page.licenseMode === "empty"
+                property var selectedCats: []
+
+                // значения полей из данных ВУ (при открытии, после загрузки и отмене правки)
+                function reset() {
+                    numberInput.text = isView ? (page.licenseData.number ?? "") : ""
+                    dateInput.text = isView ? (page.licenseData.date ?? "") : ""
+                    selectedCats = []
+                }
+                Component.onCompleted: reset()
+                Connections {
+                    target: page
+                    function onLicenseDataChanged() { card.reset() }
+                    function onLicenseModeChanged() { card.reset() }
+                }
+
+                function toggleCategory(name) {
+                    const list = selectedCats.slice()
+                    const i = list.indexOf(name)
+                    if (i >= 0)
+                        list.splice(i, 1)
+                    else
+                        list.push(name)
+                    selectedCats = list
+                }
+
+                readonly property bool createReady: numberInput.text.trim() !== ""
+                    && dateInput.text.trim() !== "" && selectedCats.length > 0
+
+                Text {
+                    text: card.isCreate ? "Новое водительское удостоверение" : "Водительское удостоверение"
+                    color: "#d4d4d4"
+                    font.pixelSize: 16
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: page.licensePersonName
+                    textFormat: Text.PlainText
+                    color: "#8b8b8b"
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 400
+                }
+
+                // ВУ нет: предупреждение без данных
+                Text {
+                    visible: card.isEmpty
+                    text: "У этого лица нет водительского удостоверения."
+                    color: "#e5c07b"
+                    font.pixelSize: 14
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 380
+                    Layout.maximumWidth: 380
+                }
+
+                // Название -> значение: слева названия, справа значения
+                RowLayout {
+                    visible: !card.isEmpty
+                    spacing: 16
+                    Layout.alignment: Qt.AlignTop
+
+                    ColumnLayout {
+                        spacing: 10
+                        Layout.alignment: Qt.AlignTop
+
+                        Text {
+                            text: "Номер ВУ"
+                            color: "#8b8b8b"
+                            font.pixelSize: 13
+                            Layout.preferredHeight: 32
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        Text {
+                            text: "Дата выдачи"
+                            color: "#8b8b8b"
+                            font.pixelSize: 13
+                            Layout.preferredHeight: 32
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        Text {
+                            text: "Категории"
+                            color: "#8b8b8b"
+                            font.pixelSize: 13
+                            Layout.preferredHeight: 32
+                            Layout.alignment: Qt.AlignTop
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 10
+                        Layout.alignment: Qt.AlignTop
+                        Layout.preferredWidth: 280
+
+                        TextField {
+                            id: numberInput
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            readOnly: card.isView && !page.licenseEditing
+                            placeholderText: "например, 54АА123456"
+                            placeholderTextColor: "#5a5a5a"
+                            color: readOnly ? "#a8a8a8" : "#d4d4d4"
+                            selectionColor: "#264f78"
+                            selectByMouse: true
+                            font.pixelSize: 14
+                            leftPadding: 10
+                            rightPadding: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            background: Rectangle {
+                                radius: 6
+                                color: numberInput.readOnly ? "#2a2a2c" : "#1e1e1e"
+                                border.width: 1
+                                border.color: numberInput.activeFocus ? "#0e639c" : "#45464a"
+                            }
+                        }
+                        TextField {
+                            id: dateInput
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            readOnly: card.isView && !page.licenseEditing
+                            placeholderText: "ДД.ММ.ГГГГ"
+                            placeholderTextColor: "#5a5a5a"
+                            color: readOnly ? "#a8a8a8" : "#d4d4d4"
+                            selectionColor: "#264f78"
+                            selectByMouse: true
+                            font.pixelSize: 14
+                            leftPadding: 10
+                            rightPadding: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            background: Rectangle {
+                                radius: 6
+                                color: dateInput.readOnly ? "#2a2a2c" : "#1e1e1e"
+                                border.width: 1
+                                border.color: dateInput.activeFocus ? "#0e639c" : "#45464a"
+                            }
+                        }
+
+                        // Категории: просмотр - метки открытых категорий; создание - метки для выбора
+                        Flow {
+                            Layout.preferredWidth: 280
+                            Layout.preferredHeight: Math.max(32, implicitHeight)
+                            width: 280
+                            spacing: 6
+                            topPadding: 3
+
+                            Repeater {
+                                model: card.isCreate ? page.categoryNames : (page.licenseData.categories ?? [])
+
+                                delegate: Rectangle {
+                                    id: chip
+                                    required property string modelData
+                                    readonly property bool picked: card.isCreate && card.selectedCats.indexOf(modelData) >= 0
+                                    width: chipText.implicitWidth + 20
+                                    height: 26
+                                    radius: 13
+                                    color: card.isCreate ? (picked ? "#0e639c" : "#3a3d41") : "#0e639c"
+                                    border.width: 1
+                                    border.color: card.isCreate && !picked ? "#5a5d62" : "#0e639c"
+
+                                    Text {
+                                        id: chipText
+                                        anchors.centerIn: parent
+                                        text: chip.modelData
+                                        color: "#ffffff"
+                                        font.pixelSize: 13
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        enabled: card.isCreate
+                                        cursorShape: card.isCreate ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: card.toggleCategory(chip.modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Новая категория: выбор из ещё не открытых
+                ColumnLayout {
+                    visible: card.isView && page.licenseAdding
+                    spacing: 6
+                    Layout.fillWidth: true
+
+                    Text {
+                        text: "Выберите категорию для добавления:"
+                        color: "#8b8b8b"
+                        font.pixelSize: 13
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 380
+                        Layout.maximumWidth: 380
+                        spacing: 6
+
+                        Repeater {
+                            model: page.categoryNames.filter(n => (page.licenseData.categories ?? []).indexOf(n) < 0)
+
+                            delegate: Rectangle {
+                                id: addChip
+                                required property string modelData
+                                width: addText.implicitWidth + 20
+                                height: 26
+                                radius: 13
+                                color: addMouse.containsMouse ? "#4a4d52" : "#3a3d41"
+                                border.width: 1
+                                border.color: "#5a5d62"
+
+                                Text {
+                                    id: addText
+                                    anchors.centerIn: parent
+                                    text: "+ " + addChip.modelData
+                                    color: "#ffffff"
+                                    font.pixelSize: 13
+                                }
+                                MouseArea {
+                                    id: addMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        page.licenseAdding = false
+                                        page.controller.addLicenseCategory(page.licenseData.id, addChip.modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        visible: page.categoryNames.filter(n => (page.licenseData.categories ?? []).indexOf(n) < 0).length === 0
+                        text: "Все категории из справочника уже открыты."
+                        color: "#8b8b8b"
+                        font.pixelSize: 13
+                    }
+                }
+
+                // Ошибка последней операции с ВУ
+                Text {
+                    visible: page.controller ? page.controller.licenseError !== "" : false
+                    text: page.controller ? page.controller.licenseError : ""
+                    color: "#f48771"
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 380
+                    Layout.maximumWidth: 380
+                }
+
+                // Кнопки: набор зависит от режима и прав пользователя
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+                    spacing: 8
+
+                    // просмотр
+                    PanelButton {
+                        visible: card.isView && page.controller.canEdit
+                        text: page.licenseEditing ? "Отменить правку" : "Изменить"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 130
+                        Layout.preferredHeight: 32
+                        onClicked: {
+                            if (page.licenseEditing)
+                                card.reset()
+                            page.licenseEditing = !page.licenseEditing
+                        }
+                    }
+                    PanelButton {
+                        visible: card.isView && page.controller.canEdit
+                        text: "Сохранить"
+                        accent: "#0e639c"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 100
+                        Layout.preferredHeight: 32
+                        enabled: page.licenseEditing && numberInput.text.trim() !== "" && dateInput.text.trim() !== ""
+                        // меняются только данные ВУ; категории - отдельной кнопкой
+                        onClicked: page.controller.editLicense(page.licenseData.id, {
+                            "Номер_ВУ": numberInput.text.trim(),
+                            "Дата_выдачи": dateInput.text.trim()
+                        })
+                    }
+                    PanelButton {
+                        visible: card.isView && page.controller.canAdd
+                        text: "Новая категория"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 140
+                        Layout.preferredHeight: 32
+                        enabled: !page.licenseEditing
+                        onClicked: {
+                            page.refreshCategoryNames()
+                            page.licenseAdding = !page.licenseAdding
+                        }
+                    }
+
+                    // ВУ нет
+                    PanelButton {
+                        visible: card.isEmpty && page.controller.canAdd
+                        text: "Создать ВУ"
+                        accent: "#0e639c"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 120
+                        Layout.preferredHeight: 32
+                        onClicked: {
+                            page.refreshCategoryNames()
+                            page.licenseMode = "create"
+                        }
+                    }
+
+                    // создание
+                    PanelButton {
+                        visible: card.isCreate
+                        text: "Создать"
+                        accent: "#0e639c"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 100
+                        Layout.preferredHeight: 32
+                        enabled: card.createReady
+                        onClicked: page.controller.addLicense(page.licensePersonId, {
+                            "Номер_ВУ": numberInput.text.trim(),
+                            "Дата_выдачи": dateInput.text.trim(),
+                            "Категории": card.selectedCats
+                        })
+                    }
+
+                    PanelButton {
+                        text: card.isView ? "Закрыть" : "Отмена"
+                        accent: "#c8c8c8"
+                        textColor: "#1e1e1e"
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 100
+                        Layout.preferredHeight: 32
+                        onClicked: page.closeLicense()
                     }
                 }
             }

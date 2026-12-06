@@ -64,6 +64,8 @@ public:
     // Категории - если ключ передан, набор категорий заменяется на указанный
     Q_INVOKABLE bool editLicense(int licenseId, const QVariantMap &values);
     Q_INVOKABLE bool removeLicense(int licenseId);
+    // Добавляет к ВУ одну категорию (по названию из справочника); если она уже открыта - ничего не меняется
+    Q_INVOKABLE bool addLicenseCategory(int licenseId, const QString &category);
 
 signals:
     void licensesLoaded();

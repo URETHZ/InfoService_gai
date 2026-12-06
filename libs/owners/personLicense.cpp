@@ -245,3 +245,26 @@ bool PersonBackend::removeLicense(int licenseId)
         "DELETE FROM maindatabase.\"ВУ\" WHERE id = %2").arg(cats, lic);
     return runLicense(sql, p.map);
 }
+
+bool PersonBackend::addLicenseCategory(int licenseId, const QString &category)
+{
+    if (!canAdd()) {
+        setLicenseError(QStringLiteral("Недостаточно прав для добавления"));
+        return false;
+    }
+    const QString name = category.trimmed();
+    if (name.isEmpty()) {
+        setLicenseError(QStringLiteral("Укажите категорию"));
+        return false;
+    }
+
+    SqlParams p;
+    const QString lic = p.add(licenseId), cat = p.add(name), chk = p.add(licenseId);
+    const QString sql = QStringLiteral(
+        "INSERT INTO maindatabase.\"Открытые_категории_ВУ\" (\"id_ВУ\", \"id_Категория_ВУ\") "
+        "SELECT CAST(%1 AS integer), k.id FROM maindatabase.\"Категория_ВУ\" k "
+        "WHERE k.\"Название\" = %2 "
+        "AND NOT EXISTS (SELECT 1 FROM maindatabase.\"Открытые_категории_ВУ\" oc "
+        "WHERE oc.\"id_ВУ\" = %3 AND oc.\"id_Категория_ВУ\" = k.id)").arg(lic, cat, chk);
+    return runLicense(sql, p.map);
+}
