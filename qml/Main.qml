@@ -34,7 +34,7 @@ ApplicationWindow {
             74: "AboutPage.qml",               // О программе
             76: "HelpPage.qml",                // Содержание
             80: "SettingsPage.qml",            // Настройка
-            81: "ChangePasswordPage.qml",       // Сменить пароль
+            81: "modules/other/ChangePasswordPage.qml", // Сменить пароль
             83: "modules/owners/Owners.qml",
             78: "modules/owners/Owners.qml"
         })

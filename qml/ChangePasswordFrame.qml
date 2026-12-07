@@ -1,9 +1,169 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
+import Gai
 
-// Окно изменения пароля. Только если есть гугл-аунтефикатор
+// Окно смены пароля: старый и новый пароль.
+// controller - ChangePasswordBackend из MAIN.dll (функция ChangePassword): сам проверяет старый
+// пароль и записывает хеш нового; результат - сигнал passwordChanged() или текст в errorText.
+// Меняется пароль текущего пользователя (Authorization.currentLogin).
 Page {
+    id: frame
+    property var controller
 
+    background: null // прозрачно: виден узор рабочей области
+
+    property string successText: ""
+    readonly property bool busy: controller ? controller.busy : false
+    readonly property bool allowed: controller ? controller.canChange : false
+    readonly property string errorText: controller ? controller.errorText : ""
+    readonly property bool canSubmit: allowed && !busy
+                                      && oldInput.text !== "" && newInput.text !== ""
+
+    function submit() {
+        if (!canSubmit)
+            return
+        successText = ""
+        controller.changePassword(Authorization.currentLogin, oldInput.text, newInput.text)
+    }
+
+    Connections {
+        target: frame.controller
+        function onPasswordChanged() {
+            oldInput.clear()
+            newInput.clear()
+            frame.successText = "Пароль успешно изменён"
+            oldInput.forceActiveFocus()
+        }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(420, frame.width - 32)
+        height: column.implicitHeight + 40
+        color: "#252526"
+        radius: 10
+        border.width: 1
+        border.color: "#45464a"
+
+        ColumnLayout {
+            id: column
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 20
+            spacing: 12
+
+            Text {
+                text: "Смена пароля"
+                color: "#d4d4d4"
+                font.pixelSize: 18
+                font.bold: true
+                Layout.fillWidth: true
+            }
+            Text {
+                text: "Пользователь: " + Authorization.currentLogin
+                textFormat: Text.PlainText
+                color: "#8b8b8b"
+                font.pixelSize: 13
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+
+            Text {
+                text: "Старый пароль"
+                color: "#8b8b8b"
+                font.pixelSize: 13
+                Layout.topMargin: 4
+            }
+            TextField {
+                id: oldInput
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                enabled: frame.allowed && !frame.busy
+                echoMode: showPasswords.checked ? TextInput.Normal : TextInput.Password
+                color: "#d4d4d4"
+                selectionColor: "#264f78"
+                selectByMouse: true
+                font.pixelSize: 14
+                leftPadding: 10
+                rightPadding: 10
+                verticalAlignment: TextInput.AlignVCenter
+                KeyNavigation.tab: newInput
+                onAccepted: newInput.forceActiveFocus()
+                onTextEdited: frame.successText = ""
+                Component.onCompleted: forceActiveFocus()
+                background: Rectangle {
+                    radius: 6
+                    color: "#1e1e1e"
+                    border.width: 1
+                    border.color: oldInput.activeFocus ? "#0e639c" : "#45464a"
+                }
+            }
+
+            Text {
+                text: "Новый пароль"
+                color: "#8b8b8b"
+                font.pixelSize: 13
+            }
+            TextField {
+                id: newInput
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                enabled: frame.allowed && !frame.busy
+                echoMode: showPasswords.checked ? TextInput.Normal : TextInput.Password
+                color: "#d4d4d4"
+                selectionColor: "#264f78"
+                selectByMouse: true
+                font.pixelSize: 14
+                leftPadding: 10
+                rightPadding: 10
+                verticalAlignment: TextInput.AlignVCenter
+                onAccepted: frame.submit()
+                onTextEdited: frame.successText = ""
+                background: Rectangle {
+                    radius: 6
+                    color: "#1e1e1e"
+                    border.width: 1
+                    border.color: newInput.activeFocus ? "#0e639c" : "#45464a"
+                }
+            }
+
+            // Подтверждения нового пароля нет, поэтому его можно показать и проверить глазами
+            CheckBox {
+                id: showPasswords
+                text: "Показывать пароли"
+                focusPolicy: Qt.NoFocus
+                padding: 0
+                contentItem: Text {
+                    text: showPasswords.text
+                    color: "#8b8b8b"
+                    font.pixelSize: 13
+                    leftPadding: showPasswords.indicator.width + 8
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            // Результат: ошибка красным, успех зелёным
+            Text {
+                visible: text !== ""
+                text: !frame.allowed ? "Недостаточно прав для смены пароля"
+                    : frame.errorText !== "" ? frame.errorText
+                    : frame.successText
+                color: (!frame.allowed || frame.errorText !== "") ? "#f48771" : "#89d185"
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+
+            PanelButton {
+                text: frame.busy ? "Проверка…" : "Сменить пароль"
+                accent: "#0e639c"
+                enabled: frame.canSubmit
+                Layout.preferredHeight: 34
+                onClicked: frame.submit()
+            }
+        }
+    }
 }

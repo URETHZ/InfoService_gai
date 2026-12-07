@@ -148,13 +148,30 @@ set_target_properties(DOCS PROPERTIES PREFIX "")
 set_target_properties(DOCS PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
 add_dependencies(appGai DOCS)
 
-# ================= 4. МОДУЛЬ ДОКУМЕНТЫ (MAIN.dll) =================
+# ================= 4. МОДУЛЬ РАЗНОЕ (MAIN.dll) =================
+# Смена пароля проверяет и создаёт хеши Argon2id, поэтому argon2 собирается и в этот модуль
 add_library(MAIN SHARED
      libs/other/changePassword.cpp
+     libs/other/changePasswordBackend.h
      libs/other/settings.cpp
+     src/auth/hexByArgon2.cpp
+     src/auth/hexByArgon2.h
+     thirdparty/argon2/src/argon2.c
+     thirdparty/argon2/src/core.c
+     thirdparty/argon2/src/encoding.c
+     thirdparty/argon2/src/ref.c
+     thirdparty/argon2/src/thread.c
+     thirdparty/argon2/src/blake2/blake2b.c
      ${GAI_MODULE_COMMON}
 )
-target_include_directories(MAIN PRIVATE src/include libs/other)
+target_include_directories(MAIN PRIVATE
+     src/include
+     libs/other
+     src/auth
+     thirdparty/argon2/include
+     thirdparty/argon2/src
+     thirdparty/argon2/src/blake2
+)
 target_link_libraries(MAIN PRIVATE Qt6::Core Qt6::Qml)
 set_target_properties(MAIN PROPERTIES PREFIX "")
 set_target_properties(MAIN PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${GAI_LIBS_DIR}")
