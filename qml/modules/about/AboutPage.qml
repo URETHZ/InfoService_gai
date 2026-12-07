@@ -1,5 +1,161 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Gai
 
-Item {
+// Страница «О программе» (MAIN.dll, функция About). controller - AboutBackend
+Page {
+    id: page
+    property var controller
 
+    background: null // прозрачно: виден узор рабочей области
+
+    readonly property var rows: controller ? [
+        { label: "Версия",        value: controller.version },
+        { label: "Сборка",        value: controller.buildDate },
+        { label: "Qt",            value: controller.qtVersion },
+        { label: "Технологии",    value: controller.technologies },
+        { label: "Назначение",    value: controller.author }
+    ] : []
+
+    // Скрытый помощник для копирования в буфер обмена
+    TextArea {
+        id: clipboardHelper
+        visible: false
+        selectByMouse: true
+
+        function copyText(textToCopy) {
+            text = textToCopy;
+            selectAll();
+            copy();
+        }
+    }
+
+    // Обертка для обеспечения отступа от краев страницы (минимум 8px)
+    Item {
+        anchors.fill: parent
+        anchors.margins: 8
+
+        Rectangle {
+            id: card
+            anchors.centerIn: parent
+            width: Math.min(460, parent.width)
+            // Высота карточки теперь четко зависит от контента + отступы 20px сверху и снизу
+            height: column.implicitHeight + 30
+            color: "#252526"
+            radius: 10
+            border.width: 1
+            border.color: "#45464a"
+
+            ColumnLayout {
+                id: column
+                // Убираем anchors.fill, чтобы не было циклической зависимости
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 20
+                spacing: 12
+
+                Image {
+                    source: "../../images/icons/welcome_logo.svg"
+                    sourceSize: Qt.size(96, 96)
+                    Layout.preferredWidth: 96
+                    Layout.preferredHeight: 96
+                    Layout.alignment: Qt.AlignHCenter
+                }
+                Text {
+                    text: page.controller ? page.controller.appName : ""
+                    textFormat: Text.PlainText
+                    color: "#d4d4d4"
+                    font.pixelSize: 22
+                    font.bold: true
+                    Layout.alignment: Qt.AlignHCenter
+                }
+                Text {
+                    text: page.controller ? page.controller.description : ""
+                    textFormat: Text.PlainText
+                    color: "#8b8b8b"
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
+                    Layout.fillWidth: true
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: "#45464a"
+                }
+
+                Repeater {
+                    model: page.rows
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Text {
+                            text: modelData.label
+                            color: "#8b8b8b"
+                            font.pixelSize: 13
+                            Layout.preferredWidth: 100
+                            Layout.alignment: Qt.AlignTop
+                        }
+                        Text {
+                            text: modelData.value
+                            textFormat: Text.PlainText
+                            color: "#d4d4d4"
+                            font.pixelSize: 13
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+
+                // Кнопки внизу окна
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Layout.topMargin: 8 // Дополнительный отступ перед кнопками
+
+                    // Используем ваш шаблон PanelButton. Переопределяем ширину, чтобы они не растягивались
+                    PanelButton {
+                        text: "Копировать"
+                        accent: "#0078d4" // Синий акцент
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 140
+                        Layout.preferredHeight: 36
+
+                        onClicked: {
+                            const lines = page.rows.map(function(r) {
+                                return r.label + ": " + r.value;
+                            }).join("\n");
+
+                            const header = (page.controller ? page.controller.appName : "О программе") +
+                                           (page.controller && page.controller.description ? "\n" + page.controller.description : "");
+
+                            clipboardHelper.copyText(header + "\n\n" + lines);
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true // Распорка прижимает кнопку "Закрыть" вправо
+                    }
+
+                    PanelButton {
+                        text: "Закрыть"
+                        accent: "#2d2d30" // Темно-серый акцент
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 140
+                        Layout.preferredHeight: 36
+
+                        onClicked: {
+                            generalStack.replace("../DefaultPage.qml")
+
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

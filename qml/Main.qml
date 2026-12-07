@@ -33,7 +33,7 @@ ApplicationWindow {
             84: "modules/documents/ReportPage.qml", // Просроченный техосмотр
             87: "modules/documents/ReportPage.qml", // Угнанные автомобили
             88: "modules/documents/ReportPage.qml", // Автомобили с правым рулём
-            74: "AboutPage.qml",               // О программе
+            74: "modules/about/AboutPage.qml",               // О программе
             76: "HelpPage.qml",                // Содержание
             80: "SettingsPage.qml",            // Настройка
             81: "modules/other/ChangePasswordPage.qml", // Сменить пароль

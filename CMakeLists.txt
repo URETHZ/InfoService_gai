@@ -200,9 +200,11 @@ add_dependencies(appGai OWNERS)
 
 # ================= 3. МОДУЛЬ ДОКУМЕНТЫ (HELP.dll) =================
 add_library(HELP SHARED
+     libs/help/aboutBackend.h
      libs/help/about.cpp
      libs/help/content.cpp
-     ${GAI_MODULE_COMMON}
+     src/include/moduleAPI.h
+     libs/help/contentBacken.h
 )
 target_include_directories(HELP PRIVATE src/include libs/help)
 target_link_libraries(HELP PRIVATE Qt6::Core Qt6::Qml)
