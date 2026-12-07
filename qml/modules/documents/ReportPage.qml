@@ -123,14 +123,16 @@ Page {
 
                     PanelButton {
                         text: "Экспорт в Word"
-                        accent: "#2968e5"
+                        accent: "#2b579a"
+                        iconSource: Qt.resolvedUrl("../../images/icons/word.svg")
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
                         onClicked: page.openExport("word")
                     }
                     PanelButton {
                         text: "Экспорт в Excel"
-                        accent: "#149952"
+                        accent: "#217346"
+                        iconSource: Qt.resolvedUrl("../../images/icons/excel.svg")
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
                         onClicked: page.openExport("excel")
