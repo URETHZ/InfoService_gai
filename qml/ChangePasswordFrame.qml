@@ -130,20 +130,43 @@ Page {
                 }
             }
 
-            // Подтверждения нового пароля нет, поэтому его можно показать и проверить глазами
-            CheckBox {
-                id: showPasswords
-                text: "Показывать пароли"
-                focusPolicy: Qt.NoFocus
-                padding: 0
-                contentItem: Text {
-                    text: showPasswords.text
-                    color: "#8b8b8b"
-                    font.pixelSize: 13
-                    leftPadding: showPasswords.indicator.width + 8
-                    verticalAlignment: Text.AlignVCenter
+            RowLayout {
+                Layout.fillWidth: true
+                CheckBox {
+                    id: showPasswords
+                    checked: true
+                    text: "Скрыть пароль"
+
+                    indicator: Rectangle {
+                            implicitWidth: 18
+                            implicitHeight: 18
+                            x: showPasswords.leftPadding
+                            y: (showPasswords.height - height) / 2
+                            radius: 4
+                            color: "#2c2d30"
+                            border.color: showPasswords.checked ? "#229ED9" : "#4d4e4f"
+                            border.width: 1
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 10
+                                height: 10
+                                radius: 2
+                                color: "#229ED9"
+                                visible: showPasswords.checked
+                            }
+                        }
+
+                    contentItem: Text {
+                            text: showPasswords.text
+                            color: "#808080"
+                            font.pixelSize: 16
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: showPasswords.indicator.width + 5
+                        }
                 }
             }
+
 
             // Результат: ошибка красным, успех зелёным
             Text {

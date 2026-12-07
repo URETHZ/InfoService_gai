@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QString>
 #include "moduleAPI.h"
-#include "defenitions.h"
 
 // Смена пароля текущего пользователя (пункт меню «Разное -> Сменить пароль», MAIN.dll).
 // Порядок работы changePassword(login, старый, новый):

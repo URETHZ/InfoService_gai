@@ -208,10 +208,6 @@ Page {
                         mainStack.replace("LoginScreen.qml")
                     }
                 }
-                StyledMenuItem {
-                    text: "Сменить пароль"
-                    onTriggered: mainStack.push("ChangePasswordFrame.qml")
-                }
                 MenuSeparator {
                     contentItem: Rectangle {
                         implicitHeight: 1

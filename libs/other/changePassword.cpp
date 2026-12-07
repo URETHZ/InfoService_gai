@@ -1,6 +1,7 @@
 #include <QStringList>
 #include <QVariantMap>
 #include "changePasswordBackend.h"
+#include "defenitions.h"
 #include "hexByArgon2.h"
 
 MODULE_EXPORT int moduleApiVersion()
