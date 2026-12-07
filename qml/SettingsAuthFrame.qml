@@ -43,7 +43,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 40
                         text: "Настройки подключения"
-                        color: "white"
+                        color: Theme.text
                         font.pixelSize: 18
                         font.bold: true
                         verticalAlignment: Text.AlignVCenter
@@ -55,7 +55,7 @@ Page {
                         Layout.preferredWidth: settingsGrid.width * 0.4
                         Layout.preferredHeight: 40
                         text: "IP-адрес"
-                        color: "white"
+                        color: Theme.text
                         font.pixelSize: 18
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -71,9 +71,9 @@ Page {
                         verticalAlignment: TextInput.AlignVCenter
 
                         background: Rectangle {
-                            color: "#2c2d30"
+                            color: Theme.topBar
                             radius: 7
-                            border.color: "#4d4e4f"
+                            border.color: Theme.border
                             border.width: 1
                         }
                     }
@@ -84,7 +84,7 @@ Page {
                         Layout.preferredWidth: settingsGrid.width * 0.4
                         Layout.preferredHeight: 40
                         text: "Port"
-                        color: "white"
+                        color: Theme.text
                         font.pixelSize: 18
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -101,9 +101,9 @@ Page {
                         verticalAlignment: TextInput.AlignVCenter
 
                         background: Rectangle {
-                            color: "#2c2d30"
+                            color: Theme.topBar
                             radius: 7
-                            border.color: "#4d4e4f"
+                            border.color: Theme.border
                             border.width: 1
                         }
                     }
@@ -117,12 +117,12 @@ Page {
                         font.pixelSize: 18
 
                         background: Rectangle {
-                            color: saveByn.down ? "#2c2d30" : "#0056b3"
+                            color: saveByn.down ? Theme.topBar : Theme.accentHover
                             radius: 10
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "white"
+                            color: Theme.text
                             font: parent.font
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter

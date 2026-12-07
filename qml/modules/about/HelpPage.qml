@@ -15,16 +15,16 @@ Page {
     // Обертка для отступа от краев generalStack (8px)
     Item {
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Theme.pageMargin
 
         // Непрозрачная серая карточка со скругленными углами
         Rectangle {
             id: card
             anchors.fill: parent
-            color: "#252526"
-            radius: 10
+            color: Theme.card
+            radius: Theme.radiusCard
             border.width: 1
-            border.color: "#45464a"
+            border.color: Theme.border
             clip: true // содержимое не вылезает за скругления
 
             ColumnLayout {
@@ -39,13 +39,13 @@ Page {
 
                     Text {
                         text: "Содержание"
-                        color: "#d4d4d4"
+                        color: Theme.text
                         font.pixelSize: 20
                         font.bold: true
                     }
                     Text {
                         text: "Справка по работе с АИС ГАИ"
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                     }
                 }
@@ -53,7 +53,7 @@ Page {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 1
-                    color: "#45464a"
+                    color: Theme.border
                 }
 
                 // Тело: слева вкладки глав, справа текст выбранной главы
@@ -66,10 +66,10 @@ Page {
                     Rectangle {
                         Layout.preferredWidth: Math.min(260, Math.max(180, Math.round(card.width * 0.3)))
                         Layout.fillHeight: true
-                        color: "#2d2d30"
-                        radius: 6
+                        color: Theme.panel
+                        radius: Theme.radiusControl
                         border.width: 1
-                        border.color: "#45464a"
+                        border.color: Theme.border
 
                         ScrollView {
                             anchors.fill: parent
@@ -110,8 +110,8 @@ Page {
 
                                     background: Rectangle {
                                         radius: 4
-                                        color: tabButton.isCurrent ? "#37373d"
-                                             : tabButton.hovered ? "#323236"
+                                        color: tabButton.isCurrent ? Theme.selected
+                                             : tabButton.hovered ? Theme.hover
                                              : "transparent"
 
                                         // Полоска активной вкладки, как на левой панели General
@@ -119,7 +119,7 @@ Page {
                                             width: 3
                                             height: parent.height
                                             radius: 1.5
-                                            color: "#0078d4"
+                                            color: Theme.accent
                                             visible: tabButton.isCurrent
                                         }
                                     }
@@ -127,7 +127,7 @@ Page {
                                     contentItem: Text {
                                         id: tabLabel
                                         text: tabButton.modelData.title
-                                        color: tabButton.isCurrent ? "#ffffff" : "#bfbfbf"
+                                        color: tabButton.isCurrent ? "#ffffff" : Theme.textMuted
                                         font.pixelSize: 13
                                         wrapMode: Text.Wrap
                                         verticalAlignment: Text.AlignVCenter
@@ -141,10 +141,10 @@ Page {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        color: "#1e1e1e"
-                        radius: 6
+                        color: Theme.workspace
+                        radius: Theme.radiusControl
                         border.width: 1
-                        border.color: "#45464a"
+                        border.color: Theme.border
 
                         ScrollView {
                             id: chapterScroll
@@ -161,11 +161,11 @@ Page {
                                 text: page.controller
                                       ? page.controller.chapterText(chapterList.currentIndex)
                                       : ""
-                                color: "#d4d4d4"
+                                color: Theme.text
                                 font.pixelSize: 14
                                 padding: 16
                                 background: null
-                                selectionColor: "#0078d4"
+                                selectionColor: Theme.accent
                                 selectedTextColor: "#ffffff"
                             }
                         }
@@ -181,7 +181,7 @@ Page {
                         text: chapterList.count > 0
                               ? "Глава " + (chapterList.currentIndex + 1) + " из " + chapterList.count
                               : ""
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -190,7 +190,8 @@ Page {
 
                     PanelButton {
                         text: "Закрыть"
-                        accent: "#2d2d30"
+                        accent: Theme.panel
+                        textColor: Theme.text
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140
                         Layout.preferredHeight: 36

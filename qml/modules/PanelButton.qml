@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Gai
 
 // Кнопка нижней панели и панели-редактора
 Button {
     id: btn
-    property color accent: "#3a3d41"
+    property color accent: Theme.control
     property color textColor: "#ffffff"
     property url iconSource: ""          // иконка справа от текста (необязательна)
     property int iconSize: 18
@@ -28,7 +29,7 @@ Button {
 
             Text {
                 text: btn.text
-                color: btn.enabled ? btn.textColor : "#808080"
+                color: btn.enabled ? btn.textColor : Theme.textDisabled
                 font.pixelSize: 14
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter

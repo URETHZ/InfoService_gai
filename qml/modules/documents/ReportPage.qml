@@ -91,7 +91,7 @@ Page {
     Item {
         id: content
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Theme.pageMargin
 
         DateTable {
             id: dataTable
@@ -123,7 +123,7 @@ Page {
 
                     PanelButton {
                         text: "Экспорт в Word"
-                        accent: "#2b579a"
+                        accent: "#2b579a" // фирменный цвет Word — оставляем
                         iconSource: Qt.resolvedUrl("../../images/icons/word.svg")
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
@@ -131,7 +131,7 @@ Page {
                     }
                     PanelButton {
                         text: "Экспорт в Excel"
-                        accent: "#217346"
+                        accent: "#217346" // фирменный цвет Excel — оставляем
                         iconSource: Qt.resolvedUrl("../../images/icons/excel.svg")
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.rowCount > 0
@@ -140,7 +140,7 @@ Page {
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
                         text: "Выполнить SQL-запрос"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
                     }
@@ -169,7 +169,7 @@ Page {
 
                         Text {
                             text: "Имя файла"
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                         }
                         RowLayout {
@@ -180,18 +180,18 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: page.exportName
                                 onTextEdited: page.exportName = text
-                                color: "#d4d4d4"
-                                selectionColor: "#264f78"
+                                color: Theme.text
+                                selectionColor: Theme.accent
                                 selectByMouse: true
                                 font.pixelSize: 14
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
                                 background: Rectangle {
-                                    radius: 6
-                                    color: "#1e1e1e"
+                                    radius: Theme.radiusControl
+                                    color: Theme.inputBg
                                     border.width: 1
-                                    border.color: nameInput.activeFocus ? "#0e639c" : "#45464a"
+                                    border.color: nameInput.activeFocus ? Theme.accent : Theme.border
                                 }
                                 onAccepted: page.runExport()
                                 Component.onCompleted: {
@@ -201,7 +201,7 @@ Page {
                             }
                             Text {
                                 text: page.exportExt
-                                color: "#8b8b8b"
+                                color: Theme.textMuted
                                 font.pixelSize: 14
                             }
                         }
@@ -214,7 +214,7 @@ Page {
 
                         Text {
                             text: "Папка"
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                         }
                         RowLayout {
@@ -224,17 +224,17 @@ Page {
                                 Layout.preferredHeight: 32
                                 readOnly: true
                                 text: page.controller ? page.controller.nativePath(page.exportDir) : ""
-                                color: "#d4d4d4"
+                                color: Theme.text
                                 selectByMouse: true
                                 font.pixelSize: 14
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
                                 background: Rectangle {
-                                    radius: 6
-                                    color: "#1e1e1e"
+                                    radius: Theme.radiusControl
+                                    color: Theme.inputBg
                                     border.width: 1
-                                    border.color: "#45464a"
+                                    border.color: Theme.border
                                 }
                             }
                             PanelButton {
@@ -253,7 +253,7 @@ Page {
 
                         PanelButton {
                             text: "Экспорт"
-                            accent: "#0e639c"
+                            accent: Theme.accent
                             Layout.fillWidth: false
                             Layout.preferredWidth: 100
                             Layout.preferredHeight: 32
@@ -262,8 +262,8 @@ Page {
                         }
                         PanelButton {
                             text: "Отмена"
-                            accent: "#c8c8c8"
-                            textColor: "#1e1e1e"
+                            accent: Theme.panel
+                            textColor: Theme.text
                             Layout.fillWidth: false
                             Layout.preferredWidth: 100
                             Layout.preferredHeight: 32
@@ -278,7 +278,7 @@ Page {
                     Layout.fillWidth: true
                     text: page.controller ? page.controller.lastError : ""
                     textFormat: Text.PlainText
-                    color: "#f48771"
+                    color: Theme.danger
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
                 }

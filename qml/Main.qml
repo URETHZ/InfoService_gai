@@ -7,7 +7,7 @@ ApplicationWindow {
     height: 500
     visible: true
     title: "АИС ГАИ"
-    color: "#1e1e1e"
+    color: Theme.workspace
 
     // Стек экранов
     StackView {
@@ -35,7 +35,7 @@ ApplicationWindow {
             88: "modules/documents/ReportPage.qml", // Автомобили с правым рулём
             74: "modules/about/AboutPage.qml",               // О программе
             76: "modules/about/HelpPage.qml",                // Содержание
-            80: "SettingsPage.qml",            // Настройка
+            80: "modules/other/SettingsPage.qml",            // Настройка
             81: "modules/other/ChangePasswordPage.qml", // Сменить пароль
             83: "modules/owners/Owners.qml",
             78: "modules/owners/Owners.qml"

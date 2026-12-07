@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Gai
 
 // Панель поверх всего модуля: вокруг неё страница затемняется (у границы панели
 // непрозрачно, на половине пути до края - уже прозрачно), клик мимо панели = отмена.
@@ -111,10 +112,10 @@ Item {
         height: (loader.item ? loader.item.implicitHeight : 0) + 32
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
-        color: "#252526"
+        color: Theme.card
         radius: 10
         border.width: 1
-        border.color: "#45464a"
+        border.color: Theme.border
 
         Loader {
             id: loader

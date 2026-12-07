@@ -278,7 +278,7 @@ Page {
                 width: tfWidht
                 Label {
                     text: "Авторизация"
-                    color: "white"
+                    color: Theme.text
                     Layout.alignment: Qt.AlignHCenter
                     font.pixelSize: 22
                     font.bold: true
@@ -295,9 +295,9 @@ Page {
                     verticalAlignment: TextInput.AlignVCenter
 
                     background: Rectangle {
-                        color: "#2c2d30"
+                        color: Theme.topBar
                         radius: 7
-                        border.color: "#4d4e4f"
+                        border.color: Theme.border
                         border.width: 1
                     }
                 }
@@ -316,9 +316,9 @@ Page {
                         echoMode: showPassword.checked ?  TextInput.Password: TextInput.Normal
 
                         background: Rectangle {
-                            color: "#2c2d30"
+                            color: Theme.topBar
                             radius: 7
-                            border.color: "#4d4e4f"
+                            border.color: Theme.border
                             border.width: 1
                         }
                     }
@@ -343,7 +343,7 @@ Page {
                             id: forgotPasswordLink
                             visible: false
                             text: "Восстановить"
-                            color: mouseArea.containsMouse ? "#001847" : "#808080"
+                            color: mouseArea.containsMouse ? "#001847" : Theme.textDisabled
                             font.pixelSize: 16
                             font.underline: mouseArea.containsMouse
                             Layout.alignment: Qt.AlignRight
@@ -377,8 +377,8 @@ Page {
                                     x: showPassword.leftPadding
                                     y: (showPassword.height - height) / 2
                                     radius: 4
-                                    color: "#2c2d30"
-                                    border.color: showPassword.checked ? "#229ED9" : "#4d4e4f"
+                                    color: Theme.topBar
+                                    border.color: showPassword.checked ? "#229ED9" : Theme.border
                                     border.width: 1
 
                                     Rectangle {
@@ -393,7 +393,7 @@ Page {
 
                             contentItem: Text {
                                     text: showPassword.text
-                                    color: "#808080"
+                                    color: Theme.textDisabled
                                     font.pixelSize: 16
                                     verticalAlignment: Text.AlignVCenter
                                     leftPadding: showPassword.indicator.width + 5
@@ -417,12 +417,12 @@ Page {
 
 
                     background: Rectangle {
-                        color: loginBtn.down ? "#0056b3" : (loginBtn.enabled ? "#229ED9" : "#2c2d30")
+                        color: loginBtn.down ? Theme.accentHover : (loginBtn.enabled ? "#229ED9" : Theme.topBar)
                         radius: 10
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "white"
+                        color: Theme.text
                         font: parent.font
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -553,7 +553,7 @@ Page {
         z: 10
         visible: false
         radius: height / 2
-        color: isOnline ? Qt.alpha("green", 0.5) : Qt.alpha("red", 0.5)
+        color: isOnline ? Qt.alpha(Theme.success, 0.5) : Qt.alpha(Theme.danger, 0.5)
 
         property bool isOnline: false
         property string setText: "Статус подключения"
@@ -582,7 +582,7 @@ Page {
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 14
-            color: "white"
+            color: Theme.text
             text: statusConnFrame.setText
         }
     }

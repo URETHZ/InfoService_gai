@@ -2700,7 +2700,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uQCdrj_eC5DOOgumPqZH" name="БД_Курсовая">
-    <mxGraphModel dx="1320" dy="1268" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="2049" dy="1619" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2857,13 +2857,13 @@
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-59" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка модуля «Справочники»" vertex="1">
           <mxGeometry height="39" width="153" x="1242" y="-241" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-60" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка модуля «Владельцы и Автомобили»" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-60" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка модуля «Владельцы и Автомобили»" vertex="1">
           <mxGeometry height="39" width="169" x="1263" y="-185" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-61" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка модуля «Документы»" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-61" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка модуля «Документы»" vertex="1">
           <mxGeometry height="39" width="153" x="1268" y="-129" as="geometry" />
         </mxCell>
-        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-62" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Разработка модуля «Смена пароля»" vertex="1">
+        <mxCell id="cfFlo20oh4tJ4UWbmkyQ-62" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Разработка модуля «Смена пароля»" vertex="1">
           <mxGeometry height="39" width="153" x="1263" y="-68" as="geometry" />
         </mxCell>
         <mxCell id="cfFlo20oh4tJ4UWbmkyQ-73" edge="1" parent="1" source="cfFlo20oh4tJ4UWbmkyQ-64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;dashed=1;endArrow=none;endFill=0;" target="cfFlo20oh4tJ4UWbmkyQ-72">

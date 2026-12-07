@@ -116,7 +116,7 @@ Page {
     Item {
         id: content
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Theme.pageMargin
 
         // Таблица: занимает всё место над блоком и подстраивается под его высоту
         DateTable {
@@ -167,7 +167,7 @@ Page {
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
                         text: "Выполнить SQL-запрос"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
                     }
@@ -213,14 +213,14 @@ Page {
 
                     Text {
                         text: "Удалить запись?"
-                        color: "#d4d4d4"
+                        color: Theme.text
                         font.pixelSize: 16
                         Layout.fillWidth: true
                     }
                     Text {
                         text: page.editorSummary
                         textFormat: Text.PlainText
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
                         maximumLineCount: 5
@@ -249,7 +249,7 @@ Page {
                         Text {
                             text: fieldBox.fieldName
                             textFormat: Text.PlainText
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -259,18 +259,18 @@ Page {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
                             text: fieldBox.modelData.value
-                            color: "#d4d4d4"
-                            selectionColor: "#264f78"
+                            color: Theme.text
+                            selectionColor: Theme.accent
                             selectByMouse: true
                             font.pixelSize: 14
                             leftPadding: 10
                             rightPadding: 10
                             verticalAlignment: TextInput.AlignVCenter
                             background: Rectangle {
-                                radius: 6
-                                color: "#1e1e1e"
+                                radius: Theme.radiusControl
+                                color: Theme.inputBg
                                 border.width: 1
-                                border.color: input.activeFocus ? "#0e639c" : "#45464a"
+                                border.color: input.activeFocus ? Theme.accent : Theme.border
                             }
                             onAccepted: page.saveEditor()
                             Component.onCompleted: {
@@ -289,7 +289,7 @@ Page {
 
                     PanelButton {
                         text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
-                        accent: page.editorMode === "delete" ? "#a1260d" : "#0e639c"
+                        accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
@@ -307,8 +307,8 @@ Page {
                     }
                     PanelButton {
                         text: "Отмена"
-                        accent: "#c8c8c8"
-                        textColor: "#1e1e1e"
+                        accent: Theme.panel
+                        textColor: Theme.text
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32

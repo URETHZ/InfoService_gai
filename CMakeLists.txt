@@ -11,7 +11,7 @@ qt_standard_project_setup(REQUIRES 6.10)
 # ---------------- папки вывода ----------------
 set(GAI_BIN_DIR  "${CMAKE_BINARY_DIR}/bin")        # сюда appGai.exe
 set(GAI_LIBS_DIR "${GAI_BIN_DIR}/libs")            # сюда модули (*.dll)
-
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # ---------------- исходники головного модуля ----------------
 set(CPP_SOURCES
     src/Main.cpp
@@ -52,6 +52,7 @@ set(QML_SOURCES
     qml/StyledMenuItem.qml
     qml/modules/dict/DictionaryPage.qml
     qml/modules/owners/Owners.qml
+    qml/Theme.qml
 )
 
 set(GAI_MODULE_COMMON
@@ -88,6 +89,8 @@ qt_add_qml_module(appGai
         ${CPP_SOURCES}
         ${GAI_MODULE_COMMON}
 )
+
+
 
 target_sources(appGai PRIVATE
     thirdparty/argon2/src/argon2.c
@@ -164,6 +167,7 @@ add_library(MAIN SHARED
      thirdparty/argon2/src/thread.c
      thirdparty/argon2/src/blake2/blake2b.c
      ${GAI_MODULE_COMMON}
+     libs/other/settingsBackend.h
 )
 target_include_directories(MAIN PRIVATE
      src/include

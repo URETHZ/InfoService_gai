@@ -34,7 +34,7 @@ Page {
     // Обертка для обеспечения отступа от краев страницы (минимум 8px)
     Item {
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Theme.pageMargin
 
         Rectangle {
             id: card
@@ -42,10 +42,10 @@ Page {
             width: Math.min(460, parent.width)
             // Высота карточки теперь четко зависит от контента + отступы 20px сверху и снизу
             height: column.implicitHeight + 30
-            color: "#252526"
-            radius: 10
+            color: Theme.card
+            radius: Theme.radiusCard
             border.width: 1
-            border.color: "#45464a"
+            border.color: Theme.border
 
             ColumnLayout {
                 id: column
@@ -66,7 +66,7 @@ Page {
                 Text {
                     text: page.controller ? page.controller.appName : ""
                     textFormat: Text.PlainText
-                    color: "#d4d4d4"
+                    color: Theme.text
                     font.pixelSize: 22
                     font.bold: true
                     Layout.alignment: Qt.AlignHCenter
@@ -74,7 +74,7 @@ Page {
                 Text {
                     text: page.controller ? page.controller.description : ""
                     textFormat: Text.PlainText
-                    color: "#8b8b8b"
+                    color: Theme.textMuted
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
@@ -84,7 +84,7 @@ Page {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 1
-                    color: "#45464a"
+                    color: Theme.border
                 }
 
                 Repeater {
@@ -96,7 +96,7 @@ Page {
 
                         Text {
                             text: modelData.label
-                            color: "#8b8b8b"
+                            color: Theme.textMuted
                             font.pixelSize: 13
                             Layout.preferredWidth: 100
                             Layout.alignment: Qt.AlignTop
@@ -104,7 +104,7 @@ Page {
                         Text {
                             text: modelData.value
                             textFormat: Text.PlainText
-                            color: "#d4d4d4"
+                            color: Theme.text
                             font.pixelSize: 13
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
@@ -121,7 +121,7 @@ Page {
                     // Используем ваш шаблон PanelButton. Переопределяем ширину, чтобы они не растягивались
                     PanelButton {
                         text: "Копировать"
-                        accent: "#0078d4" // Синий акцент
+                        accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140
                         Layout.preferredHeight: 36
@@ -144,14 +144,14 @@ Page {
 
                     PanelButton {
                         text: "Закрыть"
-                        accent: "#2d2d30" // Темно-серый акцент
+                        accent: Theme.panel
+                        textColor: Theme.text
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140
                         Layout.preferredHeight: 36
 
                         onClicked: {
                             generalStack.replace("../DefaultPage.qml")
-
                         }
                     }
                 }

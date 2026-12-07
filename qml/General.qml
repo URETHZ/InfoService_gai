@@ -116,7 +116,7 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 30
-        color: "#2c2d30"
+        color: Theme.topBar
         z: 10
 
         // Меню слева
@@ -137,13 +137,13 @@ Page {
 
                 contentItem: Text {
                     text: barItem.text
-                    color: "white"
+                    color: Theme.text
                     font.pixelSize: 15
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: barItem.highlighted ? "#0056b3" : "transparent"
+                    color: barItem.highlighted ? Theme.accentHover : "transparent"
                 }
             }
         }
@@ -158,7 +158,7 @@ Page {
 
             Rectangle {
                 anchors.fill: parent
-                color: (userHover.hovered || userMenu.opened) ? "#0056b3" : "transparent"
+                color: (userHover.hovered || userMenu.opened) ? Theme.accentHover : "transparent"
             }
 
             Row {
@@ -169,13 +169,13 @@ Page {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Authorization.currentLogin !== "" ? Authorization.currentLogin : "Пользователь"
-                    color: "white"
+                    color: Theme.text
                     font.pixelSize: 15
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: userMenu.opened ? "▾" : "▸"
-                    color: "white"
+                    color: Theme.text
                     font.pixelSize: 12
                 }
             }
@@ -196,8 +196,8 @@ Page {
                 closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
                 background: Rectangle {
-                    color: "#2c2d30"
-                    border.color: "#4d4e4f"
+                    color: Theme.topBar
+                    border.color: Theme.border
                     radius: 6
                 }
 
@@ -211,7 +211,7 @@ Page {
                 MenuSeparator {
                     contentItem: Rectangle {
                         implicitHeight: 1
-                        color: "#4d4e4f"
+                        color: Theme.border
                     }
                 }
                 StyledMenuItem {
@@ -228,7 +228,7 @@ Page {
         anchors.right: parent.right
         anchors.left: scroll.right
         anchors.bottom: statusBar.top
-        color: "#1e1e1e"
+        color: Theme.workspace
         clip: true
 
         // Плитка не растягивается и привязана к левому верхнему углу,
@@ -271,7 +271,7 @@ Page {
         anchors.left: parent.left
         anchors.bottom: statusBar.top
         background: Rectangle {
-            color: "#333333"
+            color: Theme.panelAlt
         }
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -346,13 +346,13 @@ Page {
                     }
 
                     background: Rectangle {
-                        color: sideButton.down ? "#454545" : "transparent"
+                        color: sideButton.down ? Theme.border : "transparent"
 
                         // полоска активного пункта
                         Rectangle {
                             width: 2
                             height: parent.height
-                            color: "#0078d4"
+                            color: Theme.accent
                             visible: sideButton.active
                         }
                     }
@@ -372,8 +372,8 @@ Page {
                             font.pixelSize: 13
                         }
                         background: Rectangle {
-                            color: "#252526"
-                            border.color: "#454545"
+                            color: Theme.card
+                            border.color: Theme.border
                             radius: 4
                         }
                     }
@@ -388,7 +388,7 @@ Page {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        color: "#1a1a1a"
+        color: Theme.statusBar
 
         Rectangle {
             id: separator
@@ -396,7 +396,7 @@ Page {
             anchors.left: parent.left
             anchors.right: parent.right
             height: 2
-            color: "#212121"
+            color: Theme.separatorSoft
         }
 
         RowLayout {
@@ -411,7 +411,7 @@ Page {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: 5
                 font.pixelSize: 14
-                color: "#8b8b8b"
+                color: Theme.textMuted
                 text: "Соединение:"
             }
             Text {
@@ -422,7 +422,7 @@ Page {
                 Layout.rightMargin: 5
 
                 font.pixelSize: 16
-                color: isOnline ? "green" : "red"
+                color: isOnline ? Theme.success : Theme.danger
                 text: "●"
             }
         }
@@ -433,7 +433,7 @@ Page {
             anchors.left: connStatusBox.right
             anchors.bottom: parent.bottom
             width: 2
-            color: "#212121"
+            color: Theme.separatorSoft
         }
 
         Text {
@@ -446,7 +446,7 @@ Page {
             verticalAlignment: Text.AlignVCenter
 
             font.pixelSize: 14
-            color: "red"
+            color: Theme.danger
             elide: Text.ElideRight
         }
     }

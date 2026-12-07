@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Gai
 
 // Нижний блок модуля: граница (тянется мышью, справа кнопка свернуть/развернуть),
 // слева блок кнопок, справа поле SQL-запроса и поле ответа.
@@ -75,7 +76,7 @@ Item {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             height: 1
-            color: splitMouse.containsMouse || splitMouse.pressed ? "#0e639c" : "#45464a"
+            color: splitMouse.containsMouse || splitMouse.pressed ? "#0e639c" : Theme.border
         }
 
         Rectangle { // ручка по центру
@@ -119,7 +120,7 @@ Item {
             radius: 4
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            color: toggleMouse.pressed ? "#0e639c" : toggleMouse.containsMouse ? "#4a4d52" : "#3a3d41"
+            color: toggleMouse.pressed ? "#0e639c" : toggleMouse.containsMouse ? "#4a4d52" : Theme.control
 
             Text {
                 anchors.centerIn: parent
@@ -167,10 +168,10 @@ Item {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: root.buttonsWidth
-                color: "#252526"
+                color: Theme.card
                 radius: 8
                 border.width: 1
-                border.color: "#45464a"
+                border.color: Theme.border
 
                 Loader {
                     anchors.fill: parent
@@ -187,10 +188,10 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 56
-                color: "#1e1e1e"
+                color: Theme.workspace
                 radius: 8
                 border.width: 1
-                border.color: "#45464a"
+                border.color: Theme.border
                 clip: true
 
                 ScrollView {
@@ -205,7 +206,7 @@ Item {
                         selectByMouse: true
                         text: root.errorMessage !== "" ? root.errorMessage
                             : root.infoMessage !== "" ? root.infoMessage : "OK"
-                        color: root.errorMessage !== "" ? "#f48771" : "#89d185"
+                        color: root.errorMessage !== "" ? "#f48771" : Theme.success
                         selectionColor: "#264f78"
                         font.family: "Consolas"
                         font.pixelSize: 13
@@ -222,10 +223,10 @@ Item {
                 anchors.top: parent.top
                 anchors.bottom: errorBox.top
                 anchors.bottomMargin: 8
-                color: "#1e1e1e"
+                color: Theme.workspace
                 radius: 8
                 border.width: 1
-                border.color: sqlInput.activeFocus ? "#0e639c" : "#45464a"
+                border.color: sqlInput.activeFocus ? "#0e639c" : Theme.border
                 clip: true
 
                 ScrollView {
@@ -238,7 +239,7 @@ Item {
                         width: sqlScroll.availableWidth
                         wrapMode: TextArea.Wrap
                         selectByMouse: true
-                        color: "#d4d4d4"
+                        color: Theme.text
                         selectionColor: "#264f78"
                         font.family: "Consolas"
                         font.pixelSize: 14

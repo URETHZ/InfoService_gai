@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import Gai
 
 MenuItem {
     id: control
@@ -7,12 +8,13 @@ MenuItem {
 
     contentItem: Text {
         text: control.text
-        color: control.enabled ? "white" : "#808080"
+        color: control.enabled
+               ? (control.highlighted ? Theme.onaccent : Theme.text)
+               : Theme.textDisabled
         font.pixelSize: 15
         verticalAlignment: Text.AlignVCenter
         leftPadding: 6
     }
-
 
     // стрелка у пунктов с подменю
     arrow: Text {
@@ -20,12 +22,12 @@ MenuItem {
         anchors.verticalCenter: parent.verticalCenter
         visible: control.subMenu !== null
         text: "›"
-        color: "white"
+        color: control.highlighted ? Theme.onaccent : Theme.textMuted
         font.pixelSize: 18
     }
 
     background: Rectangle {
-        color: control.highlighted ? "#0056b3" : "transparent"
+        color: control.highlighted ? Theme.accentHover : "transparent"
         radius: 4
     }
 }

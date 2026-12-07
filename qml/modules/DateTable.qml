@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import QtQml.Models
+import Gai
 
 // Универсальная таблица: шапка, строки, выделение целой строки, скруглённые углы.
 // Занимает всё предоставленное место, сама таблица по высоте не больше своих строк.
@@ -67,7 +68,7 @@ Item {
                     required property string display
                     implicitWidth: 150
                     implicitHeight: root.headerHeight
-                    color: "#252526"
+                    color: Theme.card
                     border.color: "#111111"
                     border.width: 1
 
@@ -138,8 +139,8 @@ Item {
                         implicitHeight: root.rowHeight
 
                         // выделенная строка - синяя, остальные чередуются серым
-                        color: selected ? "#04395e" : (row % 2 === 0 ? "#333333" : "#2a2a2a")
-                        border.color: "#1a1a1a"
+                        color: selected ? Theme.accentSoft : (row % 2 === 0 ? Theme.panelAlt : "#2a2a2a")
+                        border.color: Theme.statusBar
                         border.width: 1
 
                         Text {
@@ -149,7 +150,7 @@ Item {
                             width: parent.width - 10
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
-                            color: "white"
+                            color: Theme.text
                             font.pixelSize: 14
                         }
 
@@ -193,6 +194,6 @@ Item {
         color: "transparent"
         radius: root.radius
         border.width: 1
-        border.color: "#45464a"
+        border.color: Theme.border
     }
 }

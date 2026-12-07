@@ -300,7 +300,7 @@ Page {
     Item {
         id: content
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Theme.pageMargin
 
         // Таблица: занимает всё место над блоком и подстраивается под его высоту
         DateTable {
@@ -369,7 +369,7 @@ Page {
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
                         text: "Выполнить SQL-запрос"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
                     }
@@ -415,14 +415,14 @@ Page {
 
                     Text {
                         text: "Удалить запись?"
-                        color: "#d4d4d4"
+                        color: Theme.text
                         font.pixelSize: 16
                         Layout.fillWidth: true
                     }
                     Text {
                         text: page.editorSummary
                         textFormat: Text.PlainText
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
                         maximumLineCount: 12
@@ -461,7 +461,7 @@ Page {
                             Text {
                                 text: fieldBox.fieldName.replace(/_/g, " ") + (fieldBox.optional ? "" : " *")
                                 textFormat: Text.PlainText
-                                color: "#8b8b8b"
+                                color: Theme.text
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -472,19 +472,19 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
                                 placeholderText: page.fieldHints[fieldBox.fieldName] ?? ""
-                                placeholderTextColor: "#5a5a5a"
-                                color: "#d4d4d4"
-                                selectionColor: "#264f78"
+                                placeholderTextColor: Theme.textDisabled
+                                color: Theme.text
+                                selectionColor: Theme.accent
                                 selectByMouse: true
                                 font.pixelSize: 14
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
                                 background: Rectangle {
-                                    radius: 6
-                                    color: "#1e1e1e"
+                                    radius: Theme.radiusControl
+                                    color: Theme.inputBg
                                     border.width: 1
-                                    border.color: input.activeFocus ? "#0e639c" : "#45464a"
+                                    border.color: input.activeFocus ? Theme.accent : Theme.border
                                 }
                                 onAccepted: page.saveEditor()
                                 Component.onCompleted: {
@@ -504,7 +504,7 @@ Page {
 
                     PanelButton {
                         text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
-                        accent: page.editorMode === "delete" ? "#a1260d" : "#0e639c"
+                        accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
@@ -523,8 +523,8 @@ Page {
                     }
                     PanelButton {
                         text: "Отмена"
-                        accent: "#c8c8c8"
-                        textColor: "#1e1e1e"
+                        accent: Theme.panel
+                        textColor: Theme.text
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
@@ -580,14 +580,14 @@ Page {
 
                 Text {
                     text: card.isCreate ? "Новое водительское удостоверение" : "Водительское удостоверение"
-                    color: "#d4d4d4"
+                    color: Theme.text
                     font.pixelSize: 16
                     Layout.fillWidth: true
                 }
                 Text {
                     text: page.licensePersonName
                     textFormat: Text.PlainText
-                    color: "#8b8b8b"
+                    color: Theme.textMuted
                     font.pixelSize: 13
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -598,7 +598,7 @@ Page {
                 Text {
                     visible: card.isEmpty
                     text: "У этого лица нет водительского удостоверения."
-                    color: "#e5c07b"
+                    color: Theme.warning
                     font.pixelSize: 14
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -618,21 +618,21 @@ Page {
 
                         Text {
                             text: "Номер ВУ"
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
                             text: "Дата выдачи"
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
                             text: "Категории"
-                            color: "#8b8b8b"
+                            color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
                             Layout.alignment: Qt.AlignTop
@@ -651,19 +651,19 @@ Page {
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
                             placeholderText: "например, 54АА123456"
-                            placeholderTextColor: "#5a5a5a"
-                            color: readOnly ? "#a8a8a8" : "#d4d4d4"
-                            selectionColor: "#264f78"
+                            placeholderTextColor: Theme.textDisabled
+                            color: readOnly ? Theme.textDisabled : Theme.text
+                            selectionColor: Theme.accent
                             selectByMouse: true
                             font.pixelSize: 14
                             leftPadding: 10
                             rightPadding: 10
                             verticalAlignment: TextInput.AlignVCenter
                             background: Rectangle {
-                                radius: 6
-                                color: numberInput.readOnly ? "#2a2a2c" : "#1e1e1e"
+                                radius: Theme.radiusControl
+                                color: numberInput.readOnly ? Theme.workspace : Theme.inputBg
                                 border.width: 1
-                                border.color: numberInput.activeFocus ? "#0e639c" : "#45464a"
+                                border.color: numberInput.activeFocus ? Theme.accent : Theme.border
                             }
                         }
                         TextField {
@@ -672,19 +672,19 @@ Page {
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
                             placeholderText: "ДД.ММ.ГГГГ"
-                            placeholderTextColor: "#5a5a5a"
-                            color: readOnly ? "#a8a8a8" : "#d4d4d4"
-                            selectionColor: "#264f78"
+                            placeholderTextColor: Theme.textDisabled
+                            color: readOnly ? Theme.textDisabled : Theme.text
+                            selectionColor: Theme.accent
                             selectByMouse: true
                             font.pixelSize: 14
                             leftPadding: 10
                             rightPadding: 10
                             verticalAlignment: TextInput.AlignVCenter
                             background: Rectangle {
-                                radius: 6
-                                color: dateInput.readOnly ? "#2a2a2c" : "#1e1e1e"
+                                radius: Theme.radiusControl
+                                color: dateInput.readOnly ? Theme.workspace : Theme.inputBg
                                 border.width: 1
-                                border.color: dateInput.activeFocus ? "#0e639c" : "#45464a"
+                                border.color: dateInput.activeFocus ? Theme.accent : Theme.border
                             }
                         }
 
@@ -706,9 +706,9 @@ Page {
                                     width: chipText.implicitWidth + 20
                                     height: 26
                                     radius: 13
-                                    color: card.isCreate ? (picked ? "#0e639c" : "#3a3d41") : "#0e639c"
+                                    color: card.isCreate ? (picked ? Theme.accent : Theme.panel) : Theme.accent
                                     border.width: 1
-                                    border.color: card.isCreate && !picked ? "#5a5d62" : "#0e639c"
+                                    border.color: card.isCreate && !picked ? Theme.borderStrong : Theme.accent
 
                                     Text {
                                         id: chipText
@@ -737,7 +737,7 @@ Page {
 
                     Text {
                         text: "Выберите категорию для добавления:"
-                        color: "#8b8b8b"
+                        color: Theme.text
                         font.pixelSize: 13
                     }
                     Flow {
@@ -755,9 +755,9 @@ Page {
                                 width: addText.implicitWidth + 20
                                 height: 26
                                 radius: 13
-                                color: addMouse.containsMouse ? "#4a4d52" : "#3a3d41"
+                                color: addMouse.containsMouse ? Theme.hover : Theme.panel
                                 border.width: 1
-                                border.color: "#5a5d62"
+                                border.color: Theme.borderStrong
 
                                 Text {
                                     id: addText
@@ -782,7 +782,7 @@ Page {
                     Text {
                         visible: page.categoryNames.filter(n => (page.licenseData.categories ?? []).indexOf(n) < 0).length === 0
                         text: "Все категории из справочника уже открыты."
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                     }
                 }
@@ -791,7 +791,7 @@ Page {
                 Text {
                     visible: page.controller ? page.controller.licenseError !== "" : false
                     text: page.controller ? page.controller.licenseError : ""
-                    color: "#f48771"
+                    color: Theme.danger
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -820,7 +820,7 @@ Page {
                     PanelButton {
                         visible: card.isView && page.controller.canEdit
                         text: "Сохранить"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
@@ -848,7 +848,7 @@ Page {
                     PanelButton {
                         visible: card.isEmpty && page.controller.canAdd
                         text: "Создать ВУ"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 120
                         Layout.preferredHeight: 32
@@ -862,7 +862,7 @@ Page {
                     PanelButton {
                         visible: card.isCreate
                         text: "Создать"
-                        accent: "#0e639c"
+                        accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
@@ -876,8 +876,8 @@ Page {
 
                     PanelButton {
                         text: card.isView ? "Закрыть" : "Отмена"
-                        accent: "#c8c8c8"
-                        textColor: "#1e1e1e"
+                        accent: Theme.panel
+                        textColor: Theme.text
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32

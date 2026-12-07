@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Gai // Для доступа к синглтону Authorization
+import Gai
 
 Page {
     id: defPage
@@ -55,7 +55,7 @@ Page {
         Text {
             text: defPage.greeting + ", " + (Authorization.currentLogin || "Пользователь") + "!"
             textFormat: Text.PlainText
-            color: "#d4d4d4"
+            color: Theme.text
             font.pixelSize: 24
             font.weight: Font.Light
             wrapMode: Text.Wrap
@@ -90,7 +90,7 @@ Page {
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideRight
                         text: hintRow.modelData.label
-                        color: "#8b8b8b"
+                        color: Theme.textMuted
                         font.pixelSize: 13
                     }
 
@@ -110,7 +110,7 @@ Page {
                                 height: 22
                                 radius: 4
                                 color: "#2b2b2d"
-                                border.color: "#45464a"
+                                border.color: Theme.border
                                 border.width: 1
 
                                 Text {
