@@ -34,7 +34,7 @@ ApplicationWindow {
             87: "modules/documents/ReportPage.qml", // Угнанные автомобили
             88: "modules/documents/ReportPage.qml", // Автомобили с правым рулём
             74: "modules/about/AboutPage.qml",               // О программе
-            76: "HelpPage.qml",                // Содержание
+            76: "modules/about/HelpPage.qml",                // Содержание
             80: "SettingsPage.qml",            // Настройка
             81: "modules/other/ChangePasswordPage.qml", // Сменить пароль
             83: "modules/owners/Owners.qml",

@@ -190,7 +190,7 @@ QString ContentBackend::chapterText(int index) const
 }
 
 // Фабрика для меню: systemval.menu.func_name = 'HelpContents'
-MODULE_EXPORT void *HelpContents(Context ctx)
+MODULE_EXPORT void *Contents(Context ctx)
 {
     return static_cast<void *>(new ContentBackend(ctx));
 }
