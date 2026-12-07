@@ -6,12 +6,24 @@ import Gai
 // Кнопка нижней панели и панели-редактора
 Button {
     id: btn
-    property color accent: Theme.control
-    property color textColor: "#ffffff"
+    property color accent: Theme.panel
+    property color textColor: Theme.text
     property url iconSource: ""          // иконка справа от текста (необязательна)
     property int iconSize: 18
 
     readonly property bool hasIcon: iconSource.toString() !== ""
+
+    // Адаптивные цвета hover/down: в тёмной теме кнопка «светлеет»,
+    // в светлой — слегка «темнеет» (чтобы выделиться на светлом фоне).
+    readonly property color hoveredColor: Theme.isDark
+        ? Qt.lighter(accent, 1.15)
+        : Qt.darker(accent, 1.1)
+    readonly property color pressedColor: Theme.isDark
+        ? Qt.darker(accent, 1.2)
+        : Qt.darker(accent, 1.15)
+    readonly property color borderColor: Theme.isDark
+        ? Qt.lighter(accent, 1.25)
+        : Qt.darker(accent, 1.08)
 
     Layout.fillWidth: true
     Layout.preferredHeight: 28
@@ -48,13 +60,14 @@ Button {
             }
         }
     }
+
     background: Rectangle {
         radius: 6
-        color: !btn.enabled ? "#2a2a2c"
-             : btn.down ? Qt.darker(btn.accent, 1.2)
-             : btn.hovered ? Qt.lighter(btn.accent, 1.15)
+        color: !btn.enabled ? Theme.control
+             : btn.down ? btn.pressedColor
+             : btn.hovered ? btn.hoveredColor
              : btn.accent
         border.width: 1
-        border.color: btn.enabled ? Qt.lighter(btn.accent, 1.25) : "transparent"
+        border.color: btn.enabled ? btn.borderColor : "transparent"
     }
 }

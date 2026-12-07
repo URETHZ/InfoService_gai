@@ -7,6 +7,7 @@ import Gai
 // Страница авторизации
 Page {
     id: authFrame
+
     property int idExecutePassword: 0
     property int idConnection: 0
 
@@ -24,7 +25,6 @@ Page {
         mainFrame.title = "АИС ГАИ - Авторизация"
         mainFrame.minimumHeight = 400
         mainFrame.minimumWidth = 350
-
         statusConnFrame.visible = true
         statusConnFrame.setText = "Подключение..."
     }
@@ -110,7 +110,6 @@ Page {
                 if (secondQuery){
                     mainStack.replace("General.qml")
                 }
-
                 break
             case idExecuteRights:
                 Authorization.setRights(data)
@@ -121,6 +120,7 @@ Page {
                 break
             }
         }
+
         function onQueryError(requestId, error) {
             switch(requestId){
             default:
@@ -129,17 +129,18 @@ Page {
                 loginBtn.isProcessing = false
             }
         }
-
     }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
+
         // ЛЕВАЯ ЧАСТЬ
         Rectangle {
             id: leftPanel
             Layout.fillHeight: true
             Layout.preferredWidth: (authFrame.width < 600 || authFrame.height < 350) ? 0 : authFrame.width * 0.6
-            color: '#060617'
+            color: Theme.workspace
             clip: true
 
             Rectangle {
@@ -158,15 +159,13 @@ Page {
                 Shape {
                     anchors.fill: parent
                     ShapePath {
-
                         fillGradient: RadialGradient {
                             centerX: rotatingBox.width * rotatingBox.cX_percent
                             centerY: rotatingBox.height * rotatingBox.cY_percent
-                            centerRadius:rotatingBox.width > rotatingBox.height ?
-                                             rotatingBox.width : rotatingBox.height
+                            centerRadius: rotatingBox.width > rotatingBox.height ?
+                                              rotatingBox.width : rotatingBox.height
                             focalX: rotatingBox.width * rotatingBox.fX_percent
                             focalY: rotatingBox.height * rotatingBox.fY_percent
-
                             GradientStop { position: 0.0; color: "#9000ff" }
                             GradientStop { position: 1.0; color: "#00c4ff" }
                         }
@@ -188,14 +187,12 @@ Page {
                 RotationAnimation on rotation {
                     from: 0; to: 360; duration: 6000; loops: Animation.Infinite; running: true
                 }
-
                 // 2. Анимация центра X
                 SequentialAnimation on cX_percent {
                     loops: Animation.Infinite; running: true
                     NumberAnimation { from: 0.3; to: 0.5; duration: 7000; easing.type: Easing.InOutSine }
                     NumberAnimation { from: 0.5; to: 0.3; duration: 5000; easing.type: Easing.InOutSine }
                 }
-
                 // 3. Анимация центра Y
                 SequentialAnimation on cY_percent {
                     loops: Animation.Infinite; running: true
@@ -203,14 +200,12 @@ Page {
                     NumberAnimation { from: 0.9; to: 0.2; duration: 8000; easing.type: Easing.InOutSine }
                     NumberAnimation { from: 0.2; to: 0.6; duration: 5000; easing.type: Easing.InOutSine }
                 }
-
                 // 4. Анимация фокуса X
                 SequentialAnimation on fX_percent {
                     loops: Animation.Infinite; running: true
                     NumberAnimation { from: 0.3; to: 0.5; duration: 7000; easing.type: Easing.InOutSine }
                     NumberAnimation { from: 0.5; to: 0.3; duration: 5000; easing.type: Easing.InOutSine }
                 }
-
                 // 5. Анимация фокуса Y
                 SequentialAnimation on fY_percent {
                     loops: Animation.Infinite; running: true
@@ -219,18 +214,16 @@ Page {
                     NumberAnimation { from: 0.2; to: 0.6; duration: 5000; easing.type: Easing.InOutSine }
                 }
             }
+
             Image {
                 id: logoImage
                 source: AppSettings.loginImagePath
                 width: parent.width < parent.height ? parent.width * 0.8 : parent.height * 0.8
                 height: width
                 fillMode: Image.PreserveAspectFit
-
                 // Центрируем по горизонтали
                 anchors.horizontalCenter: parent.horizontalCenter
-
                 property real floatOffset: 0
-
                 y: (parent.height - logoImage.height) / 2 + floatOffset
 
                 SequentialAnimation on floatOffset {
@@ -248,34 +241,36 @@ Page {
 
                 visible: leftPanel.width > 0
             }
+
             Rectangle {
                 width: 4
                 height: parent.height
                 anchors.right: parent.right // Прижат к правому краю
                 visible: leftPanel.width > 0 // Скрываем, если панель исчезла
-
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0.0; color: "transparent" }
-                    GradientStop { position: 0.5; color: "#229ED9" }
+                    GradientStop { position: 0.5; color: "#229ED9" } // фирменный акцент
                     GradientStop { position: 1.0; color: "transparent" }
                 }
             }
         }
+
         // ПРАВАЯ ЧАСТЬ
         Rectangle {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            color: '#1e1e24' // Темный фон
+            color: Theme.card
 
             ColumnLayout {
-                id:loginForm
+                id: loginForm
                 anchors.centerIn: parent
                 Layout.fillWidth: true
                 spacing: 25
                 property double tfWidht: authFrame.width < 600 ?
                     authFrame.width * 0.75 : authFrame.width * 0.32
                 width: tfWidht
+
                 Label {
                     text: "Авторизация"
                     color: Theme.text
@@ -291,16 +286,19 @@ Page {
                     font.pixelSize: 18
                     maximumLength: 50
                     placeholderText: "login"
+                    placeholderTextColor: Theme.textDisabled
                     text: "admin"
+                    color: Theme.text
                     verticalAlignment: TextInput.AlignVCenter
-
+                    selectionColor: Theme.accent
                     background: Rectangle {
-                        color: Theme.topBar
+                        color: Theme.inputBg
                         radius: 7
-                        border.color: Theme.border
+                        border.color: login.activeFocus ? Theme.accent : Theme.border
                         border.width: 1
                     }
                 }
+
                 ColumnLayout {
                     Layout.fillWidth: true
                     TextField {
@@ -310,15 +308,16 @@ Page {
                         maximumLength: 50
                         font.pixelSize: 18
                         placeholderText: "password"
+                        placeholderTextColor: Theme.textDisabled
                         text: "12345"
+                        color: Theme.text
                         verticalAlignment: TextInput.AlignVCenter
-
-                        echoMode: showPassword.checked ?  TextInput.Password: TextInput.Normal
-
+                        selectionColor: Theme.accent
+                        echoMode: showPassword.checked ? TextInput.Password : TextInput.Normal
                         background: Rectangle {
-                            color: Theme.topBar
+                            color: Theme.inputBg
                             radius: 7
-                            border.color: Theme.border
+                            border.color: password.activeFocus ? Theme.accent : Theme.border
                             border.width: 1
                         }
                     }
@@ -331,23 +330,21 @@ Page {
                             id: errorLabel
                             visible: false
                             text: ""
-                            color: "#a62828"
+                            color: Theme.danger
                             font.pixelSize: 16
                             Layout.alignment: Qt.AlignRight
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
 
-
                         Text {
                             id: forgotPasswordLink
                             visible: false
                             text: "Восстановить"
-                            color: mouseArea.containsMouse ? "#001847" : Theme.textDisabled
+                            color: mouseArea.containsMouse ? Theme.accentHover : Theme.accent
                             font.pixelSize: 16
                             font.underline: mouseArea.containsMouse
                             Layout.alignment: Qt.AlignRight
-
                             Behavior on color {
                                 ColorAnimation { duration: 150 }
                             }
@@ -356,7 +353,6 @@ Page {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-
                                 onClicked: {
                                     // Здесь будет логика: mainStack.push("ForgotPassword.qml")
                                 }
@@ -372,61 +368,61 @@ Page {
                             text: "Скрыть пароль"
 
                             indicator: Rectangle {
-                                    implicitWidth: 18
-                                    implicitHeight: 18
-                                    x: showPassword.leftPadding
-                                    y: (showPassword.height - height) / 2
-                                    radius: 4
-                                    color: Theme.topBar
-                                    border.color: showPassword.checked ? "#229ED9" : Theme.border
-                                    border.width: 1
+                                implicitWidth: 18
+                                implicitHeight: 18
+                                x: showPassword.leftPadding
+                                y: (showPassword.height - height) / 2
+                                radius: 4
+                                color: Theme.inputBg
+                                border.color: showPassword.checked ? Theme.accent : Theme.border
+                                border.width: 1
 
-                                    Rectangle {
-                                        anchors.centerIn: parent
-                                        width: 10
-                                        height: 10
-                                        radius: 2
-                                        color: "#229ED9"
-                                        visible: showPassword.checked
-                                    }
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 10
+                                    height: 10
+                                    radius: 2
+                                    color: Theme.accent
+                                    visible: showPassword.checked
                                 }
+                            }
 
                             contentItem: Text {
-                                    text: showPassword.text
-                                    color: Theme.textDisabled
-                                    font.pixelSize: 16
-                                    verticalAlignment: Text.AlignVCenter
-                                    leftPadding: showPassword.indicator.width + 5
-                                }
+                                text: showPassword.text
+                                color: Theme.text
+                                font.pixelSize: 16
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: showPassword.indicator.width + 5
+                            }
                         }
                     }
-
-
                 }
 
                 Button {
                     id: loginBtn
                     property bool isProcessing: false
                     text: isProcessing ? "Вход..." : "Войти"
-                    Layout.preferredWidth: parent.tfWidht*0.7
+                    Layout.preferredWidth: parent.tfWidht * 0.7
                     Layout.preferredHeight: 45
                     Layout.alignment: Qt.AlignCenter
                     enabled: !isProcessing
                     font.pixelSize: 18
 
-
-
                     background: Rectangle {
-                        color: loginBtn.down ? Theme.accentHover : (loginBtn.enabled ? "#229ED9" : Theme.topBar)
+                        color: loginBtn.down
+                                 ? Theme.accentHover
+                                 : (loginBtn.enabled ? "#229ED9" : Theme.panel) // фирменный акцент
                         radius: 10
                     }
+
                     contentItem: Text {
                         text: parent.text
-                        color: Theme.text
+                        color: loginBtn.enabled ? Theme.onaccent : Theme.textDisabled
                         font: parent.font
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
+
                     onClicked: {
                         forgotPasswordLink.visible = false
                         errorLabel.visible = false
@@ -438,7 +434,6 @@ Page {
                             login.forceActiveFocus() // Ставим курсор в поле логина
                             return
                         }
-
                         if (password.text === "") {
                             errorLabel.text = "Введите пароль."
                             errorLabel.visible = true
@@ -448,35 +443,32 @@ Page {
                         }
 
                         loginBtn.isProcessing = true
-
                         idExecutePassword = Authorization.takePassword({":login" : login.text})
                     }
                 }
             }
 
-            // Полоса сооцсетей
+            // Полоса соцсетей
             Rectangle {
                 width: parent.width
                 height: 40
                 anchors.bottom: parent.bottom
-                color: '#1e1e24'
+                color: Theme.card
 
                 RowLayout {
                     id: linksLayout
                     anchors.centerIn: parent
-
                     spacing: 20
 
                     property var socialIcons: [
-                        { icon: "vk.svg", url: "https://vk.com/1beresnev1" },
+                        { icon: "vk.svg",       url: "https://vk.com/1beresnev1" },
                         { icon: "telegram.svg", url: "https://t.me/alcomarket25" },
-                        { icon: "github.svg", url: "https://github.com/URETHZ" },
-                        { icon: "tiktok.svg", url: "https://example.com" }
+                        { icon: "github.svg",   url: "https://github.com/URETHZ" },
+                        { icon: "tiktok.svg",   url: "https://example.com" }
                     ]
 
                     Repeater {
                         model: linksLayout.socialIcons
-
                         delegate: Item {
                             width: 20
                             height: 20
@@ -490,9 +482,12 @@ Page {
                                 source: "images/icons/" + modelData.icon
                                 anchors.fill: parent
                                 fillMode: Image.PreserveAspectFit
-
                                 scale: hover.hovered ? 1.2 : 1.0
+                                opacity: hover.hovered ? 1.0 : 0.8
                                 Behavior on scale {
+                                    NumberAnimation { duration: 200; easing.type: Easing.OutBack }
+                                }
+                                Behavior on opacity {
                                     NumberAnimation { duration: 200; easing.type: Easing.OutBack }
                                 }
                             }
@@ -510,8 +505,8 @@ Page {
             }
         }
     }
-    Item {
 
+    Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.margins: 10
@@ -529,6 +524,7 @@ Page {
             opacity: hoverSettings.hovered ? 1 : 0.7
             fillMode: Image.PreserveAspectFit
             scale: hoverSettings.hovered ? 1.1 : 1.0
+
             Behavior on scale {
                 NumberAnimation { duration: 200; easing.type: Easing.OutBack }
             }
@@ -545,6 +541,7 @@ Page {
             }
         }
     }
+
     Rectangle {
         id: statusConnFrame
         anchors.horizontalCenter: parent.horizontalCenter
@@ -554,7 +551,6 @@ Page {
         visible: false
         radius: height / 2
         color: isOnline ? Qt.alpha(Theme.success, 0.5) : Qt.alpha(Theme.danger, 0.5)
-
         property bool isOnline: false
         property string setText: "Статус подключения"
         readonly property real hPadding: 30

@@ -69,7 +69,7 @@ Item {
                     implicitWidth: 150
                     implicitHeight: root.headerHeight
                     color: Theme.card
-                    border.color: "#111111"
+                    border.color: Theme.border
                     border.width: 1
 
                     Text {
@@ -78,7 +78,7 @@ Item {
                         width: parent.width - 10
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignHCenter
-                        color: "#cccccc"
+                        color: Theme.text
                         font.bold: true
                         font.pixelSize: 14
                     }
@@ -138,8 +138,8 @@ Item {
                         implicitWidth: 150
                         implicitHeight: root.rowHeight
 
-                        // выделенная строка - синяя, остальные чередуются серым
-                        color: selected ? Theme.accentSoft : (row % 2 === 0 ? Theme.panelAlt : "#2a2a2a")
+                        color: selected ? Theme.accentSoft
+                                        : (row % 2 === 0 ? Theme.rowEven : Theme.rowOdd)
                         border.color: Theme.statusBar
                         border.width: 1
 

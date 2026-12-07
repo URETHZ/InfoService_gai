@@ -234,6 +234,7 @@ Page {
         // Плитка не растягивается и привязана к левому верхнему углу,
         // поэтому при ресайзе узор стоит на месте, а лишнее обрезается
         Image {
+            opacity: Theme.isDark ? 1 : 0.3
             anchors.fill: parent
             source: "images/icons/bg_pattern.svg"
             sourceSize: Qt.size(320, 320)
@@ -271,7 +272,7 @@ Page {
         anchors.left: parent.left
         anchors.bottom: statusBar.top
         background: Rectangle {
-            color: Theme.panelAlt
+            color: Theme.rail
         }
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -346,7 +347,7 @@ Page {
                     }
 
                     background: Rectangle {
-                        color: sideButton.down ? Theme.border : "transparent"
+                        color: sideButton.down ? Theme.railDown : "transparent"
 
                         // полоска активного пункта
                         Rectangle {
@@ -368,12 +369,12 @@ Page {
                         contentItem: Text {
                             text: sideButton.node.name
                             textFormat: Text.PlainText
-                            color: "#cccccc"
+                            color: Theme.railText
                             font.pixelSize: 13
                         }
                         background: Rectangle {
-                            color: Theme.card
-                            border.color: Theme.border
+                            color: Theme.rail
+                            border.color: Theme.railDown
                             radius: 4
                         }
                     }

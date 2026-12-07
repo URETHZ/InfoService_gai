@@ -15,13 +15,12 @@ import Gai
 //   }
 Item {
     id: root
-
     property bool open: false
     property Component content   // корень - RowLayout с полями и кнопками
+    property color overlayColor: Theme.isDark ? "#1e1e1e" : "#f0f0f0"  // цвет затемнения по теме
     readonly property alias panel: panel
     readonly property Item contentItem: loader.item
     signal cancelRequested()
-
     z: 100
     opacity: open ? 1 : 0
     visible: open || opacity > 0
@@ -38,7 +37,6 @@ Item {
     Canvas {
         id: halo
         anchors.fill: parent
-
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         Connections {
@@ -49,11 +47,9 @@ Item {
             function onHeightChanged() { halo.requestPaint() }
         }
         onVisibleChanged: if (visible) requestPaint()
-
         onPaint: {
             const ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
-
             const x = panel.x, y = panel.y
             const w = panel.width, h = panel.height
             // ширина затухания с каждой стороны - половина зазора до края модуля
@@ -61,8 +57,11 @@ Item {
             const fr = (width - x - w) / 2
             const ft = y / 2
             const fb = (height - y - h) / 2
-            const opaque = "rgba(30, 30, 30, 1)"
-            const clear = "rgba(30, 30, 30, 0)"
+
+            // Цвет затемнения из свойства overlayColor
+            const baseColor = Qt.color(root.overlayColor)
+            const opaque = `rgba(${Math.round(baseColor.r * 255)}, ${Math.round(baseColor.g * 255)}, ${Math.round(baseColor.b * 255)}, 1)`
+            const clear = `rgba(${Math.round(baseColor.r * 255)}, ${Math.round(baseColor.g * 255)}, ${Math.round(baseColor.b * 255)}, 0)`
 
             function band(x0, y0, x1, y1, rx, ry, rw, rh) {
                 if (rw <= 0 || rh <= 0)
@@ -90,7 +89,6 @@ Item {
                 ctx.fillRect(-1, -1, 2, 2)
                 ctx.restore()
             }
-
             ctx.fillStyle = opaque
             ctx.fillRect(x, y, w, h)
             band(x, 0, x - fl, 0, x - fl, y, fl, h)                 // слева
@@ -116,7 +114,6 @@ Item {
         radius: 10
         border.width: 1
         border.color: Theme.border
-
         Loader {
             id: loader
             anchors.fill: parent

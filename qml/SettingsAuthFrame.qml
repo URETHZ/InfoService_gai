@@ -1,257 +1,369 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Gai
 
-// Страница с настройками авторизации
+// Страница настроек авторизации (открывается до входа в систему)
 Page {
     id: settingsFrame
+    background: null // прозрачный фон
+
+    property string okText: ""
+
     StackView.onActivating: {
-            mainFrame.title = "Настройки"
-            mainFrame.minimumHeight = 250
-            mainFrame.minimumWidth = 450
-        }
+        mainFrame.title = "АИС ГАИ - Настройки подключения"
+        mainFrame.minimumHeight = 450
+        mainFrame.minimumWidth = 700
+    }
+
+    Component.onCompleted: {
+        mainFrame.title = "АИС ГАИ - Настройки подключения"
+        mainFrame.minimumHeight = 450
+        mainFrame.minimumWidth = 700
+    }
+
+    Timer {
+        id: okTimer
+        interval: 2500
+        onTriggered: okText = ""
+    }
+
+    // Общий фон страницы
     Rectangle {
-        color: '#1e1e24'
         anchors.fill: parent
+        color: Theme.workspace
+    }
+
+    // Центральная карточка с настройками
+    Rectangle {
+        id: mainCard
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 60, 720)
+        height: Math.min(parent.height - 60, 440)
+        color: Theme.card
+        radius: Theme.radiusCard
+        border.width: 1
+        border.color: Theme.border
+        clip: true
+
         RowLayout {
-            id: leftPan
             anchors.fill: parent
-            spacing: 4
-            // Панель настроек
-            Item {
-                id: valPan
+            anchors.margins: 24
+            spacing: 24
+
+            // ======== ЛЕВАЯ КОЛОНКА: форма настроек ========
+            ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: settingsFrame.width * 0.55
+                Layout.preferredWidth: 280
+                spacing: 16
 
-                GridLayout {
-                    id: settingsGrid
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    columns: 2
-                    rows: 4
-                    columnSpacing: 10
-                    rowSpacing: 10
-
-                    // Строка 1: заголовок на обе колонки
-                    Text {
-                        Layout.columnSpan: 2
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 40
-                        text: "Настройки подключения"
-                        color: Theme.text
-                        font.pixelSize: 18
-                        font.bold: true
-                        verticalAlignment: Text.AlignVCenter
+                // Заголовок с акцентной полосой
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    RowLayout {
+                        spacing: 8
+                        Rectangle { width: 3; height: 20; radius: 1.5; color: Theme.accent }
+                        Text {
+                            text: "Настройки подключения"
+                            color: Theme.text
+                            font.pixelSize: 18
+                            font.bold: true
+                        }
                     }
-
-                    // Строка 2: IP
                     Text {
+                        text: "IP-адрес и порт сервера PostgreSQL"
+                        color: Theme.textMuted
+                        font.pixelSize: 12
+                        wrapMode: Text.Wrap
                         Layout.fillWidth: true
-                        Layout.preferredWidth: settingsGrid.width * 0.4
-                        Layout.preferredHeight: 40
+                    }
+                }
+
+                // Поле IP-адреса
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
                         text: "IP-адрес"
                         color: Theme.text
-                        font.pixelSize: 18
-                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 13
+                        font.bold: true
                     }
                     TextField {
                         id: ip_address_field
                         Layout.fillWidth: true
-                        Layout.preferredWidth: settingsGrid.width * 0.6
-                        Layout.preferredHeight: 40
-                        font.pixelSize: 18
-                        maximumLength: 15
+                        Layout.preferredHeight: 38
+                        font.pixelSize: 14
+                        maximumLength: 45 // IPv6 длиннее
+                        placeholderText: "localhost"
+                        placeholderTextColor: Theme.textDisabled
                         text: AppSettings.serverIp
-                        onEditingFinished: AppSettings.serverIp = text
+                        color: Theme.text
+                        selectionColor: Theme.accent
                         verticalAlignment: TextInput.AlignVCenter
-
                         background: Rectangle {
-                            color: Theme.topBar
-                            radius: 7
-                            border.color: Theme.border
+                            color: Theme.inputBg
+                            radius: Theme.radiusControl
                             border.width: 1
+                            border.color: ip_address_field.activeFocus ? Theme.accent : Theme.border
                         }
                     }
+                }
 
-                    // Строка 3: порт
+                // Поле порта
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
                     Text {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: settingsGrid.width * 0.4
-                        Layout.preferredHeight: 40
-                        text: "Port"
+                        text: "Порт"
                         color: Theme.text
-                        font.pixelSize: 18
-                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 13
+                        font.bold: true
                     }
                     TextField {
                         id: port_field
                         Layout.fillWidth: true
-                        Layout.preferredWidth: settingsGrid.width * 0.6
-                        Layout.preferredHeight: 40
-                        font.pixelSize: 18
+                        Layout.preferredHeight: 38
+                        font.pixelSize: 14
                         maximumLength: 5
+                        placeholderText: "5432"
+                        placeholderTextColor: Theme.textDisabled
                         text: AppSettings.serverPort
                         validator: IntValidator { bottom: 1; top: 65535 }
-                        onEditingFinished: AppSettings.serverPort = parseInt(text)
+                        color: Theme.text
+                        selectionColor: Theme.accent
                         verticalAlignment: TextInput.AlignVCenter
-
                         background: Rectangle {
-                            color: Theme.topBar
-                            radius: 7
-                            border.color: Theme.border
+                            color: Theme.inputBg
+                            radius: Theme.radiusControl
                             border.width: 1
-                        }
-                    }
-                    Button {
-                        id: saveByn
-                        text: "Сохранить"
-                        Layout.columnSpan: 2
-                        Layout.preferredWidth: valPan.width * 0.4
-                        Layout.preferredHeight: 35
-                        Layout.alignment: Qt.AlignCenter
-                        font.pixelSize: 18
-
-                        background: Rectangle {
-                            color: saveByn.down ? Theme.topBar : Theme.accentHover
-                            radius: 10
-                        }
-                        contentItem: Text {
-                            text: parent.text
-                            color: Theme.text
-                            font: parent.font
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        onClicked: {
-                            AppSettings.serverIp = ip_address_field.text
-                            AppSettings.serverPort = port_field.text
-                            AppSettings.loginImagePath = imageSwitcher.images[imageSwitcher.currentIndex]
-                            AppSettings.save()
+                            border.color: port_field.activeFocus ? Theme.accent : Theme.border
                         }
                     }
                 }
+
+                // Распорка прижимает кнопку вниз
+                Item { Layout.fillHeight: true }
+
+                // Кнопка сохранить через PanelButton
+                PanelButton {
+                    text: "Сохранить"
+                    accent: Theme.accent
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: 150
+                    Layout.preferredHeight: 36
+                    Layout.alignment: Qt.AlignRight
+                    onClicked: {
+                        AppSettings.serverIp = ip_address_field.text.trim() === "" ? "localhost" : ip_address_field.text
+                        AppSettings.serverPort = parseInt(port_field.text) || 5432
+                        AppSettings.loginImagePath = imageSwitcher.images[imageSwitcher.currentIndex]
+                        AppSettings.save()
+                        okText = "Настройки сохранены"
+                        okTimer.restart()
+                    }
+                }
+
+                // Статусная строка
+                Text {
+                    visible: okText !== ""
+                    text: "✓ " + okText
+                    color: Theme.success
+                    font.pixelSize: 12
+                    Layout.alignment: Qt.AlignRight
+                    opacity: visible ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                }
             }
 
-            // Разделитльная стенка
+            // ======== ВЕРТИКАЛЬНЫЙ РАЗДЕЛИТЕЛЬ ========
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 5
-                color: "#202020"
+                Layout.preferredWidth: 1
+                color: Theme.separatorSoft
             }
 
-            // Интерактивный переключатель иконок
-            Rectangle {
-                id: imageSwitcher
+            // ======== ПРАВАЯ КОЛОНКА: переключатель картинок ========
+            ColumnLayout {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                color: "transparent"
+                spacing: 12
 
-                readonly property var images: Array.from({ length: 7 },
-                    (_, i) => "images/authFrameImage/i" + (i + 1) + ".svg")
-                property int currentIndex: 0
-
-                function next() { currentIndex = (currentIndex + 1) % images.length }
-                function prev() { currentIndex = (currentIndex - 1 + images.length) % images.length }
-
-                // При открытии выбираем ту картинку, что сохранена в настройках
-                Component.onCompleted: {
-                    let i = images.indexOf(AppSettings.loginImagePath)
-                    if (i >= 0) currentIndex = i
+                Text {
+                    text: "Фоновое изображение"
+                    color: Theme.text
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+                Text {
+                    text: "Выберите картинку для левой панели экрана авторизации"
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
 
-                // Запоминаем выбор (в файл он попадёт по кнопке "Сохранить")
-                onCurrentIndexChanged: AppSettings.loginImagePath = images[currentIndex]
+                Item {
+                    id: imageSwitcher
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-                // Кнопка влево
-                Image {
-                    id: leftNext
-                    width: 30
-                    height: 30
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "images/icons/next_icon.svg"
-                    fillMode: Image.PreserveAspectFit
-                    mirror: true
-                    scale: leftHover.hovered ? 1.1 : 1.0
-                    Behavior on scale {
-                        NumberAnimation { duration: 200; easing.type: Easing.OutBack }
+                    readonly property var images: Array.from({ length: 7 },
+                        (_, i) => "images/authFrameImage/i" + (i + 1) + ".svg")
+                    property int currentIndex: 0
+
+                    function next() { currentIndex = (currentIndex + 1) % images.length }
+                    function prev() { currentIndex = (currentIndex - 1 + images.length) % images.length }
+
+                    // При открытии выбираем ту картинку, что сохранена в настройках
+                    Component.onCompleted: {
+                        let i = images.indexOf(AppSettings.loginImagePath)
+                        if (i >= 0) currentIndex = i
                     }
 
-                    HoverHandler { id: leftHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: imageSwitcher.prev() }
-                }
+                    // Запоминаем выбор (в файл он попадёт по кнопке "Сохранить")
+                    onCurrentIndexChanged: AppSettings.loginImagePath = images[currentIndex]
 
-                // Картинка
-                Image {
-                    id: preview
-                    anchors.left: leftNext.right
-                    anchors.right: rightNext.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.margins: 10
-                    source: imageSwitcher.images[imageSwitcher.currentIndex]
-                    fillMode: Image.PreserveAspectFit
-                }
+                    // Рамка-контейнер для превью
+                    Rectangle {
+                        id: previewFrame
+                        anchors.fill: parent
+                        anchors.leftMargin: 50
+                        anchors.rightMargin: 50
+                        color: Theme.workspace
+                        radius: Theme.radiusCard
+                        border.width: 1
+                        border.color: Theme.border
+                        clip: true
 
-                // Кнопка вправо
-                Image {
-                    id: rightNext
-                    width: 30
-                    height: 30
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "images/icons/next_icon.svg"
-                    fillMode: Image.PreserveAspectFit
-                    scale: rightHover.hovered ? 1.1 : 1.0
-                    Behavior on scale {
-                        NumberAnimation { duration: 200; easing.type: Easing.OutBack }
+                        Image {
+                            id: preview
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            source: imageSwitcher.images[imageSwitcher.currentIndex]
+                            fillMode: Image.PreserveAspectFit
+                        }
                     }
 
-                    HoverHandler { id: rightHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: imageSwitcher.next() }
+                    // Кнопка влево (текстовая стрелка — адаптируется к теме)
+                    Rectangle {
+                        id: leftBtn
+                        width: 36
+                        height: 36
+                        radius: 18
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: leftHover.hovered ? Theme.hover : Theme.panel
+                        border.width: 1
+                        border.color: leftHover.hovered ? Theme.borderStrong : Theme.border
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "‹"
+                            color: Theme.text
+                            font.pixelSize: 22
+                            font.bold: true
+                        }
+
+                        HoverHandler { id: leftHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: imageSwitcher.prev() }
+                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on border.color { ColorAnimation { duration: 140 } }
+                    }
+
+                    // Кнопка вправо
+                    Rectangle {
+                        id: rightBtn
+                        width: 36
+                        height: 36
+                        radius: 18
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: rightHover.hovered ? Theme.hover : Theme.panel
+                        border.width: 1
+                        border.color: rightHover.hovered ? Theme.borderStrong : Theme.border
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "›"
+                            color: Theme.text
+                            font.pixelSize: 22
+                            font.bold: true
+                        }
+
+                        HoverHandler { id: rightHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: imageSwitcher.next() }
+                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on border.color { ColorAnimation { duration: 140 } }
+                    }
+                }
+
+                // Индикатор позиции: точки
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 8
+                    Repeater {
+                        model: 7
+                        delegate: Rectangle {
+                            required property int index
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: index === imageSwitcher.currentIndex ? Theme.accent : Theme.border
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: imageSwitcher.currentIndex = index
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    text: (imageSwitcher.currentIndex + 1) + " из " + imageSwitcher.images.length
+                    color: Theme.textMuted
+                    font.pixelSize: 11
+                    Layout.alignment: Qt.AlignHCenter
                 }
             }
         }
-        // Кнопка назад
-        Item {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.margins: 10
-            width: 30
-            height: 30
+    }
 
-            HoverHandler {
-                id: backBtn
-            }
+    // ======== Кнопка «Назад» в верхнем левом углу окна ========
+    Rectangle {
+        id: backBtn
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 12
+        width: 36
+        height: 36
+        radius: 8
+        color: backHover.hovered ? Theme.hover : "transparent"
+        border.width: backHover.hovered ? 1 : 0
+        border.color: Theme.border
 
-            Image {
-                id: backIcon
-                source: "images/icons/back_icon.svg"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-                scale: backBtn.hovered ? 1.1 : 1.0
-                Behavior on scale {
-                    NumberAnimation { duration: 200; easing.type: Easing.OutBack }
-                }
-                Behavior on opacity {
-                    NumberAnimation { duration: 200; easing.type: Easing.OutBack }
-                }
-            }
+        Text {
+            anchors.centerIn: parent
+            text: "←"
+            color: Theme.text
+            font.pixelSize: 20
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    mainStack.pop()
-                }
-            }
+        HoverHandler {
+            id: backHover
+            cursorShape: Qt.PointingHandCursor
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mainStack.pop()
+        }
+        Behavior on color { ColorAnimation { duration: 140 } }
+
+        ToolTip {
+            visible: backHover.hovered
+            text: "Назад к авторизации"
+            delay: 500
         }
     }
 }

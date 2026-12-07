@@ -14,13 +14,13 @@ Page {
     property string okText: ""
 
     readonly property bool canEdit: controller ? controller.canEdit : false
-    readonly property bool light: controller ? controller.Theme === "light" : false
+    readonly property bool light: controller ? controller.theme === "light" : false
     readonly property bool setupVisible: controller ? controller.totpSecret !== "" : false
     readonly property bool enabled2fa: controller ? controller.totpEnabled : false
 
     function keyLabel(key) {
         const map = {
-            Theme: "Тема", fontSize: "Размер шрифта", language: "Язык",
+            theme: "Тема", fontSize: "Размер шрифта", language: "Язык",
             confirmDelete: "Подтверждение удаления", autoLockMin: "Автоблокировка",
             exportDir: "Папка экспорта", totpEnabled: "2FA"
         };
@@ -52,7 +52,7 @@ Page {
             okTimer.restart();
         }
         function onSettingSaved(key, value) {
-            if (key === "Theme") Theme.setMode(value);
+            if (key === "theme") Theme.setMode(value);
             page.okText = "Сохранено: " + page.keyLabel(key);
             okTimer.restart();
             if (key === "totpEnabled") { setupCode.text = ""; disableCode.text = ""; }
@@ -239,19 +239,22 @@ Page {
         spacing: 16
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.minimumWidth: 0          // <-- разрешаем сжимать: desc начнёт переноситься
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
-            Text { text: title; color: Theme.text; font.pixelSize: 14; font.bold: true }
+            Text { text: title; color: Theme.text; font.pixelSize: 14; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
             Text {
                 text: desc; visible: desc !== ""
                 color: Theme.textMuted; font.pixelSize: 12
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0      // <-- то же для самого текста
             }
         }
         Item {
             id: controlSlot
             Layout.alignment: Qt.AlignVCenter
+            Layout.minimumWidth: implicitWidth   // контролы не сжимаем
             implicitWidth: childrenRect.width
             implicitHeight: childrenRect.height
         }
@@ -767,12 +770,12 @@ Page {
 
                                         SettingRow {
                                             title: "Тема оформления"
-                                            desc: "Положение 1 — тёмная (как в VS Code), положение 2 — светлая."
+                                            desc: "Положение 1 — тёмная, положение 2 — светлая."
                                             control: ThemeToggle {
                                                 light: page.light
                                                 interactive: page.canEdit
                                                 onPicked: function(l) {
-                                                    page.controller.save("Theme", l ? "light" : "dark");
+                                                    page.controller.save("theme", l ? "light" : "dark");
                                                 }
                                             }
                                         }
@@ -814,7 +817,7 @@ Page {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: "Аа Bb 123"
                                                 font.pixelSize: 14
-                                                color: page.light ? Theme.workspace : Theme.text
+                                                color: page.light ? "#1e1e1e" : Theme.text
                                                 Behavior on color { ColorAnimation { duration: 220 } }
                                             }
                                         }

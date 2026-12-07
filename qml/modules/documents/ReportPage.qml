@@ -254,6 +254,7 @@ Page {
                         PanelButton {
                             text: "Экспорт"
                             accent: Theme.accent
+                            textColor: Theme.onaccent
                             Layout.fillWidth: false
                             Layout.preferredWidth: 100
                             Layout.preferredHeight: 32
@@ -263,7 +264,7 @@ Page {
                         PanelButton {
                             text: "Отмена"
                             accent: Theme.panel
-                            textColor: Theme.text
+                            textColor: Theme.onaccent
                             Layout.fillWidth: false
                             Layout.preferredWidth: 100
                             Layout.preferredHeight: 32

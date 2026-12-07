@@ -27,5 +27,9 @@ signals:
     void queryError(int requestId, const QString &error);
 private:
     bool initConnection(const QString &role, const QString &password, const QString &ip, int port);
+    bool runQuery(const QString &role, const QString &sql, const QVariantMap &params,
+                  QSqlQuery &query, QSqlError &err);
+    bool isConnectionBroken(const QSqlError &err) const;
+
 };
 #endif // DATABASEWORKER_H

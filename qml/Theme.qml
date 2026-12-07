@@ -65,6 +65,15 @@ QtObject {
     readonly property color textSoft: isDark ? "#bfbfbf" : "#3a3a3a"
     readonly property color control:  isDark ? "#3a3d41" : "#e5e5e5"
 
+    readonly property color rowEven: isDark ? "#333333" : "#ececec" // чётные строки
+    readonly property color rowOdd:  isDark ? "#2a2a2a" : "#f7f7f7" // нечётные строки
+    readonly property color rowHover: isDark ? "#3a3d41" : "#e0e7ef" // наведение на строку
+
+    // ---------- поверхности вне темы: левая панель инструментов всегда тёмная ----------
+    readonly property color rail:     isDark ? "#333333" : "#6a6a6a" // фон панели (обе темы)
+    readonly property color railDown: "#454545" // нажатие на кнопку панели
+    readonly property color railText: "#cccccc" // текст подсказок на панели
+
     // ---------- общие метрики (чтобы страницы были одинаковыми) ----------
     readonly property int pageMargin: 8
     readonly property int radiusCard: 10
