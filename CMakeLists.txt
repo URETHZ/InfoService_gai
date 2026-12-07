@@ -204,7 +204,7 @@ add_library(HELP SHARED
      libs/help/about.cpp
      libs/help/content.cpp
      src/include/moduleAPI.h
-     libs/help/contentBacken.h
+     libs/help/contentBackend.h
 )
 target_include_directories(HELP PRIVATE src/include libs/help)
 target_link_libraries(HELP PRIVATE Qt6::Core Qt6::Qml)
