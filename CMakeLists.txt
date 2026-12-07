@@ -123,7 +123,8 @@ set_target_properties(appGai PROPERTIES WIN32_EXECUTABLE TRUE)
 
 # ================= 2. МОДУЛЬ СПРАВОЧНИКОВ (REFER.dll) =================
 add_library(REFER SHARED
-    libs/dicts/towns.cpp
+    libs/dicts/dicts.cpp
+    libs/dicts/inspectors.cpp
     src/include/ICrudBackend.h
     ${GAI_MODULE_COMMON}
 )

@@ -82,7 +82,7 @@ Page {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 enabled: frame.allowed && !frame.busy
-                echoMode: showPasswords.checked ? TextInput.Normal : TextInput.Password
+                echoMode: showPasswords.checked ? TextInput.Password : TextInput.Normal
                 color: "#d4d4d4"
                 selectionColor: "#264f78"
                 selectByMouse: true
@@ -112,7 +112,7 @@ Page {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 enabled: frame.allowed && !frame.busy
-                echoMode: showPasswords.checked ? TextInput.Normal : TextInput.Password
+                echoMode: showPasswords.checked ? TextInput.Password : TextInput.Normal
                 color: "#d4d4d4"
                 selectionColor: "#264f78"
                 selectByMouse: true

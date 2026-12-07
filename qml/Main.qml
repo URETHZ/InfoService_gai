@@ -23,9 +23,11 @@ ApplicationWindow {
         readonly property var pageMapping: ({
             85: "modules/dict/DictionaryPage.qml",          // Справочники
             77: "modules/dict/DictionaryPage.qml",
-            82: "modules/dict/DictionaryPage.qml",          // Справочники
+            82: "modules/dict/DictionaryPage.qml",
             79: "modules/dict/DictionaryPage.qml",
             72: "modules/dict/DictionaryPage.qml",
+            85: "modules/dict/DictionaryPage.qml",
+            86: "modules/dict/DictionaryPage.qml",
             73: "modules/documents/ReportPage.qml", // ДТП
             75: "modules/documents/ReportPage.qml", // Автомобили с пробегом
             84: "modules/documents/ReportPage.qml", // Просроченный техосмотр
@@ -45,8 +47,8 @@ ApplicationWindow {
             { key: "root:50",                icon: "images/icons/nav_dictionaries.svg" }, // Справочники
             { key: "docs:AccidentsReport",   icon: "images/icons/doc_accidents.svg" },    // ДТП
             { key: "docs:OverdueInspection", icon: "images/icons/doc_overdue.svg" },      // Просроченный ТО
-            { key: "refer:Company",          icon: "images/icons/owner_company.svg" },    // Юрлица
-            { key: "refer:Person",           icon: "images/icons/owner_person.svg" },     // Физлица
+            { key: "owners:Company",         icon: "images/icons/owner_company.svg" },    // Юрлица
+            { key: "owners:Person",          icon: "images/icons/owner_person.svg" },     // Физлица
             { key: "refer:Inspector",        icon: "images/icons/staff_inspector.svg" },  // Инспекторы
             { key: "docs:StolenCars",        icon: "images/icons/doc_stolen.svg" },       // Угнанные авто
             { key: "main:Settings",          icon: "images/icons/main_settings.svg" }     // Настройки

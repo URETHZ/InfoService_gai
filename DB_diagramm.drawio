@@ -1141,7 +1141,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="БД_Логическая_диаграмма" id="QyCMea8onCn_gFCOSOtg">
-    <mxGraphModel dx="2400" dy="2535" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="2214" dy="2441" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="B2xTf8z6jsfYi4iwVwde-0" />
         <mxCell id="B2xTf8z6jsfYi4iwVwde-1" parent="B2xTf8z6jsfYi4iwVwde-0" />
@@ -1228,7 +1228,7 @@
           <mxGeometry height="20" width="180" y="246" as="geometry" />
         </mxCell>
         <mxCell id="B2xTf8z6jsfYi4iwVwde-12" parent="B2xTf8z6jsfYi4iwVwde-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Автомобиль (ТС)" vertex="1">
-          <mxGeometry height="306" width="220" x="480.4" y="-969" as="geometry">
+          <mxGeometry height="326" width="220" x="480.4" y="-969" as="geometry">
             <mxRectangle height="30" width="140" x="760" y="-449" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
@@ -1241,38 +1241,41 @@
         <mxCell id="AHTD8Mp7uW2w8CxhlY5t-0" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Владельца (FK3)" vertex="1">
           <mxGeometry height="20" width="220" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-15" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер двигателя" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-15" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Тип" vertex="1">
           <mxGeometry height="20" width="220" y="86" as="geometry" />
         </mxCell>
-        <mxCell id="a4_v4eZLLf-axFqxp7Dh-245" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер кузова" vertex="1">
+        <mxCell id="cVG43Ylc1mRfhJcvUgX9-0" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер двигателя" vertex="1">
           <mxGeometry height="20" width="220" y="106" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-62" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер шасси" vertex="1">
+        <mxCell id="a4_v4eZLLf-axFqxp7Dh-245" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер кузова" vertex="1">
           <mxGeometry height="20" width="220" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-60" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Объем двигателя" vertex="1">
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-62" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Номер шасси" vertex="1">
           <mxGeometry height="20" width="220" y="146" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-61" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Мощности двигателя" vertex="1">
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-60" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Объем двигателя" vertex="1">
           <mxGeometry height="20" width="220" y="166" as="geometry" />
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-16" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Цвет" vertex="1">
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-61" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Мощности двигателя" vertex="1">
           <mxGeometry height="20" width="220" y="186" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-65" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Руль" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-16" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Цвет" vertex="1">
           <mxGeometry height="20" width="220" y="206" as="geometry" />
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-17" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Год выпуска" vertex="1">
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-65" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Руль" vertex="1">
           <mxGeometry height="20" width="220" y="226" as="geometry" />
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-19" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Годовой налог" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-17" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Год выпуска" vertex="1">
           <mxGeometry height="20" width="220" y="246" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-63" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Дата выдачи тех талона" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-19" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Годовой налог" vertex="1">
           <mxGeometry height="20" width="220" y="266" as="geometry" />
         </mxCell>
-        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-64" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Дата постановки на учет" vertex="1">
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-63" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Дата выдачи тех талона" vertex="1">
           <mxGeometry height="20" width="220" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="AHTD8Mp7uW2w8CxhlY5t-64" parent="B2xTf8z6jsfYi4iwVwde-12" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;" value="Дата постановки на учет" vertex="1">
+          <mxGeometry height="20" width="220" y="306" as="geometry" />
         </mxCell>
         <mxCell id="B2xTf8z6jsfYi4iwVwde-21" parent="B2xTf8z6jsfYi4iwVwde-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Марка" vertex="1">
           <mxGeometry height="66" width="140" x="1028" y="-878" as="geometry">
@@ -1427,7 +1430,7 @@
             <mxRectangle height="30" width="140" x="547" y="-233" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-52" parent="B2xTf8z6jsfYi4iwVwde-51" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-52" parent="B2xTf8z6jsfYi4iwVwde-51" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-10" parent="B2xTf8z6jsfYi4iwVwde-51" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1447,7 +1450,7 @@
             <mxRectangle height="30" width="140" x="966" y="-248" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-60" parent="B2xTf8z6jsfYi4iwVwde-59" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-60" parent="B2xTf8z6jsfYi4iwVwde-59" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-9" parent="B2xTf8z6jsfYi4iwVwde-59" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1477,7 +1480,7 @@
             <mxRectangle height="30" width="140" x="959" y="-298" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-68" parent="B2xTf8z6jsfYi4iwVwde-67" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-68" parent="B2xTf8z6jsfYi4iwVwde-67" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-11" parent="B2xTf8z6jsfYi4iwVwde-67" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1507,7 +1510,7 @@
             <mxRectangle height="30" width="140" x="550" y="-287" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-76" parent="B2xTf8z6jsfYi4iwVwde-75" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-76" parent="B2xTf8z6jsfYi4iwVwde-75" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="B2xTf8z6jsfYi4iwVwde-43" parent="B2xTf8z6jsfYi4iwVwde-75" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1527,7 +1530,7 @@
             <mxRectangle height="30" width="140" x="603" y="-332" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-84" parent="B2xTf8z6jsfYi4iwVwde-83" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-84" parent="B2xTf8z6jsfYi4iwVwde-83" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-12" parent="B2xTf8z6jsfYi4iwVwde-83" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1556,7 +1559,7 @@
             <mxRectangle height="30" width="140" x="743" y="-379" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-94" parent="B2xTf8z6jsfYi4iwVwde-93" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-94" parent="B2xTf8z6jsfYi4iwVwde-93" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-13" parent="B2xTf8z6jsfYi4iwVwde-93" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1576,7 +1579,7 @@
             <mxRectangle height="30" width="140" x="849" y="-340" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-102" parent="B2xTf8z6jsfYi4iwVwde-101" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-102" parent="B2xTf8z6jsfYi4iwVwde-101" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-16" parent="B2xTf8z6jsfYi4iwVwde-101" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -1593,7 +1596,7 @@
             <mxRectangle height="30" width="140" x="983" y="-200" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="B2xTf8z6jsfYi4iwVwde-110" parent="B2xTf8z6jsfYi4iwVwde-109" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="ID (PK)" vertex="1">
+        <mxCell id="B2xTf8z6jsfYi4iwVwde-110" parent="B2xTf8z6jsfYi4iwVwde-109" style="text;html=1;strokeColor=none;fillColor=light-dark(#99FFFF,#000000);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;gradientColor=none;gradientDirection=east;" value="Гос. номер (PK)" vertex="1">
           <mxGeometry height="20" width="220" y="26" as="geometry" />
         </mxCell>
         <mxCell id="5xcYYxVI-oYhv11oKESE-8" parent="B2xTf8z6jsfYi4iwVwde-109" style="text;html=1;strokeColor=none;fillColor=light-dark(#FF8000,#FFD966);align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;fontColor=light-dark(#FFFFFF,#111112);" value="ID_Автомобиля (FK)" vertex="1">
@@ -3056,7 +3059,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="UcsQTmt9gjjnoP5JAxtM" name="UML">
-    <mxGraphModel dx="960" dy="1020" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1414" dy="1241" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -3337,7 +3340,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="LICXGO8EuTMYeFJVaUME-51" collapsed="1" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Interfase: ICRUDBackend" vertex="1">
+        <mxCell id="LICXGO8EuTMYeFJVaUME-51" collapsed="1" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Interfase: ICrudBackend" vertex="1">
           <mxGeometry height="26" width="198" x="974.5" y="-131" as="geometry">
             <mxRectangle height="242" width="160" x="-90" y="30" as="alternateBounds" />
           </mxGeometry>
