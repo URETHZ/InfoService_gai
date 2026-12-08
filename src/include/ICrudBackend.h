@@ -61,9 +61,75 @@ public:
     static void userModifyCallback(void *user, int, const QVariantList &, const char *error) {
         ICrudBackend *self = static_cast<ICrudBackend *>(user);
         if (error)
-            self->setError(QString::fromUtf8(error));
+            // error живёт только внутри вызова — копируем сразу
+            self->setError(friendlySqlError(QString::fromUtf8(error)));
         else
             self->loadData(); // при успехе сам сбросит ошибку
+    }
+
+    // --- Типовые отказы PostgreSQL: текст для человека вместо текста драйвера ---
+
+    // Таблица, которая ссылается на удаляемую запись
+    static QString referencingTable(const QString &raw) {
+        const auto opt = QRegularExpression::CaseInsensitiveOption;
+
+        // DETAIL: Key (id_Улицы)=(3) is still referenced from table "Адрес".
+        static const QRegularExpression detail(
+            QStringLiteral("(?:still referenced from table|ссылки в таблице)\\s+\"([^\"]+)\""), opt);
+        auto m = detail.match(raw);
+        if (m.hasMatch())
+            return m.captured(1);
+
+        // ERROR: ... violates foreign key constraint "..." on table "Адрес"
+        static const QRegularExpression onTable(QStringLiteral("on table\\s+\"([^\"]+)\""), opt);
+        m = onTable.match(raw);
+        if (m.hasMatch())
+            return m.captured(1);
+
+        // имя ограничения: "Адрес_id_Улицы_fkey"
+        static const QRegularExpression fkey(QStringLiteral("\"([^\"]+?)_id_[^\"]*_fkey\""), opt);
+        m = fkey.match(raw);
+        if (m.hasMatch())
+            return m.captured(1);
+
+        return QString();
+    }
+
+    static QString friendlySqlError(const QString &raw) {
+        const QString low = raw.toLower();
+        const auto has = [&low](const char *s) { return low.contains(QLatin1String(s)); };
+
+        // 23503 — foreign_key_violation
+        if (raw.contains(QLatin1String("23503")) || has("foreign key")
+            || low.contains(QStringLiteral("внешнего ключа"))) {
+            const QString table = referencingTable(raw);
+            const bool onDelete = has("update or delete on table")
+                                  || low.contains(QStringLiteral("update или delete"));
+            if (onDelete)
+                return table.isEmpty()
+                           ? QObject::tr("Запись нельзя удалить: на неё ссылаются другие записи.\n"
+                                         "Сначала удалите или переназначьте связанные записи.")
+                           : QObject::tr("Запись нельзя удалить: на неё ссылаются записи таблицы «%1».\n"
+                                         "Сначала удалите или переназначьте связанные записи.").arg(table);
+            return table.isEmpty()
+                       ? QObject::tr("Указана ссылка на несуществующую запись. Выберите значение из справочника.")
+                       : QObject::tr("В таблице «%1» нет записи с таким идентификатором.").arg(table);
+        }
+
+        // 23505 — unique_violation
+        if (raw.contains(QLatin1String("23505")) || has("duplicate key")
+            || low.contains(QStringLiteral("повторяющееся значение")))
+            return QObject::tr("Такая запись уже существует: значение должно быть уникальным.");
+
+        // 23502 — not_null_violation
+        if (raw.contains(QLatin1String("23502")) || has("null value in column"))
+            return QObject::tr("Не заполнено обязательное поле.");
+
+        // 22001 — string_data_right_truncation
+        if (raw.contains(QLatin1String("22001")) || has("value too long"))
+            return QObject::tr("Слишком длинное значение для этого поля.");
+
+        return raw; // всё остальное — как есть, для поля ответа
     }
     static void selectCallback(void* user, int requestId, const QVariantList &rows, const char* error) {
         ICrudBackend* self = static_cast<ICrudBackend*>(user);

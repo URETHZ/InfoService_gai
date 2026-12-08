@@ -2,6 +2,8 @@
 #include "ownersCommon.h"
 #include "moduleAPI.h"
 #include "IOwnerBackend.h"
+#include <QDate>
+#include <QRegularExpression>
 
 using namespace OwnersSql;
 
@@ -22,6 +24,45 @@ double toDouble(const QVariant &v)
     return s.toDouble();
 }
 
+// --- Годовой налог (транспортный) ---
+// Ставки в рублях за л.с., базовая прогрессивная шкала.
+// Регионы устанавливают свои значения — при необходимости поправь здесь.
+struct TaxBand { double upTo; double rate; };
+const TaxBand kTaxBands[] = {
+    { 100.0, 12.0 },   // до 100 л.с. включительно
+    { 150.0, 35.0 },
+    { 200.0, 45.0 },
+    { 250.0, 65.0 },
+    { 1e9,   75.0 }    // свыше 250 л.с.
+};
+
+// Расчёт налога по мощности, округление до копеек
+double transportTax(double power)
+{
+    for (const TaxBand &b : kTaxBands)
+        if (power <= b.upTo)
+            return qRound(power * b.rate * 100.0) / 100.0;
+    return 0.0;
+}
+
+// Значение налога: из формы, если заполнено, иначе расчёт по мощности.
+// false - введённое значение некорректно (текст ошибки уже в error)
+bool taxValue(const QVariantMap &values, double power, QVariant &tax, QString &error)
+{
+    const QVariant input = values.value(QStringLiteral("Годовой налог"));
+    if (!hasValue(input)) {
+        tax = transportTax(power);
+        return true;
+    }
+    const double t = toDouble(input);
+    if (t < 0.0) {
+        error = QObject::tr("Годовой налог не может быть отрицательным");
+        return false;
+    }
+    tax = qRound(t * 100.0) / 100.0;
+    return true;
+}
+
 // Выражение для id модели: по id_Модели либо по паре Марка + Модель (названия из справочников).
 // false - ни того, ни другого в values нет
 bool modelIdExpr(const QVariantMap &values, SqlParams &p, QString &expr)
@@ -31,12 +72,10 @@ bool modelIdExpr(const QVariantMap &values, SqlParams &p, QString &expr)
         expr = QStringLiteral("CAST(%1 AS integer)").arg(p.add(modelId));
         return true;
     }
-
     const QString brand = values.value(QStringLiteral("Марка")).toString().trimmed();
     const QString model = values.value(QStringLiteral("Модель")).toString().trimmed();
     if (brand.isEmpty() || model.isEmpty())
         return false;
-
     const QString brandParam = p.add(brand);
     const QString modelParam = p.add(model);
     expr = QStringLiteral("(SELECT mo.id FROM maindatabase.\"Модель\" mo "
@@ -55,12 +94,11 @@ CarsBackend::CarsBackend(Context ctx)
     m_brands(std::make_unique<TableModel>()),
     m_models(std::make_unique<TableModel>())
 {
-    // Столбцы автомобиля - как в таблице автомобилей владельца, плюс «Владелец»
+    // Столбцы автомобиля - как в таблице автомобилей владельца, плюс «Владелец» и налог
     QStringList order = IOwnerBackend::carsColumns();
-    order << QStringLiteral("Владелец");
+    order << QStringLiteral("Годовой налог") << QStringLiteral("Владелец");
     m_model->setColumnOrder(order);
     m_model->setHiddenColumns({ QStringLiteral("id_Владельца") });
-
     m_brands->setColumnOrder({ QStringLiteral("id"), QStringLiteral("Название") });
     m_models->setColumnOrder({ QStringLiteral("id"), QStringLiteral("Название"), QStringLiteral("id_Марки") });
 }
@@ -79,6 +117,7 @@ SELECT a."Гос_номер"          AS "Гос. номер",
        a."Руль"               AS "Руль",
        a."Объем_двигателя"    AS "Объём двигателя",
        a."Мощность_двигателя" AS "Мощность",
+       a."Годовой_налог"      AS "Годовой налог",
        a."Номер_двигателя"    AS "Номер двигателя",
        a."Номер_кузова"       AS "VIN",
        to_char(a."Дата_постановки_на_учет", 'DD.MM.YYYY') AS "Дата постановки на учёт",
@@ -113,10 +152,8 @@ void CarsBackend::loadData(const QString &sql)
         setError(tr("Недостаточно прав для чтения"));
         return;
     }
-
     QString text = sql.trimmed();
     QVariantMap params;
-
     if (text.isEmpty()) {
         text = carsSelectSql();
         if (m_ownerId > 0) {
@@ -125,7 +162,6 @@ void CarsBackend::loadData(const QString &sql)
         }
         text += QStringLiteral(" ORDER BY a.\"Гос_номер\"");
     }
-
     const QByteArray utf8 = text.toUtf8();
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &ICrudBackend::selectCallback, MAINSCHEMA);
@@ -152,9 +188,15 @@ bool CarsBackend::addRow(const QVariantMap &values)
         return false;
     }
 
+    // Госномер: chk_авто_госномер, varchar(9)
     const QString plate = values.value(QStringLiteral("Гос. номер")).toString().trimmed().toUpper();
     if (plate.isEmpty()) {
         setError(tr("Не заполнено поле: Гос. номер"));
+        return false;
+    }
+    static const QRegularExpression plateRe(QStringLiteral("^[А-Я][0-9]{3}[А-Я]{2}[0-9]{2,3}$"));
+    if (!plateRe.match(plate).hasMatch()) {
+        setError(tr("Госномер должен быть вида А123ВС154 (буквы кириллицей)"));
         return false;
     }
 
@@ -165,40 +207,83 @@ bool CarsBackend::addRow(const QVariantMap &values)
         return false;
     }
 
-    const int year = values.value(QStringLiteral("Год выпуска")).toInt();
-    if (year <= 0) {
-        setError(tr("Не заполнено поле: Год выпуска"));
+    // Поля NOT NULL в БД: пустое значение недопустимо
+    const QString type   = values.value(QStringLiteral("Тип ТС")).toString().trimmed();
+    const QString color  = values.value(QStringLiteral("Цвет")).toString().trimmed();
+    const QString wheel  = values.value(QStringLiteral("Руль")).toString().trimmed();
+    const QString engine = values.value(QStringLiteral("Номер двигателя")).toString().trimmed();
+    const QString vin    = values.value(QStringLiteral("VIN")).toString().trimmed().toUpper();
+
+    if (type.isEmpty())   { setError(tr("Не заполнено поле: Тип ТС")); return false; }
+    if (color.isEmpty())  { setError(tr("Не заполнено поле: Цвет")); return false; }
+    if (wheel.isEmpty())  { setError(tr("Не заполнено поле: Руль")); return false; }
+    if (engine.isEmpty()) { setError(tr("Не заполнено поле: Номер двигателя")); return false; }
+    if (vin.isEmpty())    { setError(tr("Не заполнено поле: VIN")); return false; }
+
+    // chk_авто_vin: 16-17 символов, латиница без I, O, Q
+    static const QRegularExpression vinRe(QStringLiteral("^[A-HJ-NPR-Z0-9]{16,17}$"));
+    if (!vinRe.match(vin).hasMatch()) {
+        setError(tr("VIN: 16–17 символов, латиница и цифры, без букв I, O, Q"));
         return false;
     }
 
-    QString dateExpr;
-    const QVariant dateValue = values.value(QStringLiteral("Дата постановки на учёт"));
-    QString dateIso;
-    if (hasValue(dateValue)) {
-        if (!parseDate(dateValue, dateIso)) {
-            setError(tr("Неверная дата постановки на учёт (нужно ДД.ММ.ГГГГ)"));
-            return false;
-        }
-        dateExpr = QStringLiteral("CAST(%1 AS date)").arg(p.add(dateIso));
-    } else {
-        dateExpr = QStringLiteral("CAST(%1 AS date)").arg(p.add(nullText()));
+    // chk_авто_год: 1900..текущий год
+    const int year = values.value(QStringLiteral("Год выпуска")).toInt();
+    const int currentYear = QDate::currentDate().year();
+    if (year < 1900 || year > currentYear) {
+        setError(tr("Год выпуска должен быть в диапазоне 1900–%1").arg(currentYear));
+        return false;
     }
+
+    // chk_авто_объем: numeric(3,1), 0 < объём < 20
+    const double volume = toDouble(values.value(QStringLiteral("Объём двигателя")));
+    if (volume <= 0.0 || volume >= 20.0) {
+        setError(tr("Объём двигателя должен быть больше 0 и меньше 20 л"));
+        return false;
+    }
+
+    // Мощность: numeric(5,2) - максимум 999.99, chk_авто_мощность: 0 < hp < 2000
+    const double power = toDouble(values.value(QStringLiteral("Мощность")));
+    if (power <= 0.0 || power > 999.99) {
+        setError(tr("Мощность должна быть от 0.01 до 999.99 л.с."));
+        return false;
+    }
+
+    // Годовой налог: NOT NULL. Пусто в форме - считаем по мощности
+    QVariant tax;
+    QString taxError;
+    if (!taxValue(values, power, tax, taxError)) {
+        setError(taxError);
+        return false;
+    }
+
+    // chk_авто_дата_учета: не позже сегодня
+    QString dateIso;
+    const QVariant dateValue = values.value(QStringLiteral("Дата постановки на учёт"));
+    if (!hasValue(dateValue) || !parseDate(dateValue, dateIso)) {
+        setError(tr("Неверная дата постановки на учёт (нужно ДД.ММ.ГГГГ)"));
+        return false;
+    }
+    if (QDate::fromString(dateIso, Qt::ISODate) > QDate::currentDate()) {
+        setError(tr("Дата постановки на учёт не может быть в будущем"));
+        return false;
+    }
+    const QString dateExpr = QStringLiteral("CAST(%1 AS date)").arg(p.add(dateIso));
 
     QStringList cols = {
         QStringLiteral("\"Гос_номер\""), QStringLiteral("\"id_Модели\""), QStringLiteral("\"Тип\""),
         QStringLiteral("\"Цвет\""), QStringLiteral("\"Год_выпуска\""), QStringLiteral("\"Руль\""),
         QStringLiteral("\"Объем_двигателя\""), QStringLiteral("\"Мощность_двигателя\""),
+        QStringLiteral("\"Годовой_налог\""),
         QStringLiteral("\"Номер_двигателя\""), QStringLiteral("\"Номер_кузова\""),
         QStringLiteral("\"Дата_постановки_на_учет\"")
     };
     QStringList vals = {
-        p.add(plate), modelExpr, p.add(textOrNull(values, QStringLiteral("Тип ТС"))),
-        p.add(textOrNull(values, QStringLiteral("Цвет"))), p.add(year),
-        p.add(textOrNull(values, QStringLiteral("Руль"))),
-        p.add(toDouble(values.value(QStringLiteral("Объём двигателя")))),
-        p.add(values.value(QStringLiteral("Мощность")).toInt()),
-        p.add(textOrNull(values, QStringLiteral("Номер двигателя"))),
-        p.add(textOrNull(values, QStringLiteral("VIN"))),
+        p.add(plate), modelExpr, p.add(type),
+        p.add(color), p.add(year), p.add(wheel),
+        p.add(volume), p.add(power),
+        p.add(tax),
+        p.add(engine), p.add(vin),
         dateExpr
     };
 
@@ -219,7 +304,6 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
         setError(tr("Недостаточно прав для изменения"));
         return false;
     }
-
     const QString oldPlate = plate.trimmed();
     if (oldPlate.isEmpty()) {
         setError(tr("Не указан госномер изменяемого автомобиля"));
@@ -235,6 +319,11 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
             setError(tr("Не заполнено поле: Гос. номер"));
             return false;
         }
+        static const QRegularExpression plateRe(QStringLiteral("^[А-Я][0-9]{3}[А-Я]{2}[0-9]{2,3}$"));
+        if (!plateRe.match(newPlate).hasMatch()) {
+            setError(tr("Госномер должен быть вида А123ВС154 (буквы кириллицей)"));
+            return false;
+        }
         sets << QStringLiteral("\"Гос_номер\" = ") + p.add(newPlate);
     }
 
@@ -248,38 +337,75 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
         sets << QStringLiteral("\"id_Модели\" = ") + modelExpr;
     }
 
-    if (values.contains(QStringLiteral("Тип ТС")))
-        sets << QStringLiteral("\"Тип\" = ") + p.add(textOrNull(values, QStringLiteral("Тип ТС")));
+    // Поля NOT NULL: пустое значение из формы - ошибка, а не NULL
+    const auto requiredText = [&](const QString &key, const QString &column) -> bool {
+        if (!values.contains(key))
+            return true;
+        const QString s = values.value(key).toString().trimmed();
+        if (s.isEmpty()) {
+            setError(tr("Не заполнено поле: %1").arg(key));
+            return false;
+        }
+        sets << QStringLiteral("\"%1\" = ").arg(column) + p.add(s);
+        return true;
+    };
+    if (!requiredText(QStringLiteral("Тип ТС"), QStringLiteral("Тип"))) return false;
+    if (!requiredText(QStringLiteral("Цвет"), QStringLiteral("Цвет"))) return false;
+    if (!requiredText(QStringLiteral("Руль"), QStringLiteral("Руль"))) return false;
+    if (!requiredText(QStringLiteral("Номер двигателя"), QStringLiteral("Номер_двигателя"))) return false;
 
-    if (values.contains(QStringLiteral("Цвет")))
-        sets << QStringLiteral("\"Цвет\" = ") + p.add(textOrNull(values, QStringLiteral("Цвет")));
+    if (values.contains(QStringLiteral("VIN"))) {
+        const QString vin = values.value(QStringLiteral("VIN")).toString().trimmed().toUpper();
+        static const QRegularExpression vinRe(QStringLiteral("^[A-HJ-NPR-Z0-9]{16,17}$"));
+        if (!vinRe.match(vin).hasMatch()) {
+            setError(tr("VIN: 16–17 символов, латиница и цифры, без букв I, O, Q"));
+            return false;
+        }
+        sets << QStringLiteral("\"Номер_кузова\" = ") + p.add(vin);
+    }
 
     if (values.contains(QStringLiteral("Год выпуска"))) {
         const int year = values.value(QStringLiteral("Год выпуска")).toInt();
-        if (year <= 0) {
-            setError(tr("Не заполнено поле: Год выпуска"));
+        const int currentYear = QDate::currentDate().year();
+        if (year < 1900 || year > currentYear) {
+            setError(tr("Год выпуска должен быть в диапазоне 1900–%1").arg(currentYear));
             return false;
         }
         sets << QStringLiteral("\"Год_выпуска\" = ") + p.add(year);
     }
 
-    if (values.contains(QStringLiteral("Руль")))
-        sets << QStringLiteral("\"Руль\" = ") + p.add(textOrNull(values, QStringLiteral("Руль")));
+    if (values.contains(QStringLiteral("Объём двигателя"))) {
+        const double volume = toDouble(values.value(QStringLiteral("Объём двигателя")));
+        if (volume <= 0.0 || volume >= 20.0) {
+            setError(tr("Объём двигателя должен быть больше 0 и меньше 20 л"));
+            return false;
+        }
+        sets << QStringLiteral("\"Объем_двигателя\" = ") + p.add(volume);
+    }
 
-    if (values.contains(QStringLiteral("Объём двигателя")))
-        sets << QStringLiteral("\"Объем_двигателя\" = ")
-                    + p.add(toDouble(values.value(QStringLiteral("Объём двигателя"))));
+    // Мощность и налог связаны: меняем мощность - пересчитываем налог,
+    // если он не пришёл из формы явно
+    double power = -1.0;
+    if (values.contains(QStringLiteral("Мощность"))) {
+        power = toDouble(values.value(QStringLiteral("Мощность")));
+        if (power <= 0.0 || power > 999.99) {
+            setError(tr("Мощность должна быть от 0.01 до 999.99 л.с."));
+            return false;
+        }
+        sets << QStringLiteral("\"Мощность_двигателя\" = ") + p.add(power);
+    }
 
-    if (values.contains(QStringLiteral("Мощность")))
-        sets << QStringLiteral("\"Мощность_двигателя\" = ")
-                    + p.add(values.value(QStringLiteral("Мощность")).toInt());
-
-    if (values.contains(QStringLiteral("Номер двигателя")))
-        sets << QStringLiteral("\"Номер_двигателя\" = ")
-                    + p.add(textOrNull(values, QStringLiteral("Номер двигателя")));
-
-    if (values.contains(QStringLiteral("VIN")))
-        sets << QStringLiteral("\"Номер_кузова\" = ") + p.add(textOrNull(values, QStringLiteral("VIN")));
+    if (values.contains(QStringLiteral("Годовой налог"))
+        && hasValue(values.value(QStringLiteral("Годовой налог")))) {
+        const double t = toDouble(values.value(QStringLiteral("Годовой налог")));
+        if (t < 0.0) {
+            setError(tr("Годовой налог не может быть отрицательным"));
+            return false;
+        }
+        sets << QStringLiteral("\"Годовой_налог\" = ") + p.add(qRound(t * 100.0) / 100.0);
+    } else if (power > 0.0) {
+        sets << QStringLiteral("\"Годовой_налог\" = ") + p.add(transportTax(power));
+    }
 
     if (values.contains(QStringLiteral("Дата постановки на учёт"))) {
         const QVariant dateValue = values.value(QStringLiteral("Дата постановки на учёт"));
@@ -289,11 +415,15 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
                 setError(tr("Неверная дата постановки на учёт (нужно ДД.ММ.ГГГГ)"));
                 return false;
             }
+            if (QDate::fromString(dateIso, Qt::ISODate) > QDate::currentDate()) {
+                setError(tr("Дата постановки на учёт не может быть в будущем"));
+                return false;
+            }
             sets << QStringLiteral("\"Дата_постановки_на_учет\" = CAST(") + p.add(dateIso)
                         + QStringLiteral(" AS date)");
         } else {
-            sets << QStringLiteral("\"Дата_постановки_на_учет\" = CAST(") + p.add(nullText())
-                        + QStringLiteral(" AS date)");
+            setError(tr("Не заполнено поле: Дата постановки на учёт"));
+            return false;
         }
     }
 
@@ -305,7 +435,6 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
     const QString plateParam = p.add(oldPlate);
     const QString sql = QStringLiteral("UPDATE maindatabase.\"Автомобиль\" SET %1 WHERE \"Гос_номер\" = %2")
                             .arg(sets.join(QStringLiteral(", ")), plateParam);
-
     return run(sql, p.map);
 }
 
@@ -315,18 +444,15 @@ bool CarsBackend::removeCar(const QString &plate)
         setError(tr("Недостаточно прав для удаления"));
         return false;
     }
-
     const QString number = plate.trimmed();
     if (number.isEmpty()) {
         setError(tr("Не указан госномер удаляемого автомобиля"));
         return false;
     }
-
     SqlParams p;
     const QString plateParam = p.add(number);
     const QString sql = QStringLiteral("DELETE FROM maindatabase.\"Автомобиль\" WHERE \"Гос_номер\" = %1")
                             .arg(plateParam);
-
     return run(sql, p.map);
 }
 
@@ -348,7 +474,6 @@ void CarsBackend::loadBrands()
         setError(tr("Недостаточно прав для чтения"));
         return;
     }
-
     QVariantMap params;
     const QByteArray sql = QByteArrayLiteral("SELECT id, \"Название\" FROM maindatabase.\"Марка\" ORDER BY \"Название\"");
     const int id = getContext().executeQuery(this, sql.constData(), &params,
@@ -374,17 +499,13 @@ void CarsBackend::loadModels(int brandId)
         setError(tr("Недостаточно прав для чтения"));
         return;
     }
-
     QVariantMap params;
     QString sql = QStringLiteral("SELECT id, \"Название\", \"id_Марки\" FROM maindatabase.\"Модель\"");
-
     if (brandId > 0) {
         sql += QStringLiteral(" WHERE \"id_Марки\" = :brandId");
         params.insert(QStringLiteral(":brandId"), brandId);
     }
-
     sql += QStringLiteral(" ORDER BY \"Название\"");
-
     const QByteArray utf8 = sql.toUtf8();
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &CarsBackend::loadModelsCallback, MAINSCHEMA);
@@ -402,7 +523,6 @@ void CarsBackend::loadModelsCallback(void *user, int, const QVariantList &rows, 
     self->m_models->setData(rows);
     emit self->modelsLoaded();
 }
-
 
 // Фабрика для меню: systemval.menu.func_name = 'Cars'
 MODULE_EXPORT void *Cars(Context ctx)

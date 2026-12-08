@@ -12,6 +12,7 @@ qt_standard_project_setup(REQUIRES 6.10)
 set(GAI_BIN_DIR  "${CMAKE_BINARY_DIR}/bin")        # сюда appGai.exe
 set(GAI_LIBS_DIR "${GAI_BIN_DIR}/libs")            # сюда модули (*.dll)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Enums.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # ---------------- исходники головного модуля ----------------
 set(CPP_SOURCES
     src/Main.cpp
@@ -95,6 +96,7 @@ qt_add_qml_module(appGai
         ${GAI_MODULE_COMMON}
         src/auth/recoveryPasswordBackend.h
         src/auth/recoveryPasswordBackend.cpp
+        QML_FILES qml/Enums.qml
 )
 
 

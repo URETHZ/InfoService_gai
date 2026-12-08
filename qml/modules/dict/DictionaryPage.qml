@@ -7,6 +7,7 @@ import Gai
 
 Page {
     id: page
+
     property var controller
 
     readonly property int headerHeight: 35
@@ -18,12 +19,20 @@ Page {
     property var editorFields: []    // [{ name, value }]
     property var editorId: null      // id изменяемой или удаляемой записи
     property string editorSummary: "" // значения удаляемой записи для подтверждения
+
     readonly property bool editorOpen: editorMode !== ""
+
+    // --- Состояние удаления ---
+    // Ждём ответ dll/БД: панель подтверждения не закрываем, иначе ошибку не увидят
+    property bool deletePending: false
+    // Текст ошибки для панели удаления (для FK — человекочитаемый)
+    property string deleteError: ""
 
     // Панель выгрузки (как в отчётах)
     property string exportFormat: ""   // "" - закрыта, "word" или "excel"
     property string exportName: ""
     property string exportDir: ""      // по умолчанию «Документы» пользователя
+
     readonly property bool exportOpen: exportFormat !== ""
     readonly property string exportExt: exportFormat === "word" ? ".docx" : ".xlsx"
 
@@ -47,9 +56,6 @@ Page {
         return dataTable.selectedRow
     }
 
-    // Открывает панель. Режимы: "add", "edit" и "delete" (подтверждение).
-    // Поля берутся из столбцов таблицы, кроме id. Для изменения они заполняются
-    // данными выделенной строки
     // Значение по умолчанию для поля новой записи
     function defaultValue(name) {
         const inspector = { "Фамилия": "Сидоров", "Имя": "Алексей",
@@ -58,22 +64,32 @@ Page {
             return inspector[name]
         if (name !== "Название")
             return ""
+
         // Название справочника с номером, чтобы записи не повторялись
         if (controller.title === "Категория ВУ")
             return "BE"
         return controller.title + " " + Math.floor(1000 + Math.random() * 9000)
     }
 
+    // Открывает панель. Режимы: "add", "edit" и "delete" (подтверждение).
+    // Поля берутся из столбцов таблицы, кроме id. Для изменения они заполняются
+    // данными выделенной строки
     function openEditor(mode) {
         if (!controller)
             return
+
         const row = mode !== "add" ? selectedRow() : -1
         if (mode !== "add" && row < 0)
             return
 
+        deleteWatchdog.stop()
+        deletePending = false
+        deleteError = ""
+
         const fields = []
         const lines = []
         let idValue = null
+
         for (let c = 0; c < dataTable.columnCount; ++c) {
             const name = dataTable.headerName(c)
             const value = row >= 0 ? dataTable.cellValue(row, c) : defaultValue(name)
@@ -83,8 +99,10 @@ Page {
             else
                 fields.push({ name: name, value: String(value ?? "") })
         }
+
         if (mode !== "add" && idValue === null)
             return                       // без id запись не определить
+
         if (fields.length === 0)
             fields.push({ name: "Название", value: mode === "add" ? defaultValue("Название") : "" }) // пустой справочник: столбцов в модели нет
 
@@ -95,7 +113,113 @@ Page {
     }
 
     function closeEditor() {
+        deleteWatchdog.stop()
+        deletePending = false
+        deleteError = ""
         editorMode = ""
+    }
+
+    // ---------- ОШИБКА ВНЕШНЕГО КЛЮЧА (PostgreSQL 23503) ----------
+
+    // Признаки отказа по внешнему ключу: код SQLSTATE или текст драйвера/сервера
+    function isForeignKeyError(text) {
+        const t = String(text || "").toLowerCase()
+        return t.indexOf("23503") !== -1
+            || t.indexOf("foreign key") !== -1
+            || t.indexOf("внешнего ключа") !== -1
+            || t.indexOf("внешний ключ") !== -1
+            || t.indexOf("still referenced") !== -1
+            || t.indexOf("есть ссылки") !== -1
+            || t.indexOf("update or delete on table") !== -1
+            || t.indexOf("нельзя удалить") !== -1
+            || t.indexOf("ссылаются") !== -1
+    }
+
+    // Имя таблицы, которая ссылается на запись.
+    // DETAIL: Key (id_Улицы)=(3) is still referenced from table "Адрес".
+    // либо имя ограничения: "Автомобиль_id_Владельца_fkey"
+    function referencingTable(text) {
+        const s = String(text || "")
+        let m = s.match(/from\s+table\s+"([^"]+)"/i)
+        if (m)
+            return m[1]
+        m = s.match(/в\s+таблице\s+"([^"]+)"/i)
+        if (m)
+            return m[1]
+        m = s.match(/(?:constraint|ограничени\w*)\s+"([^"]+?)_id_/i)
+        if (m)
+            return m[1]
+        m = s.match(/"([^"]+?)_id_[^"]*_fkey"/i)
+        if (m)
+            return m[1]
+        return ""
+    }
+
+    // Человекочитаемое объяснение вместо текста PostgreSQL
+    function foreignKeyMessage(raw) {
+        const table = referencingTable(raw)
+        return table !== ""
+             ? qsTr("Запись нельзя удалить: на неё ссылаются записи таблицы «%1».\nСначала удалите или переназначьте связанные записи.").arg(table)
+             : qsTr("Запись нельзя удалить: на неё ссылаются другие записи.\nСначала удалите или переназначьте связанные записи.")
+    }
+
+    // Отказ удаления: панель остаётся открытой, ошибка видна рядом с кнопками
+    function showDeleteError(raw) {
+        deleteWatchdog.stop()
+        deletePending = false
+        const text = String(raw || "").trim()
+        if (isForeignKeyError(text))
+            deleteError = foreignKeyMessage(text)
+        else
+            deleteError = text !== "" ? text : qsTr("Не удалось удалить запись.")
+    }
+
+    // Успех: закрываем подтверждение
+    function finishDelete() {
+        if (!deletePending)
+            return
+        deleteWatchdog.stop()
+        deletePending = false
+        deleteError = ""
+        closeEditor()
+    }
+
+    // Сообщение dll похоже на подтверждение удаления
+    function looksLikeDeleteInfo(text) {
+        const t = String(text || "").toLowerCase()
+        return t.indexOf("удал") !== -1 || t.indexOf("delet") !== -1 || t.indexOf("removed") !== -1
+    }
+
+    // Запрос удаления. Результат придёт сигналами dll (или синхронно в lastError)
+    function requestDelete() {
+        if (!controller || editorId === null)
+            return
+
+        deleteError = ""
+        controller.clearStatus()   // до deletePending: иначе сигналы сброса примем за успех
+        deletePending = true
+        deleteWatchdog.restart()
+
+        const res = controller.removeRow(editorId)
+
+        // Синхронный отказ (нет прав, нет соединения, dll вернула false)
+        if (res === false || controller.lastError !== "")
+            showDeleteError(controller.lastError)
+    }
+
+    // Если dll не сообщила ни об ошибке, ни об успехе — не держим панель вечно
+    Timer {
+        id: deleteWatchdog
+        interval: 2500
+        repeat: false
+        onTriggered: {
+            if (!page.deletePending)
+                return
+            if (page.controller && page.controller.lastError !== "")
+                page.showDeleteError(page.controller.lastError)
+            else
+                page.finishDelete()
+        }
     }
 
     function openExport(format) {
@@ -126,14 +250,16 @@ Page {
     function saveEditor() {
         if (!editorOpen || !controller)
             return
+
         if (editorMode === "delete") {
-            controller.removeRow(editorId)
-            closeEditor()
+            requestDelete()   // панель закроется только при успешном удалении
             return
         }
+
         const values = overlay.contentItem ? overlay.contentItem.collect() : null
         if (!values)
             return
+
         if (editorMode === "add")
             controller.addRow(values)
         else
@@ -157,14 +283,31 @@ Page {
     // Ошибка или сообщение при свёрнутом блоке: раскрываем его, иначе их не будет видно
     Connections {
         target: page.controller
+
         function onErrorOccurred() {
+            // Отказ удаления (в т.ч. внешний ключ) показываем в самой панели
+            if (page.deletePending)
+                page.showDeleteError(page.controller.lastError)
             if (page.controller.lastError !== "")
                 queryPanel.expand()
         }
+
         function onInfoChanged() {
+            if (page.deletePending && page.controller.lastError === ""
+                    && page.looksLikeDeleteInfo(page.controller.lastInfo))
+                page.finishDelete()
             if (page.controller.lastInfo !== "")
                 queryPanel.expand()
         }
+    }
+
+    // Строка реально исчезла из модели — самый надёжный признак успеха
+    Connections {
+        target: page.controller ? page.controller.model : null
+        ignoreUnknownSignals: true
+
+        function onRowsRemoved() { page.finishDelete() }
+        function onModelReset() { page.finishDelete() }
     }
 
     Shortcut {
@@ -233,6 +376,7 @@ Page {
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("edit")
                     }
+
                     // Экспорт: две кнопки в одной строке, чтобы все кнопки помещались в блок
                     RowLayout {
                         Layout.fillWidth: true
@@ -260,7 +404,9 @@ Page {
                             onClicked: page.openExport("excel")
                         }
                     }
+
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
+
                     PanelButton {
                         text: qsTr("Выполнить SQL-запрос")
                         accent: Theme.accent
@@ -299,28 +445,63 @@ Page {
                     return values
                 }
 
-                // Подтверждение удаления: вопрос и значения записи
+                // Подтверждение удаления: вопрос, значения записи и ошибка отказа
                 ColumnLayout {
                     visible: page.editorMode === "delete"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 140
-                    Layout.preferredWidth: 260
+                    Layout.preferredWidth: page.deleteError !== "" ? 340 : 260
                     spacing: 6
 
                     Text {
-                        text: qsTr("Удалить запись?")
-                        color: Theme.text
+                        text: page.deleteError !== "" ? qsTr("Удаление невозможно")
+                                                      : qsTr("Удалить запись?")
+                        color: page.deleteError !== "" ? Theme.danger : Theme.text
                         font.pixelSize: Theme.fs(16)
                         Layout.fillWidth: true
                     }
+
                     Text {
                         text: page.editorSummary
                         textFormat: Text.PlainText
                         color: Theme.textMuted
                         font.pixelSize: Theme.fs(13)
                         wrapMode: Text.Wrap
-                        maximumLineCount: 5
+                        maximumLineCount: page.deleteError !== "" ? 2 : 5
                         elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    // Причина отказа: ссылки по внешнему ключу или другая ошибка БД
+                    Rectangle {
+                        visible: page.deleteError !== ""
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: deleteErrorText.implicitHeight + 16
+                        radius: Theme.radiusControl
+                        color: Qt.alpha(Theme.danger, 0.12)
+                        border.width: 1
+                        border.color: Qt.alpha(Theme.danger, 0.5)
+
+                        Text {
+                            id: deleteErrorText
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.margins: 8
+                            text: page.deleteError
+                            textFormat: Text.PlainText
+                            color: Theme.danger
+                            font.pixelSize: Theme.fs(12)
+                            wrapMode: Text.Wrap
+                        }
+                    }
+
+                    Text {
+                        visible: page.deleteError !== ""
+                        text: qsTr("Технические подробности — в поле ответа внизу.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fs(11)
+                        wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
                 }
@@ -331,8 +512,10 @@ Page {
 
                     delegate: ColumnLayout {
                         id: fieldBox
+
                         required property var modelData
                         required property int index
+
                         readonly property string fieldName: modelData.name
                         readonly property bool filled: input.text.trim() !== ""
                         property alias input: input
@@ -350,6 +533,7 @@ Page {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
+
                         TextField {
                             id: input
                             Layout.fillWidth: true
@@ -384,14 +568,18 @@ Page {
                     spacing: 8
 
                     PanelButton {
-                        text: page.editorMode === "delete" ? qsTr("Удалить") : qsTr("Сохранить")
+                        text: page.editorMode === "delete"
+                              ? (page.deletePending ? qsTr("Удаление…")
+                                                    : (page.deleteError !== "" ? qsTr("Повторить")
+                                                                               : qsTr("Удалить")))
+                              : qsTr("Сохранить")
                         accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
                         Layout.preferredHeight: 32
                         enabled: {
                             if (page.editorMode === "delete")
-                                return true
+                                return !page.deletePending
                             const n = editorRepeater.count
                             for (let i = 0; i < n; ++i) {
                                 if (!editorRepeater.itemAt(i)?.filled)
@@ -401,6 +589,7 @@ Page {
                         }
                         onClicked: page.saveEditor()
                     }
+
                     PanelButton {
                         text: qsTr("Отмена")
                         accent: Theme.panel
@@ -438,8 +627,10 @@ Page {
                             color: Theme.text
                             font.pixelSize: Theme.fs(13)
                         }
+
                         RowLayout {
                             spacing: 6
+
                             TextField {
                                 id: nameInput
                                 Layout.fillWidth: true
@@ -465,6 +656,7 @@ Page {
                                     selectAll()
                                 }
                             }
+
                             Text {
                                 text: page.exportExt
                                 color: Theme.textMuted
@@ -483,8 +675,10 @@ Page {
                             color: Theme.text
                             font.pixelSize: Theme.fs(13)
                         }
+
                         RowLayout {
                             spacing: 6
+
                             TextField {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
@@ -503,6 +697,7 @@ Page {
                                     border.color: Theme.border
                                 }
                             }
+
                             PanelButton {
                                 text: qsTr("Обзор…")
                                 Layout.fillWidth: false
@@ -527,6 +722,7 @@ Page {
                             enabled: page.exportName.trim() !== "" && page.exportDir !== ""
                             onClicked: page.runExport()
                         }
+
                         PanelButton {
                             text: qsTr("Отмена")
                             accent: Theme.panel
