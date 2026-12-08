@@ -134,6 +134,7 @@ add_library(REFER SHARED
     libs/dicts/dicts.cpp
     libs/dicts/inspectors.cpp
     src/include/ICrudBackend.h
+    src/include/officeExport.h
     ${GAI_MODULE_COMMON}
 )
 target_include_directories(REFER PRIVATE src/include libs/dicts)
@@ -142,14 +143,14 @@ set_target_properties(REFER PROPERTIES PREFIX "")   # REFER.dll, а не libREFE
 
 # ================= 3. МОДУЛЬ ДОКУМЕНТЫ (DOCS.dll) =================
 add_library(DOCS SHARED
-     libs/docs/accidents.cpp
-     libs/docs/carsMialage50to200.cpp
-     libs/docs/overdueInspections.cpp
-     libs/docs/rightHandCar.cpp
-     libs/docs/stolens.cpp
-     src/include/reportBackend.h
-     src/include/officeExport.h
-     ${GAI_MODULE_COMMON}
+    libs/docs/accidents.cpp
+    libs/docs/carsMialage50to200.cpp
+    libs/docs/overdueInspections.cpp
+    libs/docs/rightHandCar.cpp
+    libs/docs/stolens.cpp
+    src/include/reportBackend.h
+    src/include/officeExport.h
+    ${GAI_MODULE_COMMON}
 )
 target_include_directories(DOCS PRIVATE src/include libs/docs)
 target_link_libraries(DOCS PRIVATE Qt6::Core Qt6::Qml)
@@ -160,27 +161,27 @@ add_dependencies(appGai DOCS)
 # ================= 4. МОДУЛЬ РАЗНОЕ (MAIN.dll) =================
 # Смена пароля проверяет и создаёт хеши Argon2id, поэтому argon2 собирается и в этот модуль
 add_library(MAIN SHARED
-     libs/other/changePassword.cpp
-     libs/other/changePasswordBackend.h
-     libs/other/settings.cpp
-     src/auth/hexByArgon2.cpp
-     src/auth/hexByArgon2.h
-     thirdparty/argon2/src/argon2.c
-     thirdparty/argon2/src/core.c
-     thirdparty/argon2/src/encoding.c
-     thirdparty/argon2/src/ref.c
-     thirdparty/argon2/src/thread.c
-     thirdparty/argon2/src/blake2/blake2b.c
-     ${GAI_MODULE_COMMON}
-     libs/other/settingsBackend.h
+    libs/other/changePassword.cpp
+    libs/other/changePasswordBackend.h
+    libs/other/settings.cpp
+    src/auth/hexByArgon2.cpp
+    src/auth/hexByArgon2.h
+    thirdparty/argon2/src/argon2.c
+    thirdparty/argon2/src/core.c
+    thirdparty/argon2/src/encoding.c
+    thirdparty/argon2/src/ref.c
+    thirdparty/argon2/src/thread.c
+    thirdparty/argon2/src/blake2/blake2b.c
+    ${GAI_MODULE_COMMON}
+    libs/other/settingsBackend.h
 )
 target_include_directories(MAIN PRIVATE
-     src/include
-     libs/other
-     src/auth
-     thirdparty/argon2/include
-     thirdparty/argon2/src
-     thirdparty/argon2/src/blake2
+    src/include
+    libs/other
+    src/auth
+    thirdparty/argon2/include
+    thirdparty/argon2/src
+    thirdparty/argon2/src/blake2
 )
 target_link_libraries(MAIN PRIVATE Qt6::Core Qt6::Qml)
 set_target_properties(MAIN PROPERTIES PREFIX "")
@@ -211,11 +212,11 @@ add_dependencies(appGai OWNERS)
 
 # ================= 3. МОДУЛЬ ДОКУМЕНТЫ (HELP.dll) =================
 add_library(HELP SHARED
-     libs/help/aboutBackend.h
-     libs/help/about.cpp
-     libs/help/content.cpp
-     src/include/moduleAPI.h
-     libs/help/contentBackend.h
+    libs/help/aboutBackend.h
+    libs/help/about.cpp
+    libs/help/content.cpp
+    src/include/moduleAPI.h
+    libs/help/contentBackend.h
 )
 target_include_directories(HELP PRIVATE src/include libs/help)
 target_link_libraries(HELP PRIVATE Qt6::Core Qt6::Qml)

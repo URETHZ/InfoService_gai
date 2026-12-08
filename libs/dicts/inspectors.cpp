@@ -43,6 +43,7 @@ public:
     }
 
     QAbstractItemModel *model() const override { return m_model.get(); }
+    QString title() const override { return QStringLiteral("Инспекторы"); }
     void setModelData(const QVariantList &rows) override { m_model->setData(rows); }
 
     // Пустой запрос - таблица целиком, иначе пользовательский SELECT

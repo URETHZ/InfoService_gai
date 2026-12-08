@@ -18,6 +18,13 @@ public:
         return m_model.get();
     }
 
+    // Название справочника для заголовка и имени файла при выгрузке: «Категория_ВУ» -> «Категория ВУ»
+    QString title() const override {
+        QString t = m_tableName;
+        t.replace(QLatin1Char('_'), QLatin1Char(' '));
+        return t;
+    }
+
     Q_INVOKABLE bool addRow(const QVariantMap &values) override {
         QString insertStr = QString("INSERT INTO maindatabase.%1 (Название) VALUES (:value);").arg(m_tableName);
         QVariantMap params;
