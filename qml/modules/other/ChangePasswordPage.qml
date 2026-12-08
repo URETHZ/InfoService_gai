@@ -58,7 +58,7 @@ Page {
             Text {
                 text: qsTr("Смена пароля")
                 color: Theme.text
-                font.pixelSize: 18
+                font.pixelSize: Theme.fs(18)
                 font.bold: true
                 Layout.fillWidth: true
             }
@@ -66,7 +66,7 @@ Page {
                 text: qsTr("Пользователь: %1").arg(Authorization.currentLogin)
                 textFormat: Text.PlainText
                 color: Theme.textMuted
-                font.pixelSize: 13
+                font.pixelSize: Theme.fs(13)
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -74,7 +74,7 @@ Page {
             Text {
                 text: qsTr("Старый пароль")
                 color: Theme.textMuted
-                font.pixelSize: 13
+                font.pixelSize: Theme.fs(13)
                 Layout.topMargin: 4
             }
             TextField {
@@ -86,7 +86,7 @@ Page {
                 color: Theme.text
                 selectionColor: "#264f78"
                 selectByMouse: true
-                font.pixelSize: 14
+                font.pixelSize: Theme.fs(14)
                 leftPadding: 10
                 rightPadding: 10
                 verticalAlignment: TextInput.AlignVCenter
@@ -105,7 +105,7 @@ Page {
             Text {
                 text: qsTr("Новый пароль")
                 color: Theme.textMuted
-                font.pixelSize: 13
+                font.pixelSize: Theme.fs(13)
             }
             TextField {
                 id: newInput
@@ -116,7 +116,7 @@ Page {
                 color: Theme.text
                 selectionColor: "#264f78"
                 selectByMouse: true
-                font.pixelSize: 14
+                font.pixelSize: Theme.fs(14)
                 leftPadding: 10
                 rightPadding: 10
                 verticalAlignment: TextInput.AlignVCenter
@@ -160,7 +160,7 @@ Page {
                     contentItem: Text {
                             text: showPasswords.text
                             color: Theme.textDisabled
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             verticalAlignment: Text.AlignVCenter
                             leftPadding: showPasswords.indicator.width + 5
                         }
@@ -175,7 +175,7 @@ Page {
                     : frame.errorText !== "" ? frame.errorText
                     : frame.successText
                 color: (!frame.allowed || frame.errorText !== "") ? "#f48771" : Theme.success
-                font.pixelSize: 13
+                font.pixelSize: Theme.fs(13)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

@@ -40,13 +40,13 @@ Page {
                     Text {
                         text: qsTr("Содержание")
                         color: Theme.text
-                        font.pixelSize: 20
+                        font.pixelSize: Theme.fs(20)
                         font.bold: true
                     }
                     Text {
                         text: qsTr("Справка по работе с АИС ГАИ")
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                     }
                 }
 
@@ -128,7 +128,7 @@ Page {
                                         id: tabLabel
                                         text: tabButton.modelData.title
                                         color: tabButton.isCurrent ? "#ffffff" : Theme.textMuted
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs(13)
                                         wrapMode: Text.Wrap
                                         verticalAlignment: Text.AlignVCenter
                                     }
@@ -162,7 +162,7 @@ Page {
                                       ? page.controller.chapterText(chapterList.currentIndex)
                                       : ""
                                 color: Theme.text
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 padding: 16
                                 background: null
                                 selectionColor: Theme.accent
@@ -182,7 +182,7 @@ Page {
                               ? qsTr("Глава %1 из %2").arg(chapterList.currentIndex + 1).arg(chapterList.count)
                               : ""
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         Layout.alignment: Qt.AlignVCenter
                     }
 

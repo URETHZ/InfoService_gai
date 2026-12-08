@@ -56,7 +56,7 @@ Page {
             text: defPage.greeting + ", " + (Authorization.currentLogin || qsTr("Пользователь")) + "!"
             textFormat: Text.PlainText
             color: Theme.text
-            font.pixelSize: 24
+            font.pixelSize: Theme.fs(24)
             font.weight: Font.Light
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
@@ -91,7 +91,7 @@ Page {
                         elide: Text.ElideRight
                         text: hintRow.modelData.label
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                     }
 
                     Row {
@@ -118,7 +118,7 @@ Page {
                                     anchors.centerIn: parent
                                     text: parent.modelData
                                     color: "#b4b4b4"
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.family: "Consolas"
                                 }
                             }

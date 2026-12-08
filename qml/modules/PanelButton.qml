@@ -42,7 +42,9 @@ Button {
             Text {
                 text: btn.text
                 color: btn.enabled ? btn.textColor : Theme.textDisabled
-                font.pixelSize: 14
+                font.pixelSize: Theme.fs(14)
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 10
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
                 anchors.verticalCenter: parent.verticalCenter

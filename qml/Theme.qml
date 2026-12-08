@@ -22,6 +22,21 @@ QtObject {
         mode = isDark ? "light" : "dark";
     }
 
+    // ---------- шрифт ----------
+    // Выбранный в настройках базовый размер (10..22 px); 14 - исходный вид
+    property int fontSize: 14
+
+    function setFontSize(value) {
+        const n = Number(value)
+        if (n >= 10 && n <= 22)
+            fontSize = n
+    }
+
+    // Размер с учётом настройки: base - размер при базовых 14 px
+    function fs(base) {
+        return Math.max(8, base + fontSize - 14)
+    }
+
     // ---------- поверхности ----------
     readonly property color workspace:   isDark ? "#1e1e1e" : "#f3f3f3" // фон рабочей области (под узором)
     readonly property color card:        isDark ? "#252526" : "#ffffff" // карточки страниц

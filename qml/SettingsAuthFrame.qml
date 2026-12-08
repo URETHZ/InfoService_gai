@@ -67,14 +67,14 @@ Page {
                         Text {
                             text: qsTr("Настройки подключения")
                             color: Theme.text
-                            font.pixelSize: 18
+                            font.pixelSize: Theme.fs(18)
                             font.bold: true
                         }
                     }
                     Text {
                         text: qsTr("IP-адрес и порт сервера PostgreSQL")
                         color: Theme.textMuted
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -87,14 +87,14 @@ Page {
                     Text {
                         text: qsTr("IP-адрес")
                         color: Theme.text
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         font.bold: true
                     }
                     TextField {
                         id: ip_address_field
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         maximumLength: 45 // IPv6 длиннее
                         placeholderText: "localhost"
                         placeholderTextColor: Theme.textDisabled
@@ -118,14 +118,14 @@ Page {
                     Text {
                         text: qsTr("Порт")
                         color: Theme.text
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         font.bold: true
                     }
                     TextField {
                         id: port_field
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         maximumLength: 5
                         placeholderText: "5432"
                         placeholderTextColor: Theme.textDisabled
@@ -169,7 +169,7 @@ Page {
                     visible: okText !== ""
                     text: "✓ " + okText
                     color: Theme.success
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fs(12)
                     Layout.alignment: Qt.AlignRight
                     opacity: visible ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -192,13 +192,13 @@ Page {
                 Text {
                     text: qsTr("Фоновое изображение")
                     color: Theme.text
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fs(14)
                     font.bold: true
                 }
                 Text {
                     text: qsTr("Выберите картинку для левой панели экрана авторизации")
                     color: Theme.textMuted
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fs(12)
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -261,7 +261,7 @@ Page {
                             anchors.centerIn: parent
                             text: "‹"
                             color: Theme.text
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.fs(22)
                             font.bold: true
                         }
 
@@ -287,7 +287,7 @@ Page {
                             anchors.centerIn: parent
                             text: "›"
                             color: Theme.text
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.fs(22)
                             font.bold: true
                         }
 
@@ -323,7 +323,7 @@ Page {
                 Text {
                     text: qsTr("%1 из %2").arg(imageSwitcher.currentIndex + 1).arg(imageSwitcher.images.length)
                     color: Theme.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fs(11)
                     Layout.alignment: Qt.AlignHCenter
                 }
             }
@@ -347,7 +347,7 @@ Page {
             anchors.centerIn: parent
             text: "←"
             color: Theme.text
-            font.pixelSize: 20
+            font.pixelSize: Theme.fs(20)
         }
 
         HoverHandler {

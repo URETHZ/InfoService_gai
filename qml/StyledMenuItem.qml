@@ -11,7 +11,7 @@ MenuItem {
         color: control.enabled
                ? (control.highlighted ? Theme.onaccent : Theme.text)
                : Theme.textDisabled
-        font.pixelSize: 15
+        font.pixelSize: Theme.fs(15)
         verticalAlignment: Text.AlignVCenter
         leftPadding: 6
     }
@@ -23,7 +23,7 @@ MenuItem {
         visible: control.subMenu !== null
         text: "›"
         color: control.highlighted ? Theme.onaccent : Theme.textMuted
-        font.pixelSize: 18
+        font.pixelSize: Theme.fs(18)
     }
 
     background: Rectangle {

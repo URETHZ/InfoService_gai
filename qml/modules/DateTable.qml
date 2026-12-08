@@ -87,7 +87,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         color: Theme.text
                         font.bold: true
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                     }
                 }
             }
@@ -158,7 +158,7 @@ Item {
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
                             color: Theme.text
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fs(14)
                         }
 
                         TapHandler {

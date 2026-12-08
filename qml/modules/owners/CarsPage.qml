@@ -207,7 +207,7 @@ Page {
                 text: qsTr("Автомобили: %1").arg(page.ownerName)
                 textFormat: Text.PlainText
                 color: Theme.text
-                font.pixelSize: 16
+                font.pixelSize: Theme.fs(16)
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -303,14 +303,14 @@ Page {
                     Text {
                         text: qsTr("Удалить запись?")
                         color: Theme.text
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fs(16)
                         Layout.fillWidth: true
                     }
                     Text {
                         text: page.editorSummary
                         textFormat: Text.PlainText
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         wrapMode: Text.Wrap
                         maximumLineCount: 12
                         elide: Text.ElideRight
@@ -348,7 +348,7 @@ Page {
                                 text: fieldBox.fieldName.replace(/_/g, " ") + (fieldBox.optional ? "" : " *")
                                 textFormat: Text.PlainText
                                 color: Theme.text
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -362,7 +362,7 @@ Page {
                                 color: Theme.text
                                 selectionColor: Theme.accent
                                 selectByMouse: true
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter

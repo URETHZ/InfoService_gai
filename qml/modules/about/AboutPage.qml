@@ -67,7 +67,7 @@ Page {
                     text: page.controller ? page.controller.appName : ""
                     textFormat: Text.PlainText
                     color: Theme.text
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.fs(22)
                     font.bold: true
                     Layout.alignment: Qt.AlignHCenter
                 }
@@ -75,7 +75,7 @@ Page {
                     text: page.controller ? page.controller.description : ""
                     textFormat: Text.PlainText
                     color: Theme.textMuted
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
                     Layout.fillWidth: true
@@ -97,7 +97,7 @@ Page {
                         Text {
                             text: modelData.label
                             color: Theme.textMuted
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             Layout.preferredWidth: 100
                             Layout.alignment: Qt.AlignTop
                         }
@@ -105,7 +105,7 @@ Page {
                             text: modelData.value
                             textFormat: Text.PlainText
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }

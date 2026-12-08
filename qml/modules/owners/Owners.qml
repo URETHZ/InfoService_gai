@@ -507,14 +507,14 @@ Page {
                     Text {
                         text: qsTr("Удалить запись?")
                         color: Theme.text
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fs(16)
                         Layout.fillWidth: true
                     }
                     Text {
                         text: page.editorSummary
                         textFormat: Text.PlainText
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         wrapMode: Text.Wrap
                         maximumLineCount: 12
                         elide: Text.ElideRight
@@ -553,7 +553,7 @@ Page {
                                 text: fieldBox.fieldName.replace(/_/g, " ") + (fieldBox.optional ? "" : " *")
                                 textFormat: Text.PlainText
                                 color: Theme.text
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -567,7 +567,7 @@ Page {
                                 color: Theme.text
                                 selectionColor: Theme.accent
                                 selectByMouse: true
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
@@ -678,14 +678,14 @@ Page {
                 Text {
                     text: card.isCreate ? qsTr("Новое водительское удостоверение") : qsTr("Водительское удостоверение")
                     color: Theme.text
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fs(16)
                     Layout.fillWidth: true
                 }
                 Text {
                     text: page.licensePersonName
                     textFormat: Text.PlainText
                     color: Theme.textMuted
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     Layout.maximumWidth: 400
@@ -696,7 +696,7 @@ Page {
                     visible: card.isEmpty
                     text: qsTr("У этого лица нет водительского удостоверения.")
                     color: Theme.warning
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fs(14)
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                     Layout.preferredWidth: 380
@@ -716,21 +716,21 @@ Page {
                         Text {
                             text: qsTr("Номер ВУ")
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
                             text: qsTr("Дата выдачи")
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
                             text: qsTr("Категории")
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             Layout.preferredHeight: 32
                             Layout.alignment: Qt.AlignTop
                             verticalAlignment: Text.AlignVCenter
@@ -752,7 +752,7 @@ Page {
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent
                             selectByMouse: true
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fs(14)
                             leftPadding: 10
                             rightPadding: 10
                             verticalAlignment: TextInput.AlignVCenter
@@ -773,7 +773,7 @@ Page {
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent
                             selectByMouse: true
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fs(14)
                             leftPadding: 10
                             rightPadding: 10
                             verticalAlignment: TextInput.AlignVCenter
@@ -812,7 +812,7 @@ Page {
                                         anchors.centerIn: parent
                                         text: chip.modelData
                                         color: "#ffffff"
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs(13)
                                     }
                                     MouseArea {
                                         anchors.fill: parent
@@ -835,7 +835,7 @@ Page {
                     Text {
                         text: qsTr("Выберите категорию для добавления:")
                         color: Theme.text
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                     }
                     Flow {
                         Layout.fillWidth: true
@@ -861,7 +861,7 @@ Page {
                                     anchors.centerIn: parent
                                     text: "+ " + addChip.modelData
                                     color: "#ffffff"
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                 }
                                 MouseArea {
                                     id: addMouse
@@ -880,7 +880,7 @@ Page {
                         visible: page.categoryNames.filter(n => (page.licenseData.categories ?? []).indexOf(n) < 0).length === 0
                         text: qsTr("Все категории из справочника уже открыты.")
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                     }
                 }
 
@@ -889,7 +889,7 @@ Page {
                     visible: page.controller ? page.controller.licenseError !== "" : false
                     text: page.controller ? page.controller.licenseError : ""
                     color: Theme.danger
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                     Layout.preferredWidth: 380

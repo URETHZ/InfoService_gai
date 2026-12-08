@@ -54,14 +54,14 @@ Page {
                     Text {
                         text: qsTr("Восстановление пароля")
                         color: Theme.text
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fs(18)
                         font.bold: true
                     }
                 }
                 Text {
                     text: qsTr("Через двухфакторную аутентификацию")
                     color: Theme.textMuted
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fs(12)
                 }
             }
 
@@ -92,7 +92,7 @@ Page {
                     Text {
                         text: qsTr("Введите логин пользователя")
                         color: Theme.text
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -100,7 +100,7 @@ Page {
                         id: loginField
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         placeholderText: "login"
                         placeholderTextColor: Theme.textDisabled
                         color: Theme.text
@@ -132,7 +132,7 @@ Page {
                     Text {
                         text: qsTr("Введите код из Google Authenticator")
                         color: Theme.text
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -140,7 +140,7 @@ Page {
                         id: codeField
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fs(18)
                         font.letterSpacing: 3
                         maximumLength: 6
                         placeholderText: "000000"
@@ -191,7 +191,7 @@ Page {
                     Text {
                         text: qsTr("Введите новый пароль")
                         color: Theme.text
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -199,7 +199,7 @@ Page {
                         id: newPassField
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         placeholderText: qsTr("Новый пароль (мин. 6 символов)")
                         placeholderTextColor: Theme.textDisabled
                         color: Theme.text
@@ -217,7 +217,7 @@ Page {
                         id: confirmPassField
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         placeholderText: qsTr("Повторите пароль")
                         placeholderTextColor: Theme.textDisabled
                         color: Theme.text
@@ -271,20 +271,20 @@ Page {
                     Text {
                         text: "✓"
                         color: Theme.success
-                        font.pixelSize: 48
+                        font.pixelSize: Theme.fs(48)
                         Layout.alignment: Qt.AlignHCenter
                     }
                     Text {
                         text: qsTr("Пароль успешно изменён")
                         color: Theme.text
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fs(16)
                         font.bold: true
                         Layout.alignment: Qt.AlignHCenter
                     }
                     Text {
                         text: qsTr("Теперь вы можете войти с новым паролем")
                         color: Theme.textMuted
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         Layout.alignment: Qt.AlignHCenter
                         wrapMode: Text.Wrap
                     }
@@ -310,7 +310,7 @@ Page {
                 visible: RecoveryPassword.errorText !== ""
                 text: "● " + RecoveryPassword.errorText
                 color: Theme.danger
-                font.pixelSize: 12
+                font.pixelSize: Theme.fs(12)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
@@ -332,7 +332,7 @@ Page {
             anchors.centerIn: parent
             text: "←"
             color: Theme.text
-            font.pixelSize: 20
+            font.pixelSize: Theme.fs(20)
         }
 
         HoverHandler { id: backHover; cursorShape: Qt.PointingHandCursor }

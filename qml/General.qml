@@ -138,7 +138,7 @@ Page {
                 contentItem: Text {
                     text: barItem.text
                     color: Theme.text
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.fs(15)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -170,13 +170,13 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Authorization.currentLogin !== "" ? Authorization.currentLogin : qsTr("Пользователь")
                     color: Theme.text
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.fs(15)
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: userMenu.opened ? "▾" : "▸"
                     color: Theme.text
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fs(12)
                 }
             }
 
@@ -370,7 +370,7 @@ Page {
                             text: sideButton.node.name
                             textFormat: Text.PlainText
                             color: Theme.railText
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                         }
                         background: Rectangle {
                             color: Theme.rail
@@ -411,7 +411,7 @@ Page {
                 id: dbConnectionText
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: 5
-                font.pixelSize: 14
+                font.pixelSize: Theme.fs(14)
                 color: Theme.textMuted
                 text: qsTr("Соединение:")
             }
@@ -422,7 +422,7 @@ Page {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.rightMargin: 5
 
-                font.pixelSize: 16
+                font.pixelSize: Theme.fs(16)
                 color: isOnline ? Theme.success : Theme.danger
                 text: "●"
             }
@@ -446,7 +446,7 @@ Page {
             anchors.leftMargin: 5
             verticalAlignment: Text.AlignVCenter
 
-            font.pixelSize: 14
+            font.pixelSize: Theme.fs(14)
             color: Theme.danger
             elide: Text.ElideRight
         }

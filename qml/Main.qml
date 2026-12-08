@@ -8,6 +8,7 @@ ApplicationWindow {
     visible: true
     title: qsTr("АИС ГАИ")
     color: Theme.workspace
+    font.pixelSize: Theme.fs(14)
 
     // Стек экранов
     StackView {

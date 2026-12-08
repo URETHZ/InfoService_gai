@@ -170,7 +170,7 @@ Page {
                         Text {
                             text: qsTr("Имя файла")
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                         }
                         RowLayout {
                             spacing: 6
@@ -183,7 +183,7 @@ Page {
                                 color: Theme.text
                                 selectionColor: Theme.accent
                                 selectByMouse: true
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
@@ -202,7 +202,7 @@ Page {
                             Text {
                                 text: page.exportExt
                                 color: Theme.textMuted
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                             }
                         }
                     }
@@ -215,7 +215,7 @@ Page {
                         Text {
                             text: qsTr("Папка")
                             color: Theme.text
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                         }
                         RowLayout {
                             spacing: 6
@@ -226,7 +226,7 @@ Page {
                                 text: page.controller ? page.controller.nativePath(page.exportDir) : ""
                                 color: Theme.text
                                 selectByMouse: true
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 leftPadding: 10
                                 rightPadding: 10
                                 verticalAlignment: TextInput.AlignVCenter
@@ -280,7 +280,7 @@ Page {
                     text: page.controller ? page.controller.lastError : ""
                     textFormat: Text.PlainText
                     color: Theme.danger
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     wrapMode: Text.Wrap
                 }
             }

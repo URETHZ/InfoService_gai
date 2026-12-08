@@ -58,6 +58,7 @@ Page {
         target: page.controller
         function onLoaded() {
             Theme.setMode(page.controller.theme);
+            Theme.setFontSize(page.controller.fontSize);
             LanguageManager.apply(page.controller.language);
             page.syncCombos();
             page.okText = qsTr("Настройки загружены");
@@ -65,6 +66,7 @@ Page {
         }
         function onSettingSaved(key, value) {
             if (key === "theme") Theme.setMode(value);
+            if (key === "fontSize") Theme.setFontSize(value);
             if (key === "language") LanguageManager.apply(value);
             page.okText = qsTr("Сохранено: %1").arg(page.keyLabel(key));
             okTimer.restart();
@@ -114,7 +116,7 @@ Page {
             contentItem: Text {
                 text: box.textAt(del.index) + box.suffix
                 color: del.highlighted ? "#ffffff" : Theme.text
-                font.pixelSize: 13
+                font.pixelSize: Theme.fs(13)
                 verticalAlignment: Text.AlignVCenter
                 leftPadding: 8
             }
@@ -126,7 +128,7 @@ Page {
         contentItem: Text {
             text: box.currentText + box.suffix
             color: box.enabled ? Theme.text : Theme.textDisabled
-            font.pixelSize: 13
+            font.pixelSize: Theme.fs(13)
             leftPadding: 12
             rightPadding: 28
             elide: Text.ElideRight
@@ -135,7 +137,7 @@ Page {
         indicator: Text {
             text: "▾"
             color: Theme.textMuted
-            font.pixelSize: 12
+            font.pixelSize: Theme.fs(12)
             x: box.width - width - 10
             y: (box.height - height) / 2
             rotation: box.popup.visible ? 180 : 0
@@ -191,7 +193,7 @@ Page {
 
     component AppField: TextField {
         color: Theme.text
-        font.pixelSize: 14
+        font.pixelSize: Theme.fs(14)
         padding: 10
         selectionColor: Theme.accent
         selectedTextColor: "#ffffff"
@@ -212,12 +214,12 @@ Page {
         RowLayout {
             spacing: 8
             Rectangle { width: 3; height: 18; radius: 1.5; color: Theme.accent }
-            Text { text: title; color: Theme.text; font.pixelSize: 18; font.bold: true }
+            Text { text: title; color: Theme.text; font.pixelSize: Theme.fs(18); font.bold: true }
         }
         Text {
             text: desc
             visible: desc !== ""
-            color: Theme.textMuted; font.pixelSize: 12
+            color: Theme.textMuted; font.pixelSize: Theme.fs(12)
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
@@ -240,7 +242,7 @@ Page {
             anchors.leftMargin: 14; anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             wrapMode: Text.Wrap
-            color: Theme.textSoft; font.pixelSize: 12
+            color: Theme.textSoft; font.pixelSize: Theme.fs(12)
         }
     }
 
@@ -255,10 +257,10 @@ Page {
             Layout.minimumWidth: 0          // <-- разрешаем сжимать: desc начнёт переноситься
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
-            Text { text: title; color: Theme.text; font.pixelSize: 14; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { text: title; color: Theme.text; font.pixelSize: Theme.fs(14); font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
             Text {
                 text: desc; visible: desc !== ""
-                color: Theme.textMuted; font.pixelSize: 12
+                color: Theme.textMuted; font.pixelSize: Theme.fs(12)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0      // <-- то же для самого текста
@@ -322,7 +324,7 @@ Page {
                     Text {
                         text: qsTr("Тёмная")
                         color: !tg.light ? "#ffffff" : Theme.textMuted
-                        font.pixelSize: 13; font.bold: !tg.light
+                        font.pixelSize: Theme.fs(13); font.bold: !tg.light
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -354,7 +356,7 @@ Page {
                     Text {
                         text: qsTr("Светлая")
                         color: tg.light ? "#ffffff" : Theme.textMuted
-                        font.pixelSize: 13; font.bold: tg.light
+                        font.pixelSize: Theme.fs(13); font.bold: tg.light
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -394,8 +396,8 @@ Page {
                     spacing: 12
                     ColumnLayout {
                         spacing: 2
-                        Text { text: qsTr("Настройки"); color: Theme.text; font.pixelSize: 20; font.bold: true }
-                        Text { text: qsTr("Профиль пользователя и параметры приложения"); color: Theme.textMuted; font.pixelSize: 13 }
+                        Text { text: qsTr("Настройки"); color: Theme.text; font.pixelSize: Theme.fs(20); font.bold: true }
+                        Text { text: qsTr("Профиль пользователя и параметры приложения"); color: Theme.textMuted; font.pixelSize: Theme.fs(13) }
                     }
                     Item { Layout.fillWidth: true }
                     Rectangle {
@@ -407,8 +409,8 @@ Page {
                         Row {
                             id: userRow
                             anchors.centerIn: parent; spacing: 6
-                            Text { text: qsTr("Пользователь:"); color: Theme.textMuted; font.pixelSize: 12 }
-                            Text { text: Authorization.currentLogin; color: Theme.text; font.pixelSize: 12; font.bold: true }
+                            Text { text: qsTr("Пользователь:"); color: Theme.textMuted; font.pixelSize: Theme.fs(12) }
+                            Text { text: Authorization.currentLogin; color: Theme.text; font.pixelSize: Theme.fs(12); font.bold: true }
                         }
                     }
                 }
@@ -493,14 +495,14 @@ Page {
                                         Text {
                                             text: qsTr(tabButton.title)
                                             color: tabButton.isCurrent ? "#ffffff" : Theme.textSoft
-                                            font.pixelSize: 13; font.bold: tabButton.isCurrent
+                                            font.pixelSize: Theme.fs(13); font.bold: tabButton.isCurrent
                                             width: tabButton.availableWidth
                                             wrapMode: Text.Wrap
                                         }
                                         Text {
                                             text: qsTr(tabButton.desc)
                                             color: tabButton.isCurrent ? Theme.textMuted : Theme.textDisabled
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             width: tabButton.availableWidth
                                             wrapMode: Text.Wrap
                                         }
@@ -570,19 +572,19 @@ Page {
                                                 ColumnLayout {
                                                     Layout.fillWidth: true
                                                     spacing: 2
-                                                    Text { text: qsTr("Двухфакторная аутентификация"); color: Theme.text; font.pixelSize: 14; font.bold: true }
+                                                    Text { text: qsTr("Двухфакторная аутентификация"); color: Theme.text; font.pixelSize: Theme.fs(14); font.bold: true }
                                                     Text {
                                                         text: page.enabled2fa
                                                               ? qsTr("Включена. Код из приложения потребуется для восстановления пароля.")
                                                               : qsTr("Не настроена. Пароль защищён только Argon2id-хешем.")
-                                                        color: Theme.textMuted; font.pixelSize: 12
+                                                        color: Theme.textMuted; font.pixelSize: Theme.fs(12)
                                                         wrapMode: Text.Wrap; Layout.fillWidth: true
                                                     }
                                                 }
                                                 Text {
                                                     text: page.enabled2fa ? qsTr("ВКЛ") : qsTr("ВЫКЛ")
                                                     color: page.enabled2fa ? Theme.success : Theme.textMuted
-                                                    font.pixelSize: 11; font.bold: true
+                                                    font.pixelSize: Theme.fs(11); font.bold: true
                                                 }
                                             }
                                         }
@@ -595,7 +597,7 @@ Page {
                                             Text {
                                                 Layout.fillWidth: true
                                                 wrapMode: Text.Wrap
-                                                color: Theme.textSoft; font.pixelSize: 13
+                                                color: Theme.textSoft; font.pixelSize: Theme.fs(13)
                                                 text: qsTr("Приложение на телефоне генерирует одноразовый код каждые 30 секунд. ")
                                                     + qsTr("Ключ хранится в базе в зашифрованном виде и привязывается только после ")
                                                     + qsTr("подтверждения кодом из приложения.")
@@ -630,17 +632,17 @@ Page {
                                                 RowLayout {
                                                     spacing: 8
                                                     Rectangle { width: 20; height: 20; radius: 10; color: Theme.accentSoft; border.color: Theme.accent; border.width: 1
-                                                        Text { anchors.centerIn: parent; text: "1"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
-                                                    Text { text: qsTr("Установите Google Authenticator на телефон"); color: Theme.text; font.pixelSize: 13; font.bold: true }
+                                                        Text { anchors.centerIn: parent; text: "1"; color: "#ffffff"; font.pixelSize: Theme.fs(11); font.bold: true } }
+                                                    Text { text: qsTr("Установите Google Authenticator на телефон"); color: Theme.text; font.pixelSize: Theme.fs(13); font.bold: true }
                                                 }
                                                 RowLayout {
                                                     spacing: 8
                                                     Rectangle { width: 20; height: 20; radius: 10; color: Theme.accentSoft; border.color: Theme.accent; border.width: 1
-                                                        Text { anchors.centerIn: parent; text: "2"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
+                                                        Text { anchors.centerIn: parent; text: "2"; color: "#ffffff"; font.pixelSize: Theme.fs(11); font.bold: true } }
                                                     Text {
                                                         Layout.fillWidth: true; wrapMode: Text.Wrap
                                                         text: qsTr("Выберите «Ввести ключ настройки», тип ключа — «По времени», и введите:")
-                                                        color: Theme.textSoft; font.pixelSize: 13
+                                                        color: Theme.textSoft; font.pixelSize: Theme.fs(13)
                                                     }
                                                 }
                                                 Rectangle {
@@ -656,7 +658,7 @@ Page {
                                                         text: page.controller
                                                               ? page.controller.totpSecret.replace(/(.{4})/g, "$1 ").trim()
                                                               : ""
-                                                        font.family: "Consolas"; font.pixelSize: 16; font.bold: true
+                                                        font.family: "Consolas"; font.pixelSize: Theme.fs(16); font.bold: true
                                                         color: Theme.success
                                                         wrapMode: Text.WrapAnywhere
                                                     }
@@ -681,14 +683,14 @@ Page {
                                                 Text {
                                                     Layout.fillWidth: true
                                                     wrapMode: Text.WrapAnywhere
-                                                    color: Theme.textDisabled; font.pixelSize: 11
+                                                    color: Theme.textDisabled; font.pixelSize: Theme.fs(11)
                                                     text: page.controller ? page.controller.totpUri : ""
                                                 }
                                                 RowLayout {
                                                     spacing: 8
                                                     Rectangle { width: 20; height: 20; radius: 10; color: Theme.accentSoft; border.color: Theme.accent; border.width: 1
-                                                        Text { anchors.centerIn: parent; text: "3"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
-                                                    Text { text: qsTr("Введите код из приложения для подтверждения"); color: Theme.text; font.pixelSize: 13; font.bold: true }
+                                                        Text { anchors.centerIn: parent; text: "3"; color: "#ffffff"; font.pixelSize: Theme.fs(11); font.bold: true } }
+                                                    Text { text: qsTr("Введите код из приложения для подтверждения"); color: Theme.text; font.pixelSize: Theme.fs(13); font.bold: true }
                                                 }
                                                 RowLayout {
                                                     spacing: 10
@@ -696,7 +698,7 @@ Page {
                                                         id: setupCode
                                                         Layout.preferredWidth: 150
                                                         horizontalAlignment: TextInput.AlignHCenter
-                                                        font.pixelSize: 18; font.letterSpacing: 3
+                                                        font.pixelSize: Theme.fs(18); font.letterSpacing: 3
                                                         maximumLength: 6
                                                         placeholderText: "000000"
                                                         inputMethodHints: Qt.ImhDigitsOnly
@@ -729,7 +731,7 @@ Page {
                                             spacing: 10
                                             Text {
                                                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                                                color: Theme.textSoft; font.pixelSize: 13
+                                                color: Theme.textSoft; font.pixelSize: Theme.fs(13)
                                                 text: qsTr("Для отключения 2FA введите текущий код из приложения. ")
                                                     + qsTr("Повторная настройка создаст новый ключ и заменит прежний.")
                                             }
@@ -739,7 +741,7 @@ Page {
                                                     id: disableCode
                                                     Layout.preferredWidth: 150
                                                     horizontalAlignment: TextInput.AlignHCenter
-                                                    font.pixelSize: 18; font.letterSpacing: 3
+                                                    font.pixelSize: Theme.fs(18); font.letterSpacing: 3
                                                     maximumLength: 6
                                                     placeholderText: "000000"
                                                     inputMethodHints: Qt.ImhDigitsOnly
@@ -829,7 +831,7 @@ Page {
                                                 anchors.right: parent.right; anchors.rightMargin: 12
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: qsTr("Аа Bb 123")
-                                                font.pixelSize: 14
+                                                font.pixelSize: Theme.fs(14)
                                                 color: page.light ? "#1e1e1e" : Theme.text
                                                 Behavior on color { ColorAnimation { duration: 220 } }
                                             }
@@ -870,7 +872,6 @@ Page {
                                         InfoNote {
                                             tone: Theme.accent
                                             note: qsTr("Выбор сохраняется в профиль (БД и settings.ini). ")
-                                                + qsTr("Мгновенное применение темы и шрифта ко всему окну — следующий этап.")
                                         }
                                         Item { Layout.preferredHeight: 4 }
                                     }
@@ -981,7 +982,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         elide: Text.ElideRight
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         readonly property string err: page.controller ? page.controller.errorText : ""
                         text: err !== "" ? "● " + err
                             : page.okText !== "" ? "✓ " + page.okText

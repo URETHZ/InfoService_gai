@@ -126,7 +126,7 @@ Item {
                 anchors.centerIn: parent
                 text: root.collapsed ? "▴" : "▾"
                 color: "#ffffff"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fs(12)
             }
 
             MouseArea {
@@ -209,7 +209,7 @@ Item {
                         color: root.errorMessage !== "" ? "#f48771" : Theme.success
                         selectionColor: "#264f78"
                         font.family: "Consolas"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         background: null
                     }
                 }
@@ -242,7 +242,7 @@ Item {
                         color: Theme.text
                         selectionColor: "#264f78"
                         font.family: "Consolas"
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         placeholderText: root.placeholder
                         placeholderTextColor: "#6a6a6a"
                         background: null

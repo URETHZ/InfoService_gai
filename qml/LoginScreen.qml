@@ -126,6 +126,7 @@ Page {
                 // setSettings применяет язык (QTranslator + retranslate) до открытия главного окна
                 Authorization.setSettings(data)
                 Theme.setMode(Authorization.theme)
+                Theme.setFontSize(Authorization.fontSize)
                 thirdQuery = true
                 if (firstQuery && secondQuery){
                     mainStack.replace("General.qml")
@@ -140,6 +141,7 @@ Page {
             if (requestId === idExecuteSettings && idExecuteSettings !== 0) {
                 Authorization.setSettings([])
                 Theme.setMode(Authorization.theme)
+                Theme.setFontSize(Authorization.fontSize)
                 thirdQuery = true
                 if (firstQuery && secondQuery)
                     mainStack.replace("General.qml")
@@ -298,7 +300,7 @@ Page {
                     text: qsTr("Авторизация")
                     color: Theme.text
                     Layout.alignment: Qt.AlignHCenter
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.fs(22)
                     font.bold: true
                 }
 
@@ -306,7 +308,7 @@ Page {
                     id: login
                     Layout.fillWidth: true
                     Layout.preferredHeight: 40
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fs(18)
                     maximumLength: 50
                     placeholderText: "login"
                     placeholderTextColor: Theme.textDisabled
@@ -329,7 +331,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 40
                         maximumLength: 50
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fs(18)
                         placeholderText: "password"
                         placeholderTextColor: Theme.textDisabled
                         text: "12345"
@@ -354,7 +356,7 @@ Page {
                             visible: false
                             text: ""
                             color: Theme.danger
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             Layout.alignment: Qt.AlignRight
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
@@ -365,7 +367,7 @@ Page {
                             visible: false
                             text: qsTr("Восстановить")
                             color: mouseArea.containsMouse ? Theme.accentHover : Theme.accent
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             font.underline: mouseArea.containsMouse
                             Layout.alignment: Qt.AlignRight
                             Behavior on color {
@@ -413,7 +415,7 @@ Page {
                             contentItem: Text {
                                 text: showPassword.text
                                 color: Theme.text
-                                font.pixelSize: 16
+                                font.pixelSize: Theme.fs(16)
                                 verticalAlignment: Text.AlignVCenter
                                 leftPadding: showPassword.indicator.width + 5
                             }
@@ -429,7 +431,7 @@ Page {
                     Layout.preferredHeight: 45
                     Layout.alignment: Qt.AlignCenter
                     enabled: !isProcessing
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fs(18)
 
                     background: Rectangle {
                         color: loginBtn.down
@@ -600,7 +602,7 @@ Page {
             width: parent.width - statusConnFrame.hPadding
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: 14
+            font.pixelSize: Theme.fs(14)
             color: Theme.text
             text: statusConnFrame.setText
         }
