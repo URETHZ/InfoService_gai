@@ -5,7 +5,8 @@ import QtQml.Models
 import Gai
 
 // Страница автомобилей (CarsBackend из OWNERS.dll).
-// Марка и Модель - каскад из справочников, Тип ТС и Руль - значения enum БД.
+// Марка/Модель - каскад из справочников, Тип ТС/Руль - enum БД,
+// владелец назначается подборщиком по кнопке «Владелец».
 Page {
     id: page
 
@@ -21,7 +22,7 @@ Page {
     // Все поля формы в БД NOT NULL
     readonly property var optionalFields: []
 
-    // Запасной список enum: используется, только если синглтон Enums недоступен
+    // Запасной список enum на случай, если синглтон Enums не зарегистрирован
     readonly property var fallbackEnums: ({
         "Тип ТС": ["Легковой", "Грузовой", "Автобус", "Микроавтобус",
                    "Мотоцикл", "Трактор", "Прицеп", "Полуприцеп"],
@@ -63,7 +64,6 @@ Page {
             console.error("Не удалось загрузить CarsBackend из OWNERS.dll")
             return
         }
-        console.log("Cars: Enums доступен =", enumsReady())
         controller.setOwnerFilter(ownerId)
         controller.loadBrands()
     }
@@ -86,9 +86,8 @@ Page {
         onActivated: if (page.controller) page.controller.loadData()
     }
 
-    // ---------- Значения для выпадающих списков ----------
+    // ---------- Справочники и enum ----------
 
-    // Синглтон Enums может быть не зарегистрирован - тогда окно всё равно должно открыться
     function enumsReady() {
         return typeof Enums !== "undefined" && Enums && typeof Enums.options === "function"
     }
@@ -131,7 +130,6 @@ Page {
         return -1
     }
 
-    // Пустой список означает: поле остаётся обычным вводом
     function optionsFor(fieldName) {
         if (fieldName === "Марка")
             return names(brandRows)
@@ -142,7 +140,6 @@ Page {
 
     function reloadBrands() {
         brandRows = dictRows(controller ? controller.brandsModel : null)
-        console.log("Cars: марок загружено", brandRows.length)
         if (editorOpen)
             ensureModels()
     }
@@ -150,7 +147,6 @@ Page {
     function reloadModels() {
         const rows = dictRows(controller ? controller.modelsModel : null)
         const bid = brandIdByName(pickedBrand)
-        // защита от гонки: ответ по прежней марке не должен попасть в список
         modelRows = bid > 0 ? rows.filter(r => r.brandId === bid || r.brandId === 0) : rows
         const list = names(modelRows)
         if (list.length > 0 && list.indexOf(pickedModel) < 0)
@@ -187,6 +183,11 @@ Page {
         return v === undefined ? null : v
     }
 
+    function cellText(row, name) {
+        const v = modelValue(row, name)
+        return v === null || v === undefined ? "" : String(v)
+    }
+
     function randomChars(alphabet, length) {
         let s = ""
         for (let i = 0; i < length; ++i)
@@ -199,20 +200,19 @@ Page {
         const letters = "АВЕКМНОРСТУХ"
         const vin = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789"
 
-        const brand = controller.model.rowCount() > 0 ? modelValue(0, "Марка") : null
-        const model = controller.model.rowCount() > 0 ? modelValue(0, "Модель") : null
+        const hasRows = controller.model.rowCount() > 0
+        const brand = hasRows ? modelValue(0, "Марка") : null
+        const model = hasRows ? modelValue(0, "Модель") : null
         const hasPair = !!brand && !!model
-        const useDict = brandRows.length > 0   // справочник есть - пару выберет комбобокс
-        var d = new Date()
-        d.setDate(d.getDate() - 1)
+        const useDict = brandRows.length > 0
 
         return {
             "Гос. номер": randomChars(letters, 1) + randomChars(digits, 3) + randomChars(letters, 2) + "154",
             "Марка": useDict ? "" : (hasPair ? String(brand) : "Toyota"),
             "Модель": useDict ? "" : (hasPair ? String(model) : "Camry"),
-            "Тип ТС": String((controller.model.rowCount() > 0 ? modelValue(0, "Тип ТС") : null) ?? "") || "Легковой",
-            "Цвет": String((controller.model.rowCount() > 0 ? modelValue(0, "Цвет") : null) ?? "") || "Белый",
-            "Руль": String((controller.model.rowCount() > 0 ? modelValue(0, "Руль") : null) ?? "") || "левый",
+            "Тип ТС": (hasRows ? cellText(0, "Тип ТС") : "") || "Легковой",
+            "Цвет": (hasRows ? cellText(0, "Цвет") : "") || "Белый",
+            "Руль": (hasRows ? cellText(0, "Руль") : "") || "левый",
             "Год выпуска": "2018",
             "Объём двигателя": "2.0",
             "Мощность": "150",
@@ -232,16 +232,16 @@ Page {
 
         let plate = null
         if (row >= 0) {
-            plate = modelValue(row, "Гос. номер")
-            if (plate === null || String(plate).trim() === "")
+            const value = cellText(row, "Гос. номер")
+            if (value.trim() === "")
                 return
-            plate = String(plate)
+            plate = value
         }
 
         const fields = []
         const defaults = mode === "add" ? defaultValues() : ({})
         for (const name of carFields) {
-            const value = row >= 0 ? String(modelValue(row, name) ?? "") : (defaults[name] ?? "")
+            const value = row >= 0 ? cellText(row, name) : String(defaults[name] ?? "")
             fields.push({ name: name, value: value, optional: optionalFields.indexOf(name) >= 0 })
         }
 
@@ -277,6 +277,22 @@ Page {
         editorMode = ""
     }
 
+    // Подборщик владельца: кнопка «Владелец» в блоке кнопок
+    function openOwnerPicker() {
+        const row = selectedRow()
+        if (!controller || row < 0)
+            return
+        const plate = cellText(row, "Гос. номер")
+        if (plate.trim() === "")
+            return
+
+        closeEditor()
+        const brand = cellText(row, "Марка")
+        const model = cellText(row, "Модель")
+        const title = (plate + " · " + brand + " " + model).trim()
+        ownerPicker.openFor(plate, title, cellText(row, "Владелец"))
+    }
+
     function saveEditor() {
         if (!editorOpen || !controller)
             return
@@ -307,6 +323,12 @@ Page {
         sequence: "Esc"
         enabled: page.editorOpen
         onActivated: page.closeEditor()
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        enabled: ownerPicker.open
+        onActivated: ownerPicker.open = false
     }
 
     Item {
@@ -363,6 +385,8 @@ Page {
             anchors.bottom: parent.bottom
             errorMessage: page.controller ? page.controller.lastError : ""
             buttonsWidth: Math.max(200, page.width * 0.2)
+            minPanelHeight: 176
+            panelHeight: 180
             onRunRequested: page.runUserQuery()
 
             buttons: Component {
@@ -385,6 +409,12 @@ Page {
                         visible: page.controller ? page.controller.canEdit : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("edit")
+                    }
+                    PanelButton {
+                        text: qsTr("Владелец")
+                        visible: page.controller ? page.controller.canEdit : false
+                        enabled: dataTable.hasSelection
+                        onClicked: page.openOwnerPicker()
                     }
 
                     Item { Layout.fillHeight: true }
@@ -422,7 +452,6 @@ Page {
                             return null
                         values[item.fieldName] = text
                     }
-                    // модель передаём id: modelIdExpr в dll берёт его в приоритете
                     const mid = page.modelIdByName(values["Модель"])
                     if (mid > 0)
                         values["id_Модели"] = mid
@@ -481,7 +510,6 @@ Page {
                             readonly property bool filled: value.trim() !== ""
                             property alias input: input
 
-                            // Выбор восстанавливается и при первой загрузке, и после смены марки
                             function restore() {
                                 if (!useCombo) {
                                     combo.currentIndex = -1
@@ -529,7 +557,7 @@ Page {
                                 Layout.fillWidth: true
                             }
 
-                            ComboBox {
+                            StyledComboBox {
                                 id: combo
                                 visible: fieldBox.useCombo
                                 Layout.fillWidth: true
@@ -544,70 +572,6 @@ Page {
                                         page.pickBrand(currentText)
                                     else if (fieldBox.isModel)
                                         page.pickedModel = currentText
-                                }
-
-                                background: Rectangle {
-                                    radius: Theme.radiusControl
-                                    color: Theme.inputBg
-                                    border.width: 1
-                                    border.color: combo.activeFocus ? Theme.accent : Theme.border
-                                }
-
-                                contentItem: Text {
-                                    text: combo.currentText
-                                    color: Theme.text
-                                    font: combo.font
-                                    verticalAlignment: Text.AlignVCenter
-                                    elide: Text.ElideRight
-                                }
-
-                                indicator: Text {
-                                    x: combo.width - width - 10
-                                    y: (combo.height - height) / 2
-                                    text: "▾"
-                                    color: Theme.textMuted
-                                    font.pixelSize: Theme.fs(12)
-                                }
-
-                                delegate: ItemDelegate {
-                                    id: optionItem
-                                    required property var modelData
-                                    required property int index
-                                    width: combo.width
-                                    height: 30
-                                    highlighted: combo.highlightedIndex === index
-
-                                    contentItem: Text {
-                                        text: String(optionItem.modelData)
-                                        color: Theme.text
-                                        font.pixelSize: Theme.fs(14)
-                                        verticalAlignment: Text.AlignVCenter
-                                        elide: Text.ElideRight
-                                    }
-                                    background: Rectangle {
-                                        color: optionItem.highlighted ? Theme.hover : "transparent"
-                                    }
-                                }
-
-                                popup: Popup {
-                                    y: combo.height + 2
-                                    width: combo.width
-                                    padding: 1
-                                    implicitHeight: Math.min(optionList.contentHeight + 2, 260)
-
-                                    contentItem: ListView {
-                                        id: optionList
-                                        clip: true
-                                        model: combo.popup.visible ? combo.delegateModel : null
-                                        currentIndex: combo.highlightedIndex
-                                        ScrollIndicator.vertical: ScrollIndicator { }
-                                    }
-                                    background: Rectangle {
-                                        radius: Theme.radiusControl
-                                        color: Theme.card
-                                        border.width: 1
-                                        border.color: Theme.border
-                                    }
                                 }
                             }
 
@@ -674,5 +638,11 @@ Page {
                 }
             }
         }
+    }
+
+    OwnerPicker {
+        id: ownerPicker
+        anchors.fill: parent
+        controller: page.controller
     }
 }

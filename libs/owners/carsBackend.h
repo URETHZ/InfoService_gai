@@ -74,6 +74,33 @@ private:
     std::unique_ptr<TableModel> m_brands;
     std::unique_ptr<TableModel> m_models;
     int m_ownerId = -1;
+    // --- Подбор и привязка владельца автомобиля ---
+    Q_PROPERTY(QAbstractItemModel *ownersModel READ ownersModel CONSTANT)
+    Q_PROPERTY(bool ownersBusy READ ownersBusy NOTIFY ownersBusyChanged)
+
+public:
+    QAbstractItemModel *ownersModel() const { return m_owners.get(); }
+    bool ownersBusy() const { return m_ownersBusy; }
+
+    // legal=true - юрлица, false - физлица; пустой text - первые 50 записей
+    Q_INVOKABLE void searchOwners(bool legal, const QString &text);
+    // entityId - id записи "Юридическое_лицо" / "Физическое_лицо" (не Владелец.id)
+    Q_INVOKABLE bool bindOwner(const QString &plate, bool legal, int entityId);
+    Q_INVOKABLE bool clearOwner(const QString &plate);
+
+signals:
+    void ownersLoaded();
+    void ownersBusyChanged();
+    void ownerBound();        // привязка прошла - окно можно закрывать
+    void ownerBindFailed();
+
+private:
+    static void ownersSearchCallback(void *user, int, const QVariantList &rows, const char *error);
+    static void bindOwnerCallback(void *user, int, const QVariantList &rows, const char *error);
+    void setOwnersBusy(bool busy);
+
+    std::unique_ptr<TableModel> m_owners;
+    bool m_ownersBusy = false;
 };
 
 #endif // CARSBACKEND_H

@@ -41,6 +41,8 @@ private:
     bool run(const QString &sql, const QVariantMap &params);
 
     std::unique_ptr<TableModel> m_model;
+
+
 };
 
 #endif // COMPANYBACKEND_H

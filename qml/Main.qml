@@ -39,7 +39,9 @@ ApplicationWindow {
             80: "modules/other/SettingsPage.qml",            // Настройка
             81: "modules/other/ChangePasswordPage.qml", // Сменить пароль
             83: "modules/owners/Owners.qml",
-            78: "modules/owners/Owners.qml"
+            78: "modules/owners/Owners.qml",
+            100: "modules/owners/TheftsPage.qml",       // Угоны
+            101: "modules/owners/InspectionsPage.qml",  // Техосмотры
         })
 
         // Обязательные кнопки левой панели, сверху вниз. Ключ листа - "модуль:функция"

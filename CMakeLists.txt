@@ -59,6 +59,7 @@ set(QML_SOURCES
     qml/Theme.qml
     qml/RecoveryPassword.qml
     qml/modules/owners/CarsPage.qml
+    qml/modules/owners/OwnerPicker.qml
 )
 
 set(GAI_MODULE_COMMON
@@ -97,6 +98,10 @@ qt_add_qml_module(appGai
         src/auth/recoveryPasswordBackend.h
         src/auth/recoveryPasswordBackend.cpp
         QML_FILES qml/Enums.qml
+        QML_FILES qml/modules/owners/TheftsPage.qml
+        qml/modules/owners/InspectionsPage.qml
+        QML_FILES qml/StyledComboBox.qml
+        QML_FILES qml/modules/owners/CarSearchField.qml
 )
 
 
@@ -207,6 +212,10 @@ add_library(OWNERS SHARED
     libs/owners/carsBackend.h
     libs/owners/carsBackend.cpp
     ${GAI_MODULE_COMMON}
+    libs/owners/inspectionsBackend.h
+    libs/owners/inspectionsBackend.cpp
+    libs/owners/theftsBackend.h
+    libs/owners/theftsBackend.cpp
 )
 target_include_directories(OWNERS PRIVATE src/include libs/owners)
 target_link_libraries(OWNERS PRIVATE Qt6::Core Qt6::Qml)

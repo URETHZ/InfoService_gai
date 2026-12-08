@@ -92,7 +92,7 @@ CarsBackend::CarsBackend(Context ctx)
     : ICrudBackend(ctx),
     m_model(std::make_unique<TableModel>()),
     m_brands(std::make_unique<TableModel>()),
-    m_models(std::make_unique<TableModel>())
+    m_models(std::make_unique<TableModel>()), m_owners(std::make_unique<TableModel>())
 {
     // Столбцы автомобиля - как в таблице автомобилей владельца, плюс «Владелец» и налог
     QStringList order = IOwnerBackend::carsColumns();
@@ -101,6 +101,10 @@ CarsBackend::CarsBackend(Context ctx)
     m_model->setHiddenColumns({ QStringLiteral("id_Владельца") });
     m_brands->setColumnOrder({ QStringLiteral("id"), QStringLiteral("Название") });
     m_models->setColumnOrder({ QStringLiteral("id"), QStringLiteral("Название"), QStringLiteral("id_Марки") });
+    m_owners->setColumnOrder({ QStringLiteral("id"), QStringLiteral("Владелец"),
+                              QStringLiteral("Город"), QStringLiteral("Подробности"),
+                              QStringLiteral("Автомобилей"), QStringLiteral("id_Владельца") });
+    m_owners->setHiddenColumns({ QStringLiteral("id"), QStringLiteral("id_Владельца") });
 }
 
 QString CarsBackend::carsSelectSql()
@@ -522,6 +526,187 @@ void CarsBackend::loadModelsCallback(void *user, int, const QVariantList &rows, 
     }
     self->m_models->setData(rows);
     emit self->modelsLoaded();
+}
+// ---------- Подбор владельца ----------
+
+void CarsBackend::setOwnersBusy(bool busy)
+{
+    if (m_ownersBusy == busy)
+        return;
+    m_ownersBusy = busy;
+    emit ownersBusyChanged();
+}
+
+void CarsBackend::searchOwners(bool legal, const QString &text)
+{
+    if (!canSelect()) {
+        setError(tr("Недостаточно прав для чтения"));
+        return;
+    }
+
+    const QString needle = text.trimmed();
+    QVariantMap params;
+    QString sql;
+
+    if (legal) {
+        sql = QString::fromUtf8(R"sql(
+SELECT c.id                        AS "id",
+       c."Название_организации"    AS "Владелец",
+       COALESCE(ct."Название", '') AS "Город",
+       btrim(concat_ws(' · ', NULLIF(btrim(c."Аббревиатура"), ''),
+                              NULLIF(btrim(c."Телефон"), ''))) AS "Подробности",
+       (SELECT count(*) FROM maindatabase."Автомобиль" a
+         WHERE a."id_Владельца" = c."id_Владельца")            AS "Автомобилей",
+       c."id_Владельца"            AS "id_Владельца"
+FROM maindatabase."Юридическое_лицо" c
+LEFT JOIN maindatabase."Город" ct ON ct.id = c."id_Города"
+)sql");
+        if (!needle.isEmpty()) {
+            sql += QStringLiteral(" WHERE c.\"Название_организации\" ILIKE :q"
+                                  " OR COALESCE(c.\"Аббревиатура\", '') ILIKE :q");
+            params.insert(QStringLiteral(":q"), QStringLiteral("%%1%").arg(needle));
+        }
+        sql += QStringLiteral(" ORDER BY c.\"Название_организации\" LIMIT 50");
+    } else {
+        // Запись-владелец физлица берётся через ВладельцыАвто - как в attachCar()
+        sql = QString::fromUtf8(R"sql(
+SELECT p.id AS "id",
+       btrim(concat_ws(' ', p."Фамилия", p."Имя", p."Отчество")) AS "Владелец",
+       COALESCE(ct."Название", '') AS "Город",
+       btrim(concat_ws(', ', NULLIF(st."Название", ''),
+                             NULLIF(btrim(p."Номер_дома"), ''))) AS "Подробности",
+       (SELECT count(*) FROM maindatabase."Автомобиль" a
+         WHERE a."id_Владельца" = own.oid)                       AS "Автомобилей",
+       own.oid AS "id_Владельца"
+FROM maindatabase."Физическое_лицо" p
+LEFT JOIN maindatabase."Город" ct ON ct.id = p."id_Города"
+LEFT JOIN maindatabase."Улица" st ON st.id = p."id_Улицы"
+LEFT JOIN LATERAL (
+    SELECT va."id_Владельца" AS oid
+    FROM maindatabase."ВладельцыАвто" va
+    WHERE va."id_ФизЛица" = p.id
+    ORDER BY va."id_Владельца"
+    LIMIT 1
+) own ON true
+)sql");
+        if (!needle.isEmpty()) {
+            sql += QStringLiteral(" WHERE btrim(concat_ws(' ', p.\"Фамилия\", p.\"Имя\", p.\"Отчество\")) ILIKE :q");
+            params.insert(QStringLiteral(":q"), QStringLiteral("%%1%").arg(needle));
+        }
+        sql += QStringLiteral(" ORDER BY p.\"Фамилия\", p.\"Имя\", p.\"Отчество\" LIMIT 50");
+    }
+
+    setOwnersBusy(true);
+    const QByteArray utf8 = sql.toUtf8();
+    const int id = getContext().executeQuery(this, utf8.constData(), &params,
+                                             &CarsBackend::ownersSearchCallback, MAINSCHEMA);
+    if (id == -1) {
+        setOwnersBusy(false);
+        setError(tr("Не удалось отправить запрос"));
+    }
+}
+
+void CarsBackend::ownersSearchCallback(void *user, int, const QVariantList &rows, const char *error)
+{
+    CarsBackend *self = static_cast<CarsBackend *>(user);
+    self->setOwnersBusy(false);
+    if (error) {
+        self->setError(QString::fromUtf8(error));
+        return;
+    }
+    self->m_owners->setData(rows);
+    emit self->ownersLoaded();
+}
+
+bool CarsBackend::bindOwner(const QString &plate, bool legal, int entityId)
+{
+    if (!canEdit()) {
+        setError(tr("Недостаточно прав для изменения"));
+        return false;
+    }
+    const QString number = plate.trimmed().toUpper();
+    if (number.isEmpty()) {
+        setError(tr("Не указан госномер автомобиля"));
+        return false;
+    }
+    if (entityId <= 0) {
+        setError(tr("Не выбран владелец"));
+        return false;
+    }
+
+    SqlParams p;
+    const QString entity = p.add(entityId);
+    const QString car = p.add(number);
+
+    // RETURNING: пусто - машина не найдена либо у лица нет записи владельца
+    const QString sql = legal
+                            ? QStringLiteral(
+                                  "UPDATE maindatabase.\"Автомобиль\" a SET \"id_Владельца\" = c.\"id_Владельца\" "
+                                  "FROM maindatabase.\"Юридическое_лицо\" c "
+                                  "WHERE c.id = %1 AND a.\"Гос_номер\" = %2 "
+                                  "RETURNING a.\"Гос_номер\"").arg(entity, car)
+                            : QStringLiteral(
+                                  "UPDATE maindatabase.\"Автомобиль\" a SET \"id_Владельца\" = "
+                                  "(SELECT va.\"id_Владельца\" FROM maindatabase.\"ВладельцыАвто\" va "
+                                  " WHERE va.\"id_ФизЛица\" = %1 ORDER BY va.\"id_Владельца\" LIMIT 1) "
+                                  "WHERE a.\"Гос_номер\" = %2 "
+                                  "AND EXISTS (SELECT 1 FROM maindatabase.\"ВладельцыАвто\" va "
+                                  "            WHERE va.\"id_ФизЛица\" = %1) "
+                                  "RETURNING a.\"Гос_номер\"").arg(entity, car);
+
+    const QByteArray utf8 = sql.toUtf8();
+    const int id = getContext().executeQuery(this, utf8.constData(), &p.map,
+                                             &CarsBackend::bindOwnerCallback, MAINSCHEMA);
+    if (id == -1) {
+        setError(tr("Не удалось отправить запрос"));
+        return false;
+    }
+    return true;
+}
+
+bool CarsBackend::clearOwner(const QString &plate)
+{
+    if (!canEdit()) {
+        setError(tr("Недостаточно прав для изменения"));
+        return false;
+    }
+    const QString number = plate.trimmed().toUpper();
+    if (number.isEmpty()) {
+        setError(tr("Не указан госномер автомобиля"));
+        return false;
+    }
+    SqlParams p;
+    const QString car = p.add(number);
+    const QString sql = QStringLiteral(
+                            "UPDATE maindatabase.\"Автомобиль\" SET \"id_Владельца\" = NULL "
+                            "WHERE \"Гос_номер\" = %1 RETURNING \"Гос_номер\"").arg(car);
+
+    const QByteArray utf8 = sql.toUtf8();
+    const int id = getContext().executeQuery(this, utf8.constData(), &p.map,
+                                             &CarsBackend::bindOwnerCallback, MAINSCHEMA);
+    if (id == -1) {
+        setError(tr("Не удалось отправить запрос"));
+        return false;
+    }
+    return true;
+}
+
+void CarsBackend::bindOwnerCallback(void *user, int, const QVariantList &rows, const char *error)
+{
+    CarsBackend *self = static_cast<CarsBackend *>(user);
+    if (error) {
+        self->setError(QString::fromUtf8(error));
+        emit self->ownerBindFailed();
+        return;
+    }
+    if (rows.isEmpty()) {
+        self->setError(tr("Владелец не изменён: автомобиль не найден или у выбранного лица нет записи владельца"));
+        emit self->ownerBindFailed();
+        return;
+    }
+    self->clearError();
+    self->loadData();          // столбец «Владелец» в таблице обновится
+    emit self->ownerBound();
 }
 
 // Фабрика для меню: systemval.menu.func_name = 'Cars'
