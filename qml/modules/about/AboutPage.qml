@@ -11,11 +11,11 @@ Page {
     background: null // прозрачно: виден узор рабочей области
 
     readonly property var rows: controller ? [
-        { label: "Версия",        value: controller.version },
-        { label: "Сборка",        value: controller.buildDate },
+        { label: qsTr("Версия"),        value: controller.version },
+        { label: qsTr("Сборка"),        value: controller.buildDate },
         { label: "Qt",            value: controller.qtVersion },
-        { label: "Технологии",    value: controller.technologies },
-        { label: "Назначение",    value: controller.author }
+        { label: qsTr("Технологии"),    value: controller.technologies },
+        { label: qsTr("Назначение"),    value: controller.author }
     ] : []
 
     // Скрытый помощник для копирования в буфер обмена
@@ -120,7 +120,7 @@ Page {
 
                     // Используем ваш шаблон PanelButton. Переопределяем ширину, чтобы они не растягивались
                     PanelButton {
-                        text: "Копировать"
+                        text: qsTr("Копировать")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140
@@ -131,7 +131,7 @@ Page {
                                 return r.label + ": " + r.value;
                             }).join("\n");
 
-                            const header = (page.controller ? page.controller.appName : "О программе") +
+                            const header = (page.controller ? page.controller.appName : qsTr("О программе")) +
                                            (page.controller && page.controller.description ? "\n" + page.controller.description : "");
 
                             clipboardHelper.copyText(header + "\n\n" + lines);
@@ -143,7 +143,7 @@ Page {
                     }
 
                     PanelButton {
-                        text: "Закрыть"
+                        text: qsTr("Закрыть")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false

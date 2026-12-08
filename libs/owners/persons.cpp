@@ -1,4 +1,5 @@
 #include <QVariant>
+#include <QCoreApplication>
 #include "personBackend.h"
 #include "ownersCommon.h"
 
@@ -40,7 +41,7 @@ bool fieldExpr(const Field &f, const QVariantMap &values, SqlParams &params,
 
     if (!hasValue(v)) {
         if (f.required) {
-            error = QStringLiteral("Не заполнено поле: ") + name;
+            error = QCoreApplication::translate("PersonBackend", "Не заполнено поле: %1").arg(name);
             return false;
         }
         expr = params.add(nullText());
@@ -49,7 +50,7 @@ bool fieldExpr(const Field &f, const QVariantMap &values, SqlParams &params,
     if (f.isDate) {
         QString iso;
         if (!parseDate(v, iso)) {
-            error = QStringLiteral("Неверная дата в поле: ") + name;
+            error = QCoreApplication::translate("PersonBackend", "Неверная дата в поле: %1").arg(name);
             return false;
         }
         expr = QStringLiteral("CAST(%1 AS date)").arg(params.add(iso));
@@ -100,7 +101,7 @@ PersonBackend::PersonBackend(Context ctx)
 void PersonBackend::loadData(const QString &userSql)
 {
     if (!canSelect()) {
-        setError(QStringLiteral("Недостаточно прав для чтения"));
+        setError(tr("Недостаточно прав для чтения"));
         return;
     }
     if (!m_categoriesLoaded)
@@ -134,7 +135,7 @@ ORDER BY p.id
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &ICrudBackend::selectCallback, MAINSCHEMA);
     if (id == -1)
-        setError(QStringLiteral("Не удалось отправить запрос"));
+        setError(tr("Не удалось отправить запрос"));
 }
 
 // Отправка INSERT/UPDATE/DELETE; после успеха modifyCallback перезагружает таблицу
@@ -144,7 +145,7 @@ bool PersonBackend::run(const QString &sql, const QVariantMap &params)
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &ICrudBackend::modifyCallback, MAINSCHEMA);
     if (id == -1) {
-        setError(QStringLiteral("Не удалось отправить запрос"));
+        setError(tr("Не удалось отправить запрос"));
         return false;
     }
     return true;
@@ -153,7 +154,7 @@ bool PersonBackend::run(const QString &sql, const QVariantMap &params)
 bool PersonBackend::addRow(const QVariantMap &values)
 {
     if (!canAdd()) {
-        setError(QStringLiteral("Недостаточно прав для добавления"));
+        setError(tr("Недостаточно прав для добавления"));
         return false;
     }
 
@@ -193,7 +194,7 @@ bool PersonBackend::addRow(const QVariantMap &values)
 bool PersonBackend::editRow(int row, const QVariantMap &values)
 {
     if (!canEdit()) {
-        setError(QStringLiteral("Недостаточно прав для изменения"));
+        setError(tr("Недостаточно прав для изменения"));
         return false;
     }
 
@@ -217,7 +218,7 @@ bool PersonBackend::editRow(int row, const QVariantMap &values)
         sets << QStringLiteral("\"id_Улицы\" = ") + expr;
 
     if (sets.isEmpty()) {
-        setError(QStringLiteral("Нет изменений для сохранения"));
+        setError(tr("Нет изменений для сохранения"));
         return false;
     }
 
@@ -230,7 +231,7 @@ bool PersonBackend::editRow(int row, const QVariantMap &values)
 bool PersonBackend::removeRow(int row)
 {
     if (!canDelete()) {
-        setError(QStringLiteral("Недостаточно прав для удаления"));
+        setError(tr("Недостаточно прав для удаления"));
         return false;
     }
 

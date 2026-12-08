@@ -74,7 +74,7 @@ Page {
 
     FolderDialog {
         id: folderDialog
-        title: "Папка для сохранения"
+        title: qsTr("Папка для сохранения")
         currentFolder: page.controller ? page.controller.toUrl(page.exportDir) : ""
         onAccepted: page.exportDir = page.controller.toLocalPath(selectedFolder)
     }
@@ -114,7 +114,7 @@ Page {
             errorMessage: page.controller ? page.controller.lastError : ""
             infoMessage: page.controller ? page.controller.lastInfo : ""
             buttonsWidth: Math.max(200, page.width * 0.2)
-            placeholder: "Свой SELECT для выгрузки, например: SELECT * FROM maindatabase.\"Автомобиль\"   (Ctrl+Enter - выполнить)"
+            placeholder: qsTr("Свой SELECT для выгрузки, например: SELECT * FROM maindatabase.\"Автомобиль\"   (Ctrl+Enter - выполнить)")
             onRunRequested: page.runUserQuery()
 
             buttons: Component {
@@ -122,7 +122,7 @@ Page {
                     spacing: 4
 
                     PanelButton {
-                        text: "Экспорт в Word"
+                        text: qsTr("Экспорт в Word")
                         accent: "#2b579a" // фирменный цвет Word — оставляем
                         iconSource: Qt.resolvedUrl("../../images/icons/word.svg")
                         visible: page.controller ? page.controller.canSelect : false
@@ -130,7 +130,7 @@ Page {
                         onClicked: page.openExport("word")
                     }
                     PanelButton {
-                        text: "Экспорт в Excel"
+                        text: qsTr("Экспорт в Excel")
                         accent: "#217346" // фирменный цвет Excel — оставляем
                         iconSource: Qt.resolvedUrl("../../images/icons/excel.svg")
                         visible: page.controller ? page.controller.canSelect : false
@@ -139,7 +139,7 @@ Page {
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
-                        text: "Выполнить SQL-запрос"
+                        text: qsTr("Выполнить SQL-запрос")
                         accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
@@ -168,7 +168,7 @@ Page {
                         spacing: 4
 
                         Text {
-                            text: "Имя файла"
+                            text: qsTr("Имя файла")
                             color: Theme.text
                             font.pixelSize: 13
                         }
@@ -213,7 +213,7 @@ Page {
                         spacing: 4
 
                         Text {
-                            text: "Папка"
+                            text: qsTr("Папка")
                             color: Theme.text
                             font.pixelSize: 13
                         }
@@ -238,7 +238,7 @@ Page {
                                 }
                             }
                             PanelButton {
-                                text: "Обзор…"
+                                text: qsTr("Обзор…")
                                 Layout.fillWidth: false
                                 Layout.preferredWidth: 90
                                 Layout.preferredHeight: 32
@@ -252,7 +252,7 @@ Page {
                         spacing: 8
 
                         PanelButton {
-                            text: "Экспорт"
+                            text: qsTr("Экспорт")
                             accent: Theme.accent
                             textColor: Theme.onaccent
                             Layout.fillWidth: false
@@ -262,7 +262,7 @@ Page {
                             onClicked: page.runExport()
                         }
                         PanelButton {
-                            text: "Отмена"
+                            text: qsTr("Отмена")
                             accent: Theme.panel
                             textColor: Theme.onaccent
                             Layout.fillWidth: false

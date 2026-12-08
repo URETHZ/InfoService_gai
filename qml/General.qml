@@ -11,7 +11,7 @@ Page {
     property bool working: true
 
     Component.onCompleted: {
-        mainFrame.title = "АИС ГАИ - Главное меню"
+        mainFrame.title = qsTr("АИС ГАИ - Главное меню")
         mainFrame.minimumWidth = 500
         mainFrame.minimumHeight = 500
         buildMenu()
@@ -79,7 +79,7 @@ Page {
             var lib = LibsLoader.runModuleFunction(node.dll_name, node.func_name, node.menu_id);
             if(lib)
             {
-                const comp = Qt.createComponent(pageList.getPagePath(node.menu_id))
+                const comp = Qt.createComponent(pageList.getNodePagePath(node))
                 if (comp.status !== Component.Ready) {
                     console.error(comp.errorString())
                     return
@@ -90,11 +90,11 @@ Page {
                 errorText.text = ""
             }
             else{
-                errorText.text = LibsLoader.error ? "● Ошибка: "+ LibsLoader.error: "Незвестная ошибка"
+                errorText.text = LibsLoader.error ? qsTr("● Ошибка: %1").arg(LibsLoader.error) : qsTr("Незвестная ошибка")
             }
         }
         else {
-            errorText.text = LibsLoader.error ? "● Ошибка: "+ LibsLoader.error: "Незвестная ошибка"
+            errorText.text = LibsLoader.error ? qsTr("● Ошибка: %1").arg(LibsLoader.error) : qsTr("Незвестная ошибка")
         }
     }
 
@@ -168,7 +168,7 @@ Page {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Authorization.currentLogin !== "" ? Authorization.currentLogin : "Пользователь"
+                    text: Authorization.currentLogin !== "" ? Authorization.currentLogin : qsTr("Пользователь")
                     color: Theme.text
                     font.pixelSize: 15
                 }
@@ -202,7 +202,7 @@ Page {
                 }
 
                 StyledMenuItem {
-                    text: "Сменить пользователя"
+                    text: qsTr("Сменить пользователя")
                     onTriggered: {
                         Authorization.logout()
                         mainStack.replace("LoginScreen.qml")
@@ -215,7 +215,7 @@ Page {
                     }
                 }
                 StyledMenuItem {
-                    text: "Выход"
+                    text: qsTr("Выход")
                     onTriggered: Qt.quit()
                 }
             }
@@ -413,7 +413,7 @@ Page {
                 Layout.leftMargin: 5
                 font.pixelSize: 14
                 color: Theme.textMuted
-                text: "Соединение:"
+                text: qsTr("Соединение:")
             }
             Text {
                 id: dbConnection

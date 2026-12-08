@@ -38,7 +38,7 @@ public:
     // Автомобили лица с указанным id. Результат - в carsModel
     Q_INVOKABLE void loadCars(int ownerId) {
         if (!canSelect()) {
-            setCarsError(QStringLiteral("Недостаточно прав для чтения"));
+            setCarsError(tr("Недостаточно прав для чтения"));
             return;
         }
         m_carsOwnerId = ownerId;
@@ -48,7 +48,7 @@ public:
         const int req = getContext().executeQuery(this, sql.constData(), &params,
                                                   &IOwnerBackend::carsCallback, MAINSCHEMA);
         if (req == -1)
-            setCarsError(QStringLiteral("Не удалось отправить запрос"));
+            setCarsError(tr("Не удалось отправить запрос"));
     }
 
     // Очищает таблицу автомобилей (например, при закрытии карточки)

@@ -4,6 +4,7 @@
 #include <QQmlContext>
 #include <qdebug.h>
 #include <QQuickStyle>
+#include "languageManager.h"
 
 int main(int argc, char *argv[])
 {
@@ -14,6 +15,12 @@ int main(int argc, char *argv[])
     //app.setWindowIcon(QIcon(":/qml/logo_gray.ico"));
 
     QQmlApplicationEngine engine;
+
+    // Язык: движок нужен для retranslate(); стартовый язык - из settings.ini
+    // (после входа его заменит язык из БД)
+    LanguageManager::instance().setEngine(&engine);
+    LanguageManager::instance().applyFromLocalSettings();
+
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreationFailed,

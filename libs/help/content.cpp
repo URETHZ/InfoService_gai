@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include <QVariantMap>
 #include "contentBackend.h"
 
@@ -11,8 +12,8 @@ namespace {
 QVariantMap chapter(const char *title, const char *html)
 {
     QVariantMap m;
-    m.insert(QStringLiteral("title"), QString::fromUtf8(title));
-    m.insert(QStringLiteral("text"), QString::fromUtf8(html));
+    m.insert(QStringLiteral("title"), QCoreApplication::translate("HelpContent", title));
+    m.insert(QStringLiteral("text"), QCoreApplication::translate("HelpContent", html));
     return m;
 }
 
@@ -20,7 +21,7 @@ QVariantList buildChapters()
 {
     QVariantList list;
 
-    list << chapter("1. Общие сведения", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "1. Общие сведения"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Общие сведения</h2>
 <p>АИС ГАИ предназначена для учёта транспортных средств, их владельцев, ДТП и техосмотров,
 а также для получения отчётов.</p>
@@ -37,9 +38,9 @@ QVariantList buildChapters()
 <li><b>Esc</b> - закрыть панель редактирования, карточку или меню.</li>
 <li><b>Ctrl+Enter</b> - выполнить запрос в поле SQL.</li>
 </ul>
-)html");
+)html"));
 
-    list << chapter("2. Вход и настройки подключения", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "2. Вход и настройки подключения"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Вход и настройки подключения</h2>
 <p>Для входа введите логин и пароль и нажмите «Войти». Сверху экрана показывается состояние соединения с сервером.</p>
 <h3>Настройки подключения</h3>
@@ -54,9 +55,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 <li><b>D</b> - удаление записей.</li>
 </ul>
 <p>Кнопки без соответствующего права скрываются.</p>
-)html");
+)html"));
 
-    list << chapter("3. Справочники", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "3. Справочники"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Справочники</h2>
 <p>Раздел «Справочники» содержит списки, которые используются в остальных модулях:</p>
 <ul>
@@ -73,9 +74,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 <p>Все поля обязательны. Если запись уже используется (например, город указан у владельца),
 база данных откажет в удалении, а причина будет показана в поле ответа внизу.</p>
 <p>Названия городов и улиц не должны повторяться, регистр и пробелы по краям не учитываются.</p>
-)html");
+)html"));
 
-    list << chapter("4. Юридические лица", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "4. Юридические лица"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Юридические лица</h2>
 <p>Раздел «Владельцы -&gt; Юридические лица» - организации, на которые зарегистрированы автомобили.</p>
 <h3>Поля записи</h3>
@@ -88,9 +89,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 <li><b>Фамилия, имя, отчество руководителя</b> (отчество необязательно).</li>
 </ul>
 <p>Поля, отмеченные звёздочкой, обязательны. Организацию, на которую записаны автомобили, удалить нельзя.</p>
-)html");
+)html"));
 
-    list << chapter("5. Физические лица и ВУ", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "5. Физические лица и ВУ"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Физические лица</h2>
 <p>Раздел «Владельцы -&gt; Физические лица» ведёт учёт граждан.</p>
 <h3>Поля записи</h3>
@@ -111,9 +112,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 <li>если удостоверения нет - кнопка «Создать ВУ» предложит ввести номер, дату и выбрать хотя бы одну категорию.</li>
 </ul>
 <p>Номер ВУ имеет формат: две цифры, две русские буквы, шесть цифр.</p>
-)html");
+)html"));
 
-    list << chapter("6. Инспекторы", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "6. Инспекторы"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Инспекторы</h2>
 <p>Раздел «Сотрудники -&gt; Инспекторы» - список сотрудников, которые проводят техосмотры и расследуют ДТП.</p>
 <h3>Поля записи</h3>
@@ -123,9 +124,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 <li><b>Звание</b> - одно из: лейтенант, старший лейтенант, капитан, майор, подполковник, полковник.</li>
 </ul>
 <p>Инспектора, который указан в техосмотре или ДТП, удалить нельзя.</p>
-)html");
+)html"));
 
-    list << chapter("7. Документы и отчёты", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "7. Документы и отчёты"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Документы и отчёты</h2>
 <p>В разделе «Документы» собраны готовые отчёты:</p>
 <ul>
@@ -143,9 +144,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 </ol>
 <p>В файл попадает ровно то, что сейчас показано в таблице. Имя файла не может содержать символы
 \ / : * ? " &lt; &gt; |</p>
-)html");
+)html"));
 
-    list << chapter("8. Свой SQL-запрос", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "8. Свой SQL-запрос"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Свой SQL-запрос</h2>
 <p>В нижней части каждой страницы с таблицей есть поле для SQL-запроса и поле ответа.
 Результат запроса SELECT выводится прямо в таблицу. Выполнить запрос можно кнопкой
@@ -158,9 +159,9 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 </ul>
 <p>Если запрос не выполнен, причина показывается красным в поле ответа. Успешное действие
 отмечается словом «OK». Границу панели можно перетаскивать мышью, а кнопка справа сворачивает её.</p>
-)html");
+)html"));
 
-    list << chapter("9. Смена пароля", R"html(
+    list << chapter(QT_TRANSLATE_NOOP("HelpContent", "9. Смена пароля"), QT_TRANSLATE_NOOP("HelpContent", R"html(
 <h2>Смена пароля</h2>
 <p>Пункт «Разное -&gt; Сменить пароль» меняет пароль текущего пользователя.</p>
 <ol>
@@ -170,7 +171,7 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
 </ol>
 <p>Флажок «Скрыть пароль» переключает отображение вводимых символов.
 Для смены пароля нужно право на изменение (E) для этого пункта меню.</p>
-)html");
+)html"));
 
     return list;
 }

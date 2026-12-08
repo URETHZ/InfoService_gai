@@ -10,13 +10,13 @@ Page {
     background: null
 
     StackView.onActivating: {
-        mainFrame.title = "АИС ГАИ - Восстановление пароля"
+        mainFrame.title = qsTr("АИС ГАИ - Восстановление пароля")
         mainFrame.minimumHeight = 450
         mainFrame.minimumWidth = 500
     }
 
     Component.onCompleted: {
-        mainFrame.title = "АИС ГАИ - Восстановление пароля"
+        mainFrame.title = qsTr("АИС ГАИ - Восстановление пароля")
         mainFrame.minimumHeight = 450
         mainFrame.minimumWidth = 500
     }
@@ -52,14 +52,14 @@ Page {
                     spacing: 8
                     Rectangle { width: 3; height: 20; radius: 1.5; color: Theme.accent }
                     Text {
-                        text: "Восстановление пароля"
+                        text: qsTr("Восстановление пароля")
                         color: Theme.text
                         font.pixelSize: 18
                         font.bold: true
                     }
                 }
                 Text {
-                    text: "Через двухфакторную аутентификацию"
+                    text: qsTr("Через двухфакторную аутентификацию")
                     color: Theme.textMuted
                     font.pixelSize: 12
                 }
@@ -90,7 +90,7 @@ Page {
                 ColumnLayout {
                     spacing: 12
                     Text {
-                        text: "Введите логин пользователя"
+                        text: qsTr("Введите логин пользователя")
                         color: Theme.text
                         font.pixelSize: 14
                         wrapMode: Text.Wrap
@@ -115,7 +115,7 @@ Page {
                     }
                     Item { Layout.fillHeight: true }
                     PanelButton {
-                        text: "Далее"
+                        text: qsTr("Далее")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 120
@@ -130,7 +130,7 @@ Page {
                 ColumnLayout {
                     spacing: 12
                     Text {
-                        text: "Введите код из Google Authenticator"
+                        text: qsTr("Введите код из Google Authenticator")
                         color: Theme.text
                         font.pixelSize: 14
                         wrapMode: Text.Wrap
@@ -164,7 +164,7 @@ Page {
                         Layout.fillWidth: true
                         spacing: 8
                         PanelButton {
-                            text: "Назад"
+                            text: qsTr("Назад")
                             accent: Theme.panel
                             textColor: Theme.text
                             Layout.fillWidth: false
@@ -174,7 +174,7 @@ Page {
                         }
                         Item { Layout.fillWidth: true }
                         PanelButton {
-                            text: "Подтвердить"
+                            text: qsTr("Подтвердить")
                             accent: Theme.accent
                             Layout.fillWidth: false
                             Layout.preferredWidth: 130
@@ -189,7 +189,7 @@ Page {
                 ColumnLayout {
                     spacing: 12
                     Text {
-                        text: "Введите новый пароль"
+                        text: qsTr("Введите новый пароль")
                         color: Theme.text
                         font.pixelSize: 14
                         wrapMode: Text.Wrap
@@ -200,7 +200,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         font.pixelSize: 14
-                        placeholderText: "Новый пароль (мин. 6 символов)"
+                        placeholderText: qsTr("Новый пароль (мин. 6 символов)")
                         placeholderTextColor: Theme.textDisabled
                         color: Theme.text
                         selectionColor: Theme.accent
@@ -218,7 +218,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         font.pixelSize: 14
-                        placeholderText: "Повторите пароль"
+                        placeholderText: qsTr("Повторите пароль")
                         placeholderTextColor: Theme.textDisabled
                         color: Theme.text
                         selectionColor: Theme.accent
@@ -233,7 +233,7 @@ Page {
                             if (newPassField.text === confirmPassField.text)
                                 RecoveryPassword.setNewPassword(newPassField.text)
                             else
-                                errorLabel.text = "Пароли не совпадают"
+                                errorLabel.text = qsTr("Пароли не совпадают")
                         }
                     }
                     Item { Layout.fillHeight: true }
@@ -241,7 +241,7 @@ Page {
                         Layout.fillWidth: true
                         spacing: 8
                         PanelButton {
-                            text: "Назад"
+                            text: qsTr("Назад")
                             accent: Theme.panel
                             textColor: Theme.text
                             Layout.fillWidth: false
@@ -251,7 +251,7 @@ Page {
                         }
                         Item { Layout.fillWidth: true }
                         PanelButton {
-                            text: "Сменить пароль"
+                            text: qsTr("Сменить пароль")
                             accent: Theme.accent
                             Layout.fillWidth: false
                             Layout.preferredWidth: 150
@@ -275,14 +275,14 @@ Page {
                         Layout.alignment: Qt.AlignHCenter
                     }
                     Text {
-                        text: "Пароль успешно изменён"
+                        text: qsTr("Пароль успешно изменён")
                         color: Theme.text
                         font.pixelSize: 16
                         font.bold: true
                         Layout.alignment: Qt.AlignHCenter
                     }
                     Text {
-                        text: "Теперь вы можете войти с новым паролем"
+                        text: qsTr("Теперь вы можете войти с новым паролем")
                         color: Theme.textMuted
                         font.pixelSize: 13
                         Layout.alignment: Qt.AlignHCenter
@@ -290,7 +290,7 @@ Page {
                     }
                     Item { Layout.fillHeight: true }
                     PanelButton {
-                        text: "Вернуться к входу"
+                        text: qsTr("Вернуться к входу")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 180

@@ -11,18 +11,18 @@ Page {
 
     // Подсказки: слева действие, справа клавиши (каждая в своей плашке)
     readonly property var hints: [
-        { label: "Открыть модуль",       keys: ["Верхнее меню"] },
-        { label: "Обновить справочник",  keys: ["F5"] },
-        { label: "Сменить пароль",       keys: ["Меню пользователя"] },
-        { label: "Закрыть меню",         keys: ["Esc"] }
+        { label: qsTr("Открыть модуль"),       keys: [qsTr("Верхнее меню")] },
+        { label: qsTr("Обновить справочник"),  keys: ["F5"] },
+        { label: qsTr("Сменить пароль"),       keys: [qsTr("Меню пользователя")] },
+        { label: qsTr("Закрыть меню"),         keys: ["Esc"] }
     ]
 
     // Функция для определения времени суток
     function getGreeting() {
         const hour = new Date().getHours()
-        if (hour >= 5 && hour < 12) return "Доброе утро"
-        if (hour >= 12 && hour < 18) return "Добрый день"
-        return "Добрый вечер"
+        if (hour >= 5 && hour < 12) return qsTr("Доброе утро")
+        if (hour >= 12 && hour < 18) return qsTr("Добрый день")
+        return qsTr("Добрый вечер")
     }
 
     // Приветствие меняется, даже если приложение открыто долго
@@ -53,7 +53,7 @@ Page {
 
         // --- ПРИВЕТСТВИЕ ---
         Text {
-            text: defPage.greeting + ", " + (Authorization.currentLogin || "Пользователь") + "!"
+            text: defPage.greeting + ", " + (Authorization.currentLogin || qsTr("Пользователь")) + "!"
             textFormat: Text.PlainText
             color: Theme.text
             font.pixelSize: 24

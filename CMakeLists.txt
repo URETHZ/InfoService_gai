@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Qml Quick QuickControls2 Sql)
+find_package(Qt6 REQUIRED COMPONENTS Core Qml Quick QuickControls2 Sql LinguistTools)
 qt_standard_project_setup(REQUIRES 6.10)
 
 # ---------------- папки вывода ----------------
@@ -26,6 +26,8 @@ set(CPP_SOURCES
     src/config/appSettings.cpp
     src/config/libsLoader.h
     src/config/libsLoader.cpp
+    src/config/languageManager.h
+    src/config/languageManager.cpp
     src/server/databaseWorker.h
     src/server/databaseWorker.cpp
     src/server/queryManager.cpp
@@ -238,6 +240,20 @@ add_dependencies(appGai DOCS)
 add_dependencies(appGai MAIN)
 add_dependencies(appGai HELP)
 add_dependencies(appGai OWNERS)
+
+# ================= переводы (QTranslator: .ts -> .qm, qm зашиваются в appGai) =================
+# TARGETS: lupdate сканирует исходники exe и всех модулей-DLL, иначе строки из libs/ не попадут в .ts
+# Файлы .qm кладутся в ресурсы приложения по пути :/translations/gai_ru.qm и :/translations/gai_en.qm
+# Обновить .ts:  cmake --build <build-dir> --target update_translations
+# Собрать .qm:   cmake --build <build-dir> --target release_translations (или обычная сборка)
+qt_add_translations(appGai
+    TARGETS appGai REFER DOCS MAIN HELP OWNERS
+    TS_FILES
+        translations/gai_ru.ts
+        translations/gai_en.ts
+        translations/gai_zh.ts
+    RESOURCE_PREFIX /translations
+)
 
 install(TARGETS appGai RUNTIME DESTINATION .)
 install(TARGETS REFER  RUNTIME DESTINATION libs)

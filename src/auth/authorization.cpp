@@ -6,12 +6,16 @@
 #include <QCoreApplication>
 #include <QThread>
 #include <QJSEngine>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QDir>
 
 #include "appSettings.h"
 #include "authorization.h"
 #include "hexByArgon2.h"
 #include "queryManager.h"
 #include "defenitions.h"
+#include "languageManager.h"
 
 // Метод авторизации после запроса в БД
 Authorization::AuthStatus Authorization::authorize(const QString &password, const QString &DBHashpassword) {
@@ -131,6 +135,16 @@ int Authorization::takeRights(const QVariantMap &params) {
 
 }
 
+int Authorization::takeSettings(const QVariantMap &params) {
+    // LEFT JOIN: у нового пользователя строки в user_settings может ещё не быть
+    return Authorization::executeQueryAsync(
+                                         "SELECT s.theme, s.font_size, s.language, s.confirm_delete, "
+                                         "s.auto_lock_min, s.export_dir "
+                                         "FROM systemval.users AS u "
+                                         "LEFT JOIN systemval.user_settings AS s ON s.user_id = u.user_id "
+                                         "WHERE u.username = :login", params);
+}
+
 static QVariantMap buildNode(int id,
                              const QHash<int, QVariantMap> &nodes,
                              const QHash<int, QList<int>> &childIds)
@@ -174,6 +188,45 @@ void Authorization::setRights(const QVariantList &data) {
         userRights.insert(query.value("menu_id").toInt(), mask);
     }
 }
+// Зеркало настроек в settings.ini (группа user/, как в SettingsBackend::persistLocal),
+// чтобы экран входа открывался на последнем выбранном языке даже без БД
+static void persistLocalSetting(const QString &key, const QVariant &value)
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    QDir().mkpath(dir);
+    QSettings s(dir + QStringLiteral("/settings.ini"), QSettings::IniFormat);
+    s.setValue(QStringLiteral("user/") + key, value);
+}
+
+static QVariant valueOrDefault(const QVariant &v, const QVariant &def)
+{
+    return (v.isValid() && !v.isNull()) ? v : def;
+}
+
+void Authorization::setSettings(const QVariantList &data)
+{
+    const QVariantMap row = data.isEmpty() ? QVariantMap() : data.first().toMap();
+
+    m_theme         = valueOrDefault(row.value("theme"),          QStringLiteral("dark")).toString();
+    m_fontSize      = valueOrDefault(row.value("font_size"),      14).toInt();
+    m_language      = valueOrDefault(row.value("language"),       QStringLiteral("ru")).toString();
+    m_confirmDelete = valueOrDefault(row.value("confirm_delete"), true).toBool();
+    m_autoLockMin   = valueOrDefault(row.value("auto_lock_min"),  0).toInt();
+    m_exportDir     = valueOrDefault(row.value("export_dir"),     QString()).toString();
+
+    persistLocalSetting(QStringLiteral("theme"),         m_theme);
+    persistLocalSetting(QStringLiteral("fontSize"),      m_fontSize);
+    persistLocalSetting(QStringLiteral("language"),      m_language);
+    persistLocalSetting(QStringLiteral("confirmDelete"), m_confirmDelete);
+    persistLocalSetting(QStringLiteral("autoLockMin"),   m_autoLockMin);
+    persistLocalSetting(QStringLiteral("exportDir"),     m_exportDir);
+
+    // Язык применяем сразу: к моменту открытия главного окна все qsTr()/tr() уже на нём
+    LanguageManager::instance().apply(m_language);
+
+    emit userSettingsChanged();
+}
+
 void Authorization::logout(){
     m_menuTree = {};
     userRights = {};

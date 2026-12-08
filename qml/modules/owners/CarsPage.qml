@@ -10,8 +10,22 @@ import Gai
 Page {
     id: page
     property var controller
-    property int ownerId: -1  // если > 0, фильтр по владельцу
+    property int ownerId: -1  // Автомобиль.id_Владельца; если > 0, показываются авто только этого владельца
     property string ownerName: ""
+
+    // Поля редактора в порядке показа; имена совпадают со столбцами таблицы и ключами addRow/editCar.
+    // «Владелец» не редактируется: он берётся из ВладельцыАвто / Юридическое_лицо
+    readonly property var carFields: [
+        "Гос. номер", "Марка", "Модель", "Тип ТС", "Цвет", "Год выпуска", "Руль",
+        "Объём двигателя", "Мощность", "Номер двигателя", "VIN", "Дата постановки на учёт"
+    ]
+    readonly property var optionalFields: ["Тип ТС", "Цвет", "Руль", "Номер двигателя", "VIN"]
+    readonly property var fieldHints: ({
+        "Гос. номер": qsTr("например, А123ВС154"),
+        "Год выпуска": qsTr("например, 2015"),
+        "Объём двигателя": qsTr("например, 2.0"),
+        "Дата постановки на учёт": qsTr("ДД.ММ.ГГГГ")
+    })
 
     readonly property int headerHeight: 35
     readonly property int rowHeight: 32
@@ -19,28 +33,36 @@ Page {
 
     property string editorMode: ""
     property var editorFields: []
-    property var editorId: null
+    property var editorId: null      // госномер изменяемой или удаляемой записи (ключа id у автомобиля нет)
     property string editorSummary: ""
     readonly property bool editorOpen: editorMode !== ""
 
     background: null
 
-    // Инициализация контроллера
+    // Инициализация контроллера: страница открывается и из меню (все автомобили),
+    // и из «Владельцев» (ownerId > 0 - автомобили одного владельца)
     Component.onCompleted: {
-        // OWNERS.dll уже загружена (мы в Owners.qml), вызываем фабрику Cars
-        // menu_id = -1, т.к. это не пункт меню; права берём от владельца
         if (controller) {
-            //controller.loadData(ownerId)
-            //controller.loadBrands()
+            controller.setOwnerFilter(ownerId)   // запоминает фильтр и загружает список
+            controller.loadBrands()
         } else {
             console.error("Не удалось загрузить CarsBackend из OWNERS.dll")
+        }
+    }
+
+    // Ошибка при свёрнутом блоке: раскрываем его, иначе её не будет видно
+    Connections {
+        target: page.controller
+        function onErrorOccurred() {
+            if (page.controller.lastError !== "")
+                queryPanel.expand()
         }
     }
 
     Shortcut {
         sequence: "F5"
         enabled: page.visible
-        onActivated: if (page.controller) page.controller.loadData(page.ownerId)
+        onActivated: if (page.controller) page.controller.loadData()
     }
 
     function selectedRow() {
@@ -52,6 +74,40 @@ Page {
         return v === undefined ? null : v
     }
 
+    // Случайная строка заданной длины: чтобы уникальные поля не повторялись
+    function randomChars(alphabet, length) {
+        let s = ""
+        for (let i = 0; i < length; ++i)
+            s += alphabet.charAt(Math.floor(Math.random() * alphabet.length))
+        return s
+    }
+
+    // Значения по умолчанию для новой записи
+    function defaultValues() {
+        const digits = "0123456789"
+        const letters = "АВЕКМНОРСТУХ"
+        const vin = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789"
+        // Марка и модель должны быть в справочниках: берём пару из первой строки таблицы
+        const brand = controller.model.rowCount() > 0 ? modelValue(0, "Марка") : null
+        const model = controller.model.rowCount() > 0 ? modelValue(0, "Модель") : null
+        const hasPair = !!brand && !!model
+        return {
+            "Гос. номер": randomChars(letters, 1) + randomChars(digits, 3) + randomChars(letters, 2) + "154",
+            "Марка": hasPair ? String(brand) : "Toyota",
+            "Модель": hasPair ? String(model) : "Camry",
+            // тип, цвет и руль - как в первой строке (значения, которые БД уже принимает)
+            "Тип ТС": String((controller.model.rowCount() > 0 ? modelValue(0, "Тип ТС") : null) ?? ""),
+            "Цвет": String((controller.model.rowCount() > 0 ? modelValue(0, "Цвет") : null) ?? ""),
+            "Руль": String((controller.model.rowCount() > 0 ? modelValue(0, "Руль") : null) ?? ""),
+            "Год выпуска": "2018",
+            "Объём двигателя": "2.0",
+            "Мощность": "150",
+            "Номер двигателя": randomChars(digits, 10),
+            "VIN": randomChars(vin, 17),
+            "Дата постановки на учёт": Qt.formatDate(new Date(), "dd.MM.yyyy")
+        }
+    }
+
     function openEditor(mode) {
         if (!controller)
             return
@@ -59,31 +115,33 @@ Page {
         if (mode !== "add" && row < 0)
             return
 
-        let idValue = null
+        // Ключ автомобиля - госномер
+        let plate = null
         if (row >= 0) {
-            idValue = modelValue(row, "id")
-            if (idValue === null)
-                return
+            plate = modelValue(row, "Гос. номер")
+            if (plate === null || String(plate).trim() === "")
+                return                   // без госномера запись не определить
+            plate = String(plate)
         }
 
+        // Поля редактора заполняются данными выделенной строки (в том числе скрытыми столбцами)
         const fields = []
-        const lines = []
-        for (let c = 0; c < dataTable.columnCount; ++c) {
-            const name = dataTable.headerName(c)
-            const value = row >= 0 ? dataTable.cellValue(row, c) : ""
-            lines.push(name + ": " + String(value ?? ""))
-            if (name === "id")
-                idValue = value
-            else
-                fields.push({ name: name, value: String(value ?? "") })
+        const defaults = mode === "add" ? defaultValues() : ({})
+        for (const name of carFields) {
+            const value = row >= 0 ? String(modelValue(row, name) ?? "") : (defaults[name] ?? "")
+            fields.push({ name: name, value: value, optional: optionalFields.indexOf(name) >= 0 })
         }
 
-        if (mode !== "add" && idValue === null)
-            return
+        // Подтверждение удаления: все видимые столбцы строки
+        const lines = []
+        if (mode === "delete") {
+            for (let c = 0; c < dataTable.columnCount; ++c)
+                lines.push(dataTable.headerName(c) + ": " + String(dataTable.cellValue(row, c) ?? ""))
+        }
 
         editorFields = mode === "delete" ? [] : fields
         editorSummary = lines.join("\n")
-        editorId = idValue === null ? null : Number(idValue)
+        editorId = plate
         editorMode = mode
     }
 
@@ -95,7 +153,7 @@ Page {
         if (!editorOpen || !controller)
             return
         if (editorMode === "delete") {
-            controller.removeRow(editorId)
+            controller.removeCar(editorId)
             closeEditor()
             return
         }
@@ -105,7 +163,7 @@ Page {
         if (editorMode === "add")
             controller.addRow(values)
         else
-            controller.editRow(editorId, values)
+            controller.editCar(editorId, values)
         closeEditor()
     }
 
@@ -126,11 +184,40 @@ Page {
         anchors.fill: parent
         anchors.margins: 8
 
+        // Страница открыта из «Владельцев»: название владельца и возврат к списку владельцев
+        RowLayout {
+            id: ownerHeader
+            visible: page.ownerId > 0
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: visible ? 36 : 0
+            spacing: 12
+
+            PanelButton {
+                text: qsTr("← Назад")
+                accent: Theme.panel
+                textColor: Theme.text
+                Layout.fillWidth: false
+                Layout.preferredWidth: 100
+                Layout.preferredHeight: 28
+                onClicked: if (page.StackView.view) page.StackView.view.pop()
+            }
+            Text {
+                text: qsTr("Автомобили: %1").arg(page.ownerName)
+                textFormat: Text.PlainText
+                color: Theme.text
+                font.pixelSize: 16
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+        }
+
         DateTable {
             id: dataTable
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: parent.top
+            anchors.top: ownerHeader.bottom
             anchors.bottom: queryPanel.top
             anchors.bottomMargin: 4
             model: page.controller ? page.controller.model : null
@@ -153,25 +240,25 @@ Page {
                     spacing: 4
 
                     PanelButton {
-                        text: "Добавить"
+                        text: qsTr("Добавить")
                         visible: page.controller ? page.controller.canAdd : false
                         onClicked: page.openEditor("add")
                     }
                     PanelButton {
-                        text: "Удалить"
+                        text: qsTr("Удалить")
                         visible: page.controller ? page.controller.canDelete : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("delete")
                     }
                     PanelButton {
-                        text: "Изменить"
+                        text: qsTr("Изменить")
                         visible: page.controller ? page.controller.canEdit : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("edit")
                     }
                     Item { Layout.fillHeight: true }
                     PanelButton {
-                        text: "Выполнить SQL-запрос"
+                        text: qsTr("Выполнить SQL-запрос")
                         accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
@@ -214,7 +301,7 @@ Page {
                     spacing: 6
 
                     Text {
-                        text: "Удалить запись?"
+                        text: qsTr("Удалить запись?")
                         color: Theme.text
                         font.pixelSize: 16
                         Layout.fillWidth: true
@@ -247,7 +334,7 @@ Page {
                             required property var modelData
                             required property int index
                             readonly property string fieldName: modelData.name
-                            readonly property bool optional: ["Тип ТС", "Цвет", "Руль", "Номер двигателя", "VIN"].indexOf(fieldName) >= 0
+                            readonly property bool optional: modelData.optional
                             readonly property bool filled: input.text.trim() !== ""
                             property alias input: input
 
@@ -270,6 +357,8 @@ Page {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
+                                placeholderText: page.fieldHints[fieldBox.fieldName] ?? ""
+                                placeholderTextColor: Theme.textDisabled
                                 color: Theme.text
                                 selectionColor: Theme.accent
                                 selectByMouse: true
@@ -300,7 +389,7 @@ Page {
                     spacing: 8
 
                     PanelButton {
-                        text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
+                        text: page.editorMode === "delete" ? qsTr("Удалить") : qsTr("Сохранить")
                         accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
@@ -319,7 +408,7 @@ Page {
                         onClicked: page.saveEditor()
                     }
                     PanelButton {
-                        text: "Отмена"
+                        text: qsTr("Отмена")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false

@@ -18,11 +18,22 @@ Page {
     readonly property bool setupVisible: controller ? controller.totpSecret !== "" : false
     readonly property bool enabled2fa: controller ? controller.totpEnabled : false
 
+    // Варианты автоблокировки (value - минуты, уходит в настройки; label - только для показа)
+    readonly property var lockOptions: [
+        { value: 0,   label: qsTr("Выключена") },
+        { value: 5,   label: qsTr("%n минут", "", 5) },
+        { value: 10,  label: qsTr("%n минут", "", 10) },
+        { value: 15,  label: qsTr("%n минут", "", 15) },
+        { value: 30,  label: qsTr("%n минут", "", 30) },
+        { value: 60,  label: qsTr("%n минут", "", 60) },
+        { value: 120, label: qsTr("%n минут", "", 120) }
+    ]
+
     function keyLabel(key) {
         const map = {
-            theme: "Тема", fontSize: "Размер шрифта", language: "Язык",
-            confirmDelete: "Подтверждение удаления", autoLockMin: "Автоблокировка",
-            exportDir: "Папка экспорта", totpEnabled: "2FA"
+            theme: qsTr("Тема"), fontSize: qsTr("Размер шрифта"), language: qsTr("Язык"),
+            confirmDelete: qsTr("Подтверждение удаления"), autoLockMin: qsTr("Автоблокировка"),
+            exportDir: qsTr("Папка экспорта"), totpEnabled: "2FA"
         };
         return map[key] || key;
     }
@@ -34,8 +45,8 @@ Page {
         for (let i = 0; i < controller.languages.length; ++i)
             if (controller.languages[i].id === controller.language) li = i;
         langBox.currentIndex = li;
-        for (let j = 0; j < lockModel.count; ++j)
-            if (lockModel.get(j).value === controller.autoLockMin) lockBox.currentIndex = j;
+        for (let j = 0; j < lockOptions.length; ++j)
+            if (lockOptions[j].value === controller.autoLockMin) lockBox.currentIndex = j;
     }
 
     Component.onCompleted: {
@@ -47,13 +58,15 @@ Page {
         target: page.controller
         function onLoaded() {
             Theme.setMode(page.controller.theme);
+            LanguageManager.apply(page.controller.language);
             page.syncCombos();
-            page.okText = "Настройки загружены";
+            page.okText = qsTr("Настройки загружены");
             okTimer.restart();
         }
         function onSettingSaved(key, value) {
             if (key === "theme") Theme.setMode(value);
-            page.okText = "Сохранено: " + page.keyLabel(key);
+            if (key === "language") LanguageManager.apply(value);
+            page.okText = qsTr("Сохранено: %1").arg(page.keyLabel(key));
             okTimer.restart();
             if (key === "totpEnabled") { setupCode.text = ""; disableCode.text = ""; }
         }
@@ -307,7 +320,7 @@ Page {
                         }
                     }
                     Text {
-                        text: "Тёмная"
+                        text: qsTr("Тёмная")
                         color: !tg.light ? "#ffffff" : Theme.textMuted
                         font.pixelSize: 13; font.bold: !tg.light
                         anchors.verticalCenter: parent.verticalCenter
@@ -339,7 +352,7 @@ Page {
                         }
                     }
                     Text {
-                        text: "Светлая"
+                        text: qsTr("Светлая")
                         color: tg.light ? "#ffffff" : Theme.textMuted
                         font.pixelSize: 13; font.bold: tg.light
                         anchors.verticalCenter: parent.verticalCenter
@@ -381,8 +394,8 @@ Page {
                     spacing: 12
                     ColumnLayout {
                         spacing: 2
-                        Text { text: "Настройки"; color: Theme.text; font.pixelSize: 20; font.bold: true }
-                        Text { text: "Профиль пользователя и параметры приложения"; color: Theme.textMuted; font.pixelSize: 13 }
+                        Text { text: qsTr("Настройки"); color: Theme.text; font.pixelSize: 20; font.bold: true }
+                        Text { text: qsTr("Профиль пользователя и параметры приложения"); color: Theme.textMuted; font.pixelSize: 13 }
                     }
                     Item { Layout.fillWidth: true }
                     Rectangle {
@@ -394,7 +407,7 @@ Page {
                         Row {
                             id: userRow
                             anchors.centerIn: parent; spacing: 6
-                            Text { text: "Пользователь:"; color: Theme.textMuted; font.pixelSize: 12 }
+                            Text { text: qsTr("Пользователь:"); color: Theme.textMuted; font.pixelSize: 12 }
                             Text { text: Authorization.currentLogin; color: Theme.text; font.pixelSize: 12; font.bold: true }
                         }
                     }
@@ -447,9 +460,9 @@ Page {
                                 spacing: 2
                                 boundsBehavior: Flickable.StopAtBounds
                                 model: ListModel {
-                                    ListElement { title: "Безопасность"; desc: "2FA и защита" }
-                                    ListElement { title: "Внешний вид"; desc: "Тема и шрифт" }
-                                    ListElement { title: "Основные"; desc: "Язык и поведение" }
+                                    ListElement { title: QT_TR_NOOP("Безопасность"); desc: QT_TR_NOOP("2FA и защита") }
+                                    ListElement { title: QT_TR_NOOP("Внешний вид"); desc: QT_TR_NOOP("Тема и шрифт") }
+                                    ListElement { title: QT_TR_NOOP("Основные"); desc: QT_TR_NOOP("Язык и поведение") }
                                 }
                                 delegate: AbstractButton {
                                     id: tabButton
@@ -478,14 +491,14 @@ Page {
                                         id: tabCol
                                         spacing: 2
                                         Text {
-                                            text: tabButton.title
+                                            text: qsTr(tabButton.title)
                                             color: tabButton.isCurrent ? "#ffffff" : Theme.textSoft
                                             font.pixelSize: 13; font.bold: tabButton.isCurrent
                                             width: tabButton.availableWidth
                                             wrapMode: Text.Wrap
                                         }
                                         Text {
-                                            text: tabButton.desc
+                                            text: qsTr(tabButton.desc)
                                             color: tabButton.isCurrent ? Theme.textMuted : Theme.textDisabled
                                             font.pixelSize: 11
                                             width: tabButton.availableWidth
@@ -513,7 +526,7 @@ Page {
                             InfoNote {
                                 visible: !page.canEdit
                                 tone: Theme.warning
-                                note: "Режим чтения: нет права изменения (E) для этого раздела. Значения можно только просматривать."
+                                note: qsTr("Режим чтения: нет права изменения (E) для этого раздела. Значения можно только просматривать.")
                             }
 
                             StackLayout {
@@ -532,8 +545,8 @@ Page {
                                         spacing: 14
 
                                         SectionHeader {
-                                            title: "Безопасность"
-                                            desc: "Двухфакторная аутентификация через Google Authenticator — для восстановления пароля."
+                                            title: qsTr("Безопасность")
+                                            desc: qsTr("Двухфакторная аутентификация через Google Authenticator — для восстановления пароля.")
                                         }
 
                                         // Статус 2FA
@@ -557,17 +570,17 @@ Page {
                                                 ColumnLayout {
                                                     Layout.fillWidth: true
                                                     spacing: 2
-                                                    Text { text: "Двухфакторная аутентификация"; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                                                    Text { text: qsTr("Двухфакторная аутентификация"); color: Theme.text; font.pixelSize: 14; font.bold: true }
                                                     Text {
                                                         text: page.enabled2fa
-                                                              ? "Включена. Код из приложения потребуется для восстановления пароля."
-                                                              : "Не настроена. Пароль защищён только Argon2id-хешем."
+                                                              ? qsTr("Включена. Код из приложения потребуется для восстановления пароля.")
+                                                              : qsTr("Не настроена. Пароль защищён только Argon2id-хешем.")
                                                         color: Theme.textMuted; font.pixelSize: 12
                                                         wrapMode: Text.Wrap; Layout.fillWidth: true
                                                     }
                                                 }
                                                 Text {
-                                                    text: page.enabled2fa ? "ВКЛ" : "ВЫКЛ"
+                                                    text: page.enabled2fa ? qsTr("ВКЛ") : qsTr("ВЫКЛ")
                                                     color: page.enabled2fa ? Theme.success : Theme.textMuted
                                                     font.pixelSize: 11; font.bold: true
                                                 }
@@ -583,12 +596,12 @@ Page {
                                                 Layout.fillWidth: true
                                                 wrapMode: Text.Wrap
                                                 color: Theme.textSoft; font.pixelSize: 13
-                                                text: "Приложение на телефоне генерирует одноразовый код каждые 30 секунд. "
-                                                    + "Ключ хранится в базе в зашифрованном виде и привязывается только после "
-                                                    + "подтверждения кодом из приложения."
+                                                text: qsTr("Приложение на телефоне генерирует одноразовый код каждые 30 секунд. ")
+                                                    + qsTr("Ключ хранится в базе в зашифрованном виде и привязывается только после ")
+                                                    + qsTr("подтверждения кодом из приложения.")
                                             }
                                             PanelButton {
-                                                text: "Настроить 2FA"
+                                                text: qsTr("Настроить 2FA")
                                                 accent: Theme.accent
                                                 enabled: page.canEdit
                                                 Layout.fillWidth: false
@@ -618,7 +631,7 @@ Page {
                                                     spacing: 8
                                                     Rectangle { width: 20; height: 20; radius: 10; color: Theme.accentSoft; border.color: Theme.accent; border.width: 1
                                                         Text { anchors.centerIn: parent; text: "1"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
-                                                    Text { text: "Установите Google Authenticator на телефон"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+                                                    Text { text: qsTr("Установите Google Authenticator на телефон"); color: Theme.text; font.pixelSize: 13; font.bold: true }
                                                 }
                                                 RowLayout {
                                                     spacing: 8
@@ -626,7 +639,7 @@ Page {
                                                         Text { anchors.centerIn: parent; text: "2"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
                                                     Text {
                                                         Layout.fillWidth: true; wrapMode: Text.Wrap
-                                                        text: "Выберите «Ввести ключ настройки», тип ключа — «По времени», и введите:"
+                                                        text: qsTr("Выберите «Ввести ключ настройки», тип ключа — «По времени», и введите:")
                                                         color: Theme.textSoft; font.pixelSize: 13
                                                     }
                                                 }
@@ -651,14 +664,14 @@ Page {
                                                 RowLayout {
                                                     spacing: 8
                                                     PanelButton {
-                                                        text: "Копировать ключ"
+                                                        text: qsTr("Копировать ключ")
                                                         accent: Theme.panel
                                                         Layout.fillWidth: false
                                                         Layout.preferredWidth: 150; Layout.preferredHeight: 28
                                                         onClicked: clipboardHelper.copyText(page.controller.totpSecret)
                                                     }
                                                     PanelButton {
-                                                        text: "Копировать ссылку"
+                                                        text: qsTr("Копировать ссылку")
                                                         accent: Theme.panel
                                                         Layout.fillWidth: false
                                                         Layout.preferredWidth: 160; Layout.preferredHeight: 28
@@ -675,7 +688,7 @@ Page {
                                                     spacing: 8
                                                     Rectangle { width: 20; height: 20; radius: 10; color: Theme.accentSoft; border.color: Theme.accent; border.width: 1
                                                         Text { anchors.centerIn: parent; text: "3"; color: "#ffffff"; font.pixelSize: 11; font.bold: true } }
-                                                    Text { text: "Введите код из приложения для подтверждения"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+                                                    Text { text: qsTr("Введите код из приложения для подтверждения"); color: Theme.text; font.pixelSize: 13; font.bold: true }
                                                 }
                                                 RowLayout {
                                                     spacing: 10
@@ -690,7 +703,7 @@ Page {
                                                         validator: RegularExpressionValidator { regularExpression: /[0-9]{0,6}/ }
                                                     }
                                                     PanelButton {
-                                                        text: "Подтвердить"
+                                                        text: qsTr("Подтвердить")
                                                         accent: Theme.accent
                                                         enabled: page.canEdit && setupCode.text.length === 6
                                                                  && !(page.controller && page.controller.busy)
@@ -699,7 +712,7 @@ Page {
                                                         onClicked: page.controller.confirmTotpSetup(setupCode.text)
                                                     }
                                                     PanelButton {
-                                                        text: "Отмена"
+                                                        text: qsTr("Отмена")
                                                         accent: Theme.panel
                                                         Layout.fillWidth: false
                                                         Layout.preferredWidth: 100; Layout.preferredHeight: 34
@@ -717,8 +730,8 @@ Page {
                                             Text {
                                                 Layout.fillWidth: true; wrapMode: Text.Wrap
                                                 color: Theme.textSoft; font.pixelSize: 13
-                                                text: "Для отключения 2FA введите текущий код из приложения. "
-                                                    + "Повторная настройка создаст новый ключ и заменит прежний."
+                                                text: qsTr("Для отключения 2FA введите текущий код из приложения. ")
+                                                    + qsTr("Повторная настройка создаст новый ключ и заменит прежний.")
                                             }
                                             RowLayout {
                                                 spacing: 10
@@ -733,7 +746,7 @@ Page {
                                                     validator: RegularExpressionValidator { regularExpression: /[0-9]{0,6}/ }
                                                 }
                                                 PanelButton {
-                                                    text: "Отключить 2FA"
+                                                    text: qsTr("Отключить 2FA")
                                                     accent: Theme.dangerButton
                                                     enabled: page.canEdit && disableCode.text.length === 6
                                                              && !(page.controller && page.controller.busy)
@@ -746,8 +759,8 @@ Page {
 
                                         InfoNote {
                                             tone: Theme.accent
-                                            note: "Пароль хранится как Argon2id-хеш с индивидуальной солью. "
-                                                + "Ключ 2FA шифруется перед записью в БД и не сохраняется на диске."
+                                            note: qsTr("Пароль хранится как Argon2id-хеш с индивидуальной солью. ")
+                                                + qsTr("Ключ 2FA шифруется перед записью в БД и не сохраняется на диске.")
                                         }
                                         Item { Layout.preferredHeight: 4 }
                                     }
@@ -764,13 +777,13 @@ Page {
                                         spacing: 14
 
                                         SectionHeader {
-                                            title: "Внешний вид"
-                                            desc: "Тема оформления и размер шрифта интерфейса."
+                                            title: qsTr("Внешний вид")
+                                            desc: qsTr("Тема оформления и размер шрифта интерфейса.")
                                         }
 
                                         SettingRow {
-                                            title: "Тема оформления"
-                                            desc: "Положение 1 — тёмная, положение 2 — светлая."
+                                            title: qsTr("Тема оформления")
+                                            desc: qsTr("Положение 1 — тёмная, положение 2 — светлая.")
                                             control: ThemeToggle {
                                                 light: page.light
                                                 interactive: page.canEdit
@@ -815,7 +828,7 @@ Page {
                                             Text {
                                                 anchors.right: parent.right; anchors.rightMargin: 12
                                                 anchors.verticalCenter: parent.verticalCenter
-                                                text: "Аа Bb 123"
+                                                text: qsTr("Аа Bb 123")
                                                 font.pixelSize: 14
                                                 color: page.light ? "#1e1e1e" : Theme.text
                                                 Behavior on color { ColorAnimation { duration: 220 } }
@@ -825,8 +838,8 @@ Page {
                                         RowSep {}
 
                                         SettingRow {
-                                            title: "Размер шрифта"
-                                            desc: "Базовый размер текста таблиц и панелей, от 10 до 22 px."
+                                            title: qsTr("Размер шрифта")
+                                            desc: qsTr("Базовый размер текста таблиц и панелей, от 10 до 22 px.")
                                             control: AppComboBox {
                                                 id: fontBox
                                                 width: 150
@@ -848,7 +861,7 @@ Page {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 anchors.margins: 12
                                                 wrapMode: Text.Wrap
-                                                text: "Съешь же ещё этих мягких французских булок, да выпей чаю. 0123456789"
+                                                text: qsTr("Съешь же ещё этих мягких французских булок, да выпей чаю. 0123456789")
                                                 color: Theme.text
                                                 font.pixelSize: fontBox.currentValue > 0 ? fontBox.currentValue : 14
                                             }
@@ -856,8 +869,8 @@ Page {
 
                                         InfoNote {
                                             tone: Theme.accent
-                                            note: "Выбор сохраняется в профиль (БД и settings.ini). "
-                                                + "Мгновенное применение темы и шрифта ко всему окну — следующий этап."
+                                            note: qsTr("Выбор сохраняется в профиль (БД и settings.ini). ")
+                                                + qsTr("Мгновенное применение темы и шрифта ко всему окну — следующий этап.")
                                         }
                                         Item { Layout.preferredHeight: 4 }
                                     }
@@ -874,26 +887,26 @@ Page {
                                         spacing: 14
 
                                         SectionHeader {
-                                            title: "Основные"
-                                            desc: "Язык и поведение приложения при работе с записями."
+                                            title: qsTr("Основные")
+                                            desc: qsTr("Язык и поведение приложения при работе с записями.")
                                         }
 
                                         SettingRow {
-                                            title: "Язык интерфейса"
-                                            desc: "Язык меню и сообщений. Применение — следующий этап."
+                                            title: qsTr("Язык интерфейса")
+                                            desc: qsTr("Язык меню и сообщений. Применяется сразу.")
                                             control: AppComboBox {
                                                 id: langBox
                                                 width: 180
                                                 enabled: page.canEdit
                                                 textRole: "title"
                                                 model: page.controller ? page.controller.languages : []
-                                                onActivated: page.controller.save("language", currentValue.id)
+                                                onActivated: function(i) { page.controller.save("language", page.controller.languages[i].id) }
                                             }
                                         }
                                         RowSep {}
                                         SettingRow {
-                                            title: "Подтверждать удаление"
-                                            desc: "Показывать диалог подтверждения перед удалением записи."
+                                            title: qsTr("Подтверждать удаление")
+                                            desc: qsTr("Показывать диалог подтверждения перед удалением записи.")
                                             control: AppSwitch {
                                                 id: confirmSwitch
                                                 enabled: page.canEdit
@@ -903,30 +916,21 @@ Page {
                                         }
                                         RowSep {}
                                         SettingRow {
-                                            title: "Автоблокировка"
-                                            desc: "Завершать сеанс при бездействии. «Выключена» — сеанс не ограничивается."
+                                            title: qsTr("Автоблокировка")
+                                            desc: qsTr("Завершать сеанс при бездействии. «Выключена» — сеанс не ограничивается.")
                                             control: AppComboBox {
                                                 id: lockBox
                                                 width: 180
                                                 enabled: page.canEdit
                                                 textRole: "label"
-                                                model: ListModel {
-                                                    id: lockModel
-                                                    ListElement { value: 0;   label: "Выключена" }
-                                                    ListElement { value: 5;   label: "5 минут" }
-                                                    ListElement { value: 10;  label: "10 минут" }
-                                                    ListElement { value: 15;  label: "15 минут" }
-                                                    ListElement { value: 30;  label: "30 минут" }
-                                                    ListElement { value: 60;  label: "60 минут" }
-                                                    ListElement { value: 120; label: "120 минут" }
-                                                }
-                                                onActivated: page.controller.save("autoLockMin", lockModel.get(index).value)
+                                                model: page.lockOptions
+                                                onActivated: page.controller.save("autoLockMin", page.lockOptions[index].value)
                                             }
                                         }
                                         RowSep {}
                                         SettingRow {
-                                            title: "Папка экспорта"
-                                            desc: "Куда сохранять отчёты Word и Excel. Пусто — папка «Документы»."
+                                            title: qsTr("Папка экспорта")
+                                            desc: qsTr("Куда сохранять отчёты Word и Excel. Пусто — папка «Документы».")
                                             control: Row {
                                                 spacing: 8
                                                 AppField {
@@ -940,7 +944,7 @@ Page {
                                                     }
                                                 }
                                                 PanelButton {
-                                                    text: "Сбросить"
+                                                    text: qsTr("Сбросить")
                                                     accent: Theme.panel
                                                     enabled: page.canEdit
                                                     width: 96; height: 34
@@ -957,8 +961,8 @@ Page {
 
                                         InfoNote {
                                             tone: Theme.accent
-                                            note: "Все значения записываются в systemval.user_settings и в settings.ini "
-                                                + "рядом с настройками подключения — они доступны и без соединения с БД."
+                                            note: qsTr("Все значения записываются в systemval.user_settings и в settings.ini ")
+                                                + qsTr("рядом с настройками подключения — они доступны и без соединения с БД.")
                                         }
                                         Item { Layout.preferredHeight: 4 }
                                     }
@@ -981,13 +985,13 @@ Page {
                         readonly property string err: page.controller ? page.controller.errorText : ""
                         text: err !== "" ? "● " + err
                             : page.okText !== "" ? "✓ " + page.okText
-                            : (page.controller && page.controller.busy) ? "Сохранение…" : "Готово"
+                            : (page.controller && page.controller.busy) ? qsTr("Сохранение…") : qsTr("Готово")
                         color: err !== "" ? Theme.danger
                             : page.okText !== "" ? Theme.success : Theme.textMuted
                     }
 
                     PanelButton {
-                        text: "Закрыть"
+                        text: qsTr("Закрыть")
                         accent: Theme.panel
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140

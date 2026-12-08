@@ -6,6 +6,7 @@
 // (записи без сжатия - это допустимый zip, Word и Excel такие открывают).
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDataStream>
 #include <QDate>
 #include <QDateTime>
@@ -118,7 +119,7 @@ inline QString cellText(const QVariant &v)
     if (v.typeId() == QMetaType::QDateTime)
         return v.toDateTime().toString(QStringLiteral("dd.MM.yyyy HH:mm"));
     if (v.typeId() == QMetaType::Bool)
-        return v.toBool() ? QStringLiteral("да") : QStringLiteral("нет");
+        return v.toBool() ? QCoreApplication::translate("OfficeExport", "да") : QCoreApplication::translate("OfficeExport", "нет");
     return v.toString();
 }
 
@@ -144,9 +145,9 @@ inline QString saveBytes(const QString &path, const QByteArray &bytes)
 {
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-        return QStringLiteral("Не удалось создать файл: ") + file.errorString();
+        return QCoreApplication::translate("OfficeExport", "Не удалось создать файл: %1").arg(file.errorString());
     if (file.write(bytes) != bytes.size())
-        return QStringLiteral("Не удалось записать файл: ") + file.errorString();
+        return QCoreApplication::translate("OfficeExport", "Не удалось записать файл: %1").arg(file.errorString());
     return QString();
 }
 
@@ -173,8 +174,8 @@ inline QString writeDocx(const QString &path, const QString &title,
     body += QStringLiteral("<w:p><w:r><w:rPr><w:b/><w:sz w:val=\"32\"/></w:rPr><w:t>")
             + xmlEscape(title) + QStringLiteral("</w:t></w:r></w:p>");
     body += QStringLiteral("<w:p><w:r><w:rPr><w:color w:val=\"666666\"/><w:sz w:val=\"20\"/></w:rPr><w:t>")
-            + xmlEscape(QStringLiteral("Сформировано: ")
-                        + QDateTime::currentDateTime().toString(QStringLiteral("dd.MM.yyyy HH:mm")))
+            + xmlEscape(QCoreApplication::translate("OfficeExport", "Сформировано: %1")
+                        .arg(QDateTime::currentDateTime().toString(QStringLiteral("dd.MM.yyyy HH:mm"))))
             + QStringLiteral("</w:t></w:r></w:p>");
 
     body += QStringLiteral("<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders>");
@@ -235,7 +236,7 @@ inline QString sheetTitle(QString title)
     for (const QChar bad : QStringLiteral("[]:*?/\\"))
         title.remove(bad);
     title = title.trimmed().left(31);
-    return title.isEmpty() ? QStringLiteral("Отчёт") : title;
+    return title.isEmpty() ? QCoreApplication::translate("OfficeExport", "Отчёт") : title;
 }
 
 inline QString writeXlsx(const QString &path, const QString &title,

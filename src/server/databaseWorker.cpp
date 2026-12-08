@@ -14,7 +14,7 @@ bool DatabaseWorker::initConnection(const QString &role, const QString &password
         emit DatabaseWorker::connectionSuccess();
         return true;
     } else {
-        emit DatabaseWorker::connectionFailed("Не удалось подключиться к серверу БД.");
+        emit DatabaseWorker::connectionFailed(tr("Не удалось подключиться к серверу БД."));
         return false;
     }
 }
@@ -24,7 +24,7 @@ void DatabaseWorker::executeQuery(int requestId, const QString &role, const QStr
                                   const QString &ip, int port)
 {
     if (!initConnection(role, password, ip, port)) {
-        emit queryError(requestId, QStringLiteral("Не удается установить cоединение."));
+        emit queryError(requestId, tr("Не удается установить cоединение."));
         return;
     }
 
@@ -61,7 +61,7 @@ bool DatabaseWorker::runQuery(const QString &role, const QString &sql,
 {
     QSqlDatabase db = DataBaseController::instance().getConnectionByName(role);
     if (!db.isOpen()) {
-        err = QSqlError(QStringLiteral("Соединение закрыто"), QString(),
+        err = QSqlError(tr("Соединение закрыто"), QString(),
                         QSqlError::ConnectionError);
         return false;
     }

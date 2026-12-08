@@ -36,13 +36,13 @@ Page {
 
     // Подсказки в полях редактора
     readonly property var fieldHints: ({
-        "Дата_выдачи": "ДД.ММ.ГГГГ",
-        "Серия_паспорта": "4 цифры",
-        "Номер_паспорта": "6 цифр",
+        "Дата_выдачи": qsTr("ДД.ММ.ГГГГ"),
+        "Серия_паспорта": qsTr("4 цифры"),
+        "Номер_паспорта": qsTr("6 цифр"),
         "Телефон": "+79991234567",
-        "Код_ОК_028_2012": "8-10 цифр",
-        "Аббревиатура": "ООО, АО, ПАО, ИП, ЗАО, ОАО",
-        "Номер_дома": "например, 25А"
+        "Код_ОК_028_2012": qsTr("8-10 цифр"),
+        "Аббревиатура": qsTr("ООО, АО, ПАО, ИП, ЗАО, ОАО"),
+        "Номер_дома": qsTr("например, 25А")
     })
 
     // Редактор записи (добавление и изменение)
@@ -103,6 +103,40 @@ Page {
     // Открывает панель. Режимы: "add", "edit" и "delete" (подтверждение).
     // Поля редактора фиксированы для вида владельца; при изменении они заполняются
     // данными выделенной строки, а скрытые внешние ключи запоминаются отдельно
+    // Случайная строка заданной длины: чтобы уникальные поля не повторялись
+    function randomChars(alphabet, length) {
+        let s = ""
+        for (let i = 0; i < length; ++i)
+            s += alphabet.charAt(Math.floor(Math.random() * alphabet.length))
+        return s
+    }
+
+    // Значения по умолчанию для новой записи (физлицо и юрлицо)
+    function defaultValues() {
+        const digits = "0123456789"
+        // Город и улица должны быть в справочниках: берём из первой строки таблицы
+        const first = name => String((controller.model.rowCount() > 0 ? modelValue(0, name) : null) ?? "")
+        return {
+            "Фамилия": "Иванов",
+            "Имя": "Иван",
+            "Отчество": "Иванович",
+            "Серия_паспорта": randomChars(digits, 4),
+            "Номер_паспорта": randomChars(digits, 6),
+            "Кем_выдан": "ГУ МВД России по Новосибирской области",
+            "Дата_выдачи": "15.03.2020",
+            "Телефон": "+7913" + randomChars(digits, 7),
+            "Город": first("Город"),
+            "Улица": first("Улица"),
+            "Номер_дома": "25",
+            "Название_организации": "Ромашка " + randomChars(digits, 4),
+            "Аббревиатура": "ООО",
+            "Код_ОК_028_2012": randomChars(digits, 8),
+            "Фамилия_руководителя": "Петров",
+            "Имя_руководителя": "Пётр",
+            "Отчество_руководителя": "Петрович"
+        }
+    }
+
     function openEditor(mode) {
         if (!controller)
             return
@@ -120,8 +154,9 @@ Page {
         const names = isPerson ? personFields : companyFields
         const fields = []
         const original = {}
+        const defaults = mode === "add" ? defaultValues() : ({})
         for (const name of names) {
-            const value = row >= 0 ? String(modelValue(row, name) ?? "") : ""
+            const value = row >= 0 ? String(modelValue(row, name) ?? "") : (defaults[name] ?? "")
             original[name] = value
             fields.push({ name: name, value: value, optional: optionalFields.indexOf(name) >= 0 })
         }
@@ -246,6 +281,63 @@ Page {
         refreshCategoryNames()
     }
 
+    // menu_id пункта меню с func_name === funcName (или -1)
+    function findMenuId(nodes, funcName) {
+        for (const node of nodes) {
+            if (node.func_name === funcName)
+                return Number(node.menu_id)
+            const inner = findMenuId(node.childrens || [], funcName)
+            if (inner >= 0)
+                return inner
+        }
+        return -1
+    }
+
+    // Кнопка «Автомобили»: страница автомобилей выделенного владельца
+    function openCars() {
+        const row = selectedRow()
+        if (!controller || row < 0)
+            return
+
+        // Автомобиль ссылается на Владельца, а не на строку этой таблицы (Физическое_лицо.id /
+        // Юридическое_лицо.id): берём скрытый ключ id_Владельца
+        const ownerId = modelValue(row, "id_Владельца")
+        if (ownerId === null) {
+            errorText.text = qsTr("● Ошибка: у выбранной записи нет владельца")
+            return
+        }
+        const ownerName = isPerson
+            ? [modelValue(row, "Фамилия"), modelValue(row, "Имя"), modelValue(row, "Отчество")]
+                  .filter(p => p !== null && String(p).trim() !== "").join(" ")
+            : String(modelValue(row, "Название_организации") ?? "")
+
+        // Права на автомобили - от пункта меню «Автомобили»; без пункта (menu_id < 0)
+        // LibsLoader выдал бы полные права, поэтому такой случай отсекаем
+        const carsMenuId = findMenuId(Authorization.menuTree, "Cars")
+        if (carsMenuId < 0 || !Authorization.haveRightsToModule(carsMenuId, 1)) {
+            errorText.text = qsTr("● Ошибка: нет доступа к модулю «Автомобили»")
+            return
+        }
+
+        // OWNERS уже загружена (мы на странице владельцев); имя без .dll LibsLoader понимает
+        if (!LibsLoader.loadModule("OWNERS")) {
+            errorText.text = qsTr("● Ошибка: %1").arg(LibsLoader.error)
+            return
+        }
+        const lib = LibsLoader.runModuleFunction("OWNERS", "Cars", carsMenuId)
+        if (!lib) {
+            errorText.text = qsTr("● Ошибка: %1").arg(LibsLoader.error)
+            return
+        }
+        errorText.text = ""
+        // Путь - от General.qml (как у остальных страниц), а не от этого файла
+        generalStack.push("CarsPage.qml", {
+                              controller: lib,
+                              ownerId: Number(ownerId),
+                              ownerName: ownerName
+                          })
+    }
+
     // Отправляет текст из поля запроса. Таблицу обновляет сама dll
     function runUserQuery() {
         if (controller)
@@ -336,43 +428,30 @@ Page {
                     spacing: 4
 
                     PanelButton {
-                        text: "Добавить"
+                        text: qsTr("Добавить")
                         visible: page.controller ? page.controller.canAdd : false
                         onClicked: page.openEditor("add")
                     }
                     PanelButton {
-                        text: "Удалить"
+                        text: qsTr("Удалить")
                         visible: page.controller ? page.controller.canDelete : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("delete")
                     }
                     PanelButton {
-                        text: "Изменить"
+                        text: qsTr("Изменить")
                         visible: page.controller ? page.controller.canEdit : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("edit")
                     }
                     PanelButton {
-                        text: "Автомобили"
+                        text: qsTr("Автомобили")
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.hasSelection
-
-                        onClicked: {
-                        const row = selectedRow()
-                                if (row < 0) return
-                                const ownerId = modelValue(row, "id")
-                                const ownerName = modelValue(row, "Фамилия") || modelValue(row, "Название_организации")
-                                const lib = LibsLoader.runModuleFunction("OWNERS", "Cars", 99)
-                                generalStack.push("CarsPage.qml", {
-                                              controller:  lib,
-                                              ownerId: ownerId,
-                                              ownerName: ownerName,
-                                              menuId: 99  // id пункта "Автомобили" в меню
-                                })
-                        }
+                        onClicked: page.openCars()
                     }
                     PanelButton {
-                        text: "ВУ"
+                        text: qsTr("ВУ")
                         // только у физических лиц
                         visible: page.isPerson && (page.controller ? page.controller.canSelect : false)
                         enabled: dataTable.hasSelection
@@ -380,7 +459,7 @@ Page {
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
-                        text: "Выполнить SQL-запрос"
+                        text: qsTr("Выполнить SQL-запрос")
                         accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
@@ -426,7 +505,7 @@ Page {
                     spacing: 6
 
                     Text {
-                        text: "Удалить запись?"
+                        text: qsTr("Удалить запись?")
                         color: Theme.text
                         font.pixelSize: 16
                         Layout.fillWidth: true
@@ -515,7 +594,7 @@ Page {
                     spacing: 8
 
                     PanelButton {
-                        text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
+                        text: page.editorMode === "delete" ? qsTr("Удалить") : qsTr("Сохранить")
                         accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
@@ -534,7 +613,7 @@ Page {
                         onClicked: page.saveEditor()
                     }
                     PanelButton {
-                        text: "Отмена"
+                        text: qsTr("Отмена")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false
@@ -566,9 +645,15 @@ Page {
 
                 // значения полей из данных ВУ (при открытии, после загрузки и отмене правки)
                 function reset() {
-                    numberInput.text = isView ? (page.licenseData.number ?? "") : ""
-                    dateInput.text = isView ? (page.licenseData.date ?? "") : ""
-                    selectedCats = []
+                    // при создании ВУ поля заполняются значениями по умолчанию
+                    const creating = page.licenseMode === "create"
+                    numberInput.text = isView ? (page.licenseData.number ?? "")
+                                     : creating ? "54АА" + page.randomChars("0123456789", 6) : ""
+                    dateInput.text = isView ? (page.licenseData.date ?? "")
+                                   : creating ? Qt.formatDate(new Date(), "dd.MM.yyyy") : ""
+                    const names = page.categoryNames
+                    selectedCats = creating && names.length > 0
+                                 ? [names.indexOf("B") >= 0 ? "B" : names[0]] : []
                 }
                 Component.onCompleted: reset()
                 Connections {
@@ -591,7 +676,7 @@ Page {
                     && dateInput.text.trim() !== "" && selectedCats.length > 0
 
                 Text {
-                    text: card.isCreate ? "Новое водительское удостоверение" : "Водительское удостоверение"
+                    text: card.isCreate ? qsTr("Новое водительское удостоверение") : qsTr("Водительское удостоверение")
                     color: Theme.text
                     font.pixelSize: 16
                     Layout.fillWidth: true
@@ -609,7 +694,7 @@ Page {
                 // ВУ нет: предупреждение без данных
                 Text {
                     visible: card.isEmpty
-                    text: "У этого лица нет водительского удостоверения."
+                    text: qsTr("У этого лица нет водительского удостоверения.")
                     color: Theme.warning
                     font.pixelSize: 14
                     wrapMode: Text.Wrap
@@ -629,21 +714,21 @@ Page {
                         Layout.alignment: Qt.AlignTop
 
                         Text {
-                            text: "Номер ВУ"
+                            text: qsTr("Номер ВУ")
                             color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
-                            text: "Дата выдачи"
+                            text: qsTr("Дата выдачи")
                             color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
                             verticalAlignment: Text.AlignVCenter
                         }
                         Text {
-                            text: "Категории"
+                            text: qsTr("Категории")
                             color: Theme.text
                             font.pixelSize: 13
                             Layout.preferredHeight: 32
@@ -662,7 +747,7 @@ Page {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
-                            placeholderText: "например, 54АА123456"
+                            placeholderText: qsTr("например, 54АА123456")
                             placeholderTextColor: Theme.textDisabled
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent
@@ -683,7 +768,7 @@ Page {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
-                            placeholderText: "ДД.ММ.ГГГГ"
+                            placeholderText: qsTr("ДД.ММ.ГГГГ")
                             placeholderTextColor: Theme.textDisabled
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent
@@ -748,7 +833,7 @@ Page {
                     Layout.fillWidth: true
 
                     Text {
-                        text: "Выберите категорию для добавления:"
+                        text: qsTr("Выберите категорию для добавления:")
                         color: Theme.text
                         font.pixelSize: 13
                     }
@@ -793,7 +878,7 @@ Page {
                     }
                     Text {
                         visible: page.categoryNames.filter(n => (page.licenseData.categories ?? []).indexOf(n) < 0).length === 0
-                        text: "Все категории из справочника уже открыты."
+                        text: qsTr("Все категории из справочника уже открыты.")
                         color: Theme.textMuted
                         font.pixelSize: 13
                     }
@@ -819,7 +904,7 @@ Page {
                     // просмотр
                     PanelButton {
                         visible: card.isView && page.controller.canEdit
-                        text: page.licenseEditing ? "Отменить правку" : "Изменить"
+                        text: page.licenseEditing ? qsTr("Отменить правку") : qsTr("Изменить")
                         Layout.fillWidth: false
                         Layout.preferredWidth: 130
                         Layout.preferredHeight: 32
@@ -831,7 +916,7 @@ Page {
                     }
                     PanelButton {
                         visible: card.isView && page.controller.canEdit
-                        text: "Сохранить"
+                        text: qsTr("Сохранить")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
@@ -845,7 +930,7 @@ Page {
                     }
                     PanelButton {
                         visible: card.isView && page.controller.canAdd
-                        text: "Новая категория"
+                        text: qsTr("Новая категория")
                         Layout.fillWidth: false
                         Layout.preferredWidth: 140
                         Layout.preferredHeight: 32
@@ -859,7 +944,7 @@ Page {
                     // ВУ нет
                     PanelButton {
                         visible: card.isEmpty && page.controller.canAdd
-                        text: "Создать ВУ"
+                        text: qsTr("Создать ВУ")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 120
@@ -873,7 +958,7 @@ Page {
                     // создание
                     PanelButton {
                         visible: card.isCreate
-                        text: "Создать"
+                        text: qsTr("Создать")
                         accent: Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
@@ -887,7 +972,7 @@ Page {
                     }
 
                     PanelButton {
-                        text: card.isView ? "Закрыть" : "Отмена"
+                        text: card.isView ? qsTr("Закрыть") : qsTr("Отмена")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false

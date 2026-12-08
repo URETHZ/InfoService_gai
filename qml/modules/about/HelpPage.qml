@@ -38,13 +38,13 @@ Page {
                     spacing: 2
 
                     Text {
-                        text: "Содержание"
+                        text: qsTr("Содержание")
                         color: Theme.text
                         font.pixelSize: 20
                         font.bold: true
                     }
                     Text {
-                        text: "Справка по работе с АИС ГАИ"
+                        text: qsTr("Справка по работе с АИС ГАИ")
                         color: Theme.textMuted
                         font.pixelSize: 13
                     }
@@ -179,7 +179,7 @@ Page {
 
                     Text {
                         text: chapterList.count > 0
-                              ? "Глава " + (chapterList.currentIndex + 1) + " из " + chapterList.count
+                              ? qsTr("Глава %1 из %2").arg(chapterList.currentIndex + 1).arg(chapterList.count)
                               : ""
                         color: Theme.textMuted
                         font.pixelSize: 13
@@ -189,7 +189,7 @@ Page {
                     Item { Layout.fillWidth: true } // распорка прижимает кнопку вправо
 
                     PanelButton {
-                        text: "Закрыть"
+                        text: qsTr("Закрыть")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false

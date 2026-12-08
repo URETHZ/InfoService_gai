@@ -22,6 +22,8 @@ public:
     static LibsLoader& instance();
     static LibsLoader* create(QQmlEngine *, QJSEngine *);
     bool isLoaded(QString dllName);
+    // Ключ модуля: "OWNERS", "OWNERS.dll" и "owners.dll" - один и тот же модуль
+    static QString moduleKey(const QString &dllName);
     Q_INVOKABLE bool loadModule(QString dllName);
     Q_INVOKABLE QObject* runModuleFunction(QString dllName, const QString funcName, int menu_id);
     QString error() const { return m_error; }

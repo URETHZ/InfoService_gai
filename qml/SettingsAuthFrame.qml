@@ -11,13 +11,13 @@ Page {
     property string okText: ""
 
     StackView.onActivating: {
-        mainFrame.title = "АИС ГАИ - Настройки подключения"
+        mainFrame.title = qsTr("АИС ГАИ - Настройки подключения")
         mainFrame.minimumHeight = 450
         mainFrame.minimumWidth = 700
     }
 
     Component.onCompleted: {
-        mainFrame.title = "АИС ГАИ - Настройки подключения"
+        mainFrame.title = qsTr("АИС ГАИ - Настройки подключения")
         mainFrame.minimumHeight = 450
         mainFrame.minimumWidth = 700
     }
@@ -65,14 +65,14 @@ Page {
                         spacing: 8
                         Rectangle { width: 3; height: 20; radius: 1.5; color: Theme.accent }
                         Text {
-                            text: "Настройки подключения"
+                            text: qsTr("Настройки подключения")
                             color: Theme.text
                             font.pixelSize: 18
                             font.bold: true
                         }
                     }
                     Text {
-                        text: "IP-адрес и порт сервера PostgreSQL"
+                        text: qsTr("IP-адрес и порт сервера PostgreSQL")
                         color: Theme.textMuted
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
@@ -85,7 +85,7 @@ Page {
                     Layout.fillWidth: true
                     spacing: 4
                     Text {
-                        text: "IP-адрес"
+                        text: qsTr("IP-адрес")
                         color: Theme.text
                         font.pixelSize: 13
                         font.bold: true
@@ -116,7 +116,7 @@ Page {
                     Layout.fillWidth: true
                     spacing: 4
                     Text {
-                        text: "Порт"
+                        text: qsTr("Порт")
                         color: Theme.text
                         font.pixelSize: 13
                         font.bold: true
@@ -148,7 +148,7 @@ Page {
 
                 // Кнопка сохранить через PanelButton
                 PanelButton {
-                    text: "Сохранить"
+                    text: qsTr("Сохранить")
                     accent: Theme.accent
                     Layout.fillWidth: false
                     Layout.preferredWidth: 150
@@ -159,7 +159,7 @@ Page {
                         AppSettings.serverPort = parseInt(port_field.text) || 5432
                         AppSettings.loginImagePath = imageSwitcher.images[imageSwitcher.currentIndex]
                         AppSettings.save()
-                        okText = "Настройки сохранены"
+                        okText = qsTr("Настройки сохранены")
                         okTimer.restart()
                     }
                 }
@@ -190,13 +190,13 @@ Page {
                 spacing: 12
 
                 Text {
-                    text: "Фоновое изображение"
+                    text: qsTr("Фоновое изображение")
                     color: Theme.text
                     font.pixelSize: 14
                     font.bold: true
                 }
                 Text {
-                    text: "Выберите картинку для левой панели экрана авторизации"
+                    text: qsTr("Выберите картинку для левой панели экрана авторизации")
                     color: Theme.textMuted
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
@@ -321,7 +321,7 @@ Page {
                 }
 
                 Text {
-                    text: (imageSwitcher.currentIndex + 1) + " из " + imageSwitcher.images.length
+                    text: qsTr("%1 из %2").arg(imageSwitcher.currentIndex + 1).arg(imageSwitcher.images.length)
                     color: Theme.textMuted
                     font.pixelSize: 11
                     Layout.alignment: Qt.AlignHCenter
@@ -362,7 +362,7 @@ Page {
 
         ToolTip {
             visible: backHover.hovered
-            text: "Назад к авторизации"
+            text: qsTr("Назад к авторизации")
             delay: 500
         }
     }

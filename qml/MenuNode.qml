@@ -29,8 +29,14 @@ Menu {
     delegate: StyledMenuItem {}
 
     Component.onCompleted: {
-        if (!nodeData || !nodeData.childrens)
+        if (!nodeData)
             return
+        // Пункт без дочерних, вынесенный в корень (parent_id = 0): без этого меню было бы пустым,
+        // поэтому единственным пунктом выпадающего списка становится сам модуль
+        if (!nodeData.childrens || nodeData.childrens.length === 0) {
+            root.addItem(itemComp.createObject(root, { node: nodeData }))
+            return
+        }
         const subComp = Qt.createComponent("MenuNode.qml")
         if (subComp.status !== Component.Ready)
             console.error(subComp.errorString())

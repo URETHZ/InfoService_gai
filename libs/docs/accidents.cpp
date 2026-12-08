@@ -1,4 +1,5 @@
 #include "reportBackend.h"
+#include <QCoreApplication>
 
 // Версию API экспортирует только один файл модуля
 MODULE_EXPORT int moduleApiVersion()
@@ -9,7 +10,7 @@ MODULE_EXPORT int moduleApiVersion()
 MODULE_EXPORT void *AccidentsReport(Context ctx)
 {
     return static_cast<void *>(new ReportBackend(ctx, {
-        QStringLiteral("ДТП"),
+        QCoreApplication::translate("Reports", "ДТП"),
         QString::fromUtf8(R"sql(
 SELECT d.id AS "№",
        to_char(d."Дата_и_время_ДТП", 'DD.MM.YYYY HH24:MI') AS "Дата и время",
@@ -28,7 +29,7 @@ LEFT JOIN maindatabase."Улица" u ON u.id = d."id_Улицы"
 LEFT JOIN maindatabase."Инспектор" i ON i.id = d."id_Инспектора"
 ORDER BY d."Дата_и_время_ДТП" DESC
 )sql"),
-        QStringLiteral("ДТП"),
+        QCoreApplication::translate("Reports", "ДТП"),
         {
             QStringLiteral("№"),
             QStringLiteral("Дата и время"),

@@ -18,7 +18,7 @@ Item {
 
     property string errorMessage: ""     // красным; пусто - показывается infoMessage или «OK»
     property string infoMessage: ""      // зелёным
-    property string placeholder: "SQL-запрос, например: SELECT * FROM maindatabase.\"Город\"   (Ctrl+Enter - выполнить)"
+    property string placeholder: qsTr("SQL-запрос, например: SELECT * FROM maindatabase.\"Город\"   (Ctrl+Enter - выполнить)")
     property Component buttons           // содержимое блока кнопок (корень - ColumnLayout)
     property int buttonsWidth: 150
 
@@ -140,7 +140,7 @@ Item {
             ToolTip {
                 visible: toggleMouse.containsMouse
                 delay: 500
-                text: root.collapsed ? "Развернуть панель" : "Свернуть панель"
+                text: root.collapsed ? qsTr("Развернуть панель") : qsTr("Свернуть панель")
             }
         }
     }

@@ -45,11 +45,11 @@ public:
     Q_INVOKABLE virtual void executeUserQuery(const QString &sql) {
         const QString text = sql.trimmed();
         if (text.isEmpty()) {
-            setError(QStringLiteral("Запрос пуст"));
+            setError(tr("Запрос пуст"));
             return;
         }
         if (SqlGuard::hasMultipleStatements(text)) {
-            setError(QStringLiteral("Допускается только один запрос за раз"));
+            setError(tr("Допускается только один запрос за раз"));
             return;
         }
 
@@ -62,12 +62,12 @@ public:
         case SqlGuard::QueryType::Update: neededRight = 4; typeName = QStringLiteral("UPDATE"); break;
         case SqlGuard::QueryType::Delete: neededRight = 8; typeName = QStringLiteral("DELETE"); break;
         default:
-            setError(QStringLiteral("Допустимы только SELECT, INSERT, UPDATE и DELETE"));
+            setError(tr("Допустимы только SELECT, INSERT, UPDATE и DELETE"));
             return;
         }
 
         if ((context.userRights & neededRight) == 0) {
-            setError(QStringLiteral("Недостаточно прав для выполнения ") + typeName);
+            setError(tr("Недостаточно прав для выполнения %1").arg(typeName));
             return;
         }
 
@@ -81,7 +81,7 @@ public:
         const int id = context.executeQuery(this, utf8.constData(), &params,
                                             &IBackend::userModifyCallback, MAINSCHEMA);
         if (id == -1)
-            setError(QStringLiteral("Не удалось отправить запрос"));
+            setError(tr("Не удалось отправить запрос"));
     }
 
     QString lastError() const { return m_lastError; }

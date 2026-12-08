@@ -1,9 +1,10 @@
 #include "reportBackend.h"
+#include <QCoreApplication>
 
 MODULE_EXPORT void *OverdueInspection(Context ctx)
 {
     return static_cast<void *>(new ReportBackend(ctx, {
-        QStringLiteral("Просроченный техосмотр"),
+        QCoreApplication::translate("Reports", "Просроченный техосмотр"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",
        br."Название" AS "Марка",
@@ -19,7 +20,7 @@ JOIN (SELECT "id_Автомобиля", MAX("Дата_ТО") AS last_to
 WHERE lt.last_to + INTERVAL '1 year' < CURRENT_DATE
 ORDER BY lt.last_to
 )sql"),
-        QStringLiteral("Просроченный техосмотр"),
+        QCoreApplication::translate("Reports", "Просроченный техосмотр"),
         {
             QStringLiteral("Гос. номер"),
             QStringLiteral("Марка"),

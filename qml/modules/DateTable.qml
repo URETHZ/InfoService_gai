@@ -65,15 +65,22 @@ Item {
                 selectionModel: null // без синей подсветки в шапке
 
                 delegate: Rectangle {
+                    id: headerCell
                     required property string display
+                    required property int column
+                    readonly property bool sorted: root.model && root.model.sortKey === display
                     implicitWidth: 150
                     implicitHeight: root.headerHeight
                     color: Theme.card
                     border.color: Theme.border
                     border.width: 1
 
+                    // клик по заголовку - сортировка, повторный клик - обратный порядок
+                    TapHandler { onTapped: if (root.model) root.model.sortByColumn(headerCell.column) }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+
                     Text {
-                        text: parent.display
+                        text: parent.display + (parent.sorted ? (root.model.sortAscending ? " ▲" : " ▼") : "")
                         anchors.centerIn: parent
                         width: parent.width - 10
                         elide: Text.ElideRight

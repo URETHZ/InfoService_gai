@@ -66,7 +66,7 @@ void RecoveryPasswordBackend::startRecovery(const QString &login)
     if (m_busy) return;
     const QString trimmed = login.trimmed();
     if (trimmed.isEmpty()) {
-        setError(QStringLiteral("Введите логин"));
+        setError(tr("Введите логин"));
         return;
     }
 
@@ -90,7 +90,7 @@ void RecoveryPasswordBackend::startRecovery(const QString &login)
 
     if (m_startRequestId == -1) {
         setBusy(false);
-        setError(QStringLiteral("Не удалось отправить запрос"));
+        setError(tr("Не удалось отправить запрос"));
     }
 }
 
@@ -102,7 +102,7 @@ void RecoveryPasswordBackend::onQueryFinished(int requestId, const QVariantList 
     if (requestId == m_startRequestId) {
         if (data.isEmpty()) {
             setBusy(false);
-            setError(QStringLiteral("Пользователь не найден или 2FA не настроена"));
+            setError(tr("Пользователь не найден или 2FA не настроена"));
             return;
         }
 
@@ -113,7 +113,7 @@ void RecoveryPasswordBackend::onQueryFinished(int requestId, const QVariantList 
 
         if (!enabled || encrypted.isEmpty()) {
             setBusy(false);
-            setError(QStringLiteral("У этого пользователя не настроена двухфакторная аутентификация"));
+            setError(tr("У этого пользователя не настроена двухфакторная аутентификация"));
             return;
         }
 
@@ -127,7 +127,7 @@ void RecoveryPasswordBackend::onQueryFinished(int requestId, const QVariantList 
         // UPDATE пароля завершён
         if (data.isEmpty()) {
             setBusy(false);
-            setError(QStringLiteral("Пароль не изменён: пользователь не найден"));
+            setError(tr("Пароль не изменён: пользователь не найден"));
             return;
         }
         setBusy(false);
@@ -147,11 +147,11 @@ void RecoveryPasswordBackend::verifyCode(const QString &code)
 {
     if (m_busy) return;
     if (m_step != 1) {
-        setError(QStringLiteral("Сначала введите логин"));
+        setError(tr("Сначала введите логин"));
         return;
     }
     if (code.trimmed().length() != 6) {
-        setError(QStringLiteral("Код должен содержать 6 цифр"));
+        setError(tr("Код должен содержать 6 цифр"));
         return;
     }
 
@@ -160,7 +160,7 @@ void RecoveryPasswordBackend::verifyCode(const QString &code)
 
     if (!verifyTotp(m_totpSecret, code)) {
         setBusy(false);
-        setError(QStringLiteral("Неверный код. Проверьте время на телефоне и попробуйте следующий"));
+        setError(tr("Неверный код. Проверьте время на телефоне и попробуйте следующий"));
         return;
     }
 
@@ -173,11 +173,11 @@ void RecoveryPasswordBackend::setNewPassword(const QString &password)
 {
     if (m_busy) return;
     if (m_step != 2) {
-        setError(QStringLiteral("Сначала подтвердите код 2FA"));
+        setError(tr("Сначала подтвердите код 2FA"));
         return;
     }
     if (password.length() < 6) {
-        setError(QStringLiteral("Пароль должен содержать минимум 6 символов"));
+        setError(tr("Пароль должен содержать минимум 6 символов"));
         return;
     }
 
@@ -196,7 +196,7 @@ void RecoveryPasswordBackend::setNewPassword(const QString &password)
 
     if (m_updateRequestId == -1) {
         setBusy(false);
-        setError(QStringLiteral("Не удалось отправить запрос"));
+        setError(tr("Не удалось отправить запрос"));
     }
 }
 

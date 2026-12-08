@@ -80,7 +80,7 @@ void PersonBackend::categoriesCallback(void *user, int, const QVariantList &rows
 void PersonBackend::loadCategories()
 {
     if (!canSelect()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для чтения"));
+        setLicenseError(tr("Недостаточно прав для чтения"));
         return;
     }
     m_categoriesLoaded = true;   // сбросится в callback при ошибке
@@ -91,14 +91,14 @@ void PersonBackend::loadCategories()
                                              &PersonBackend::categoriesCallback, MAINSCHEMA);
     if (id == -1) {
         m_categoriesLoaded = false;
-        setLicenseError(QStringLiteral("Не удалось отправить запрос"));
+        setLicenseError(tr("Не удалось отправить запрос"));
     }
 }
 
 void PersonBackend::loadLicenses(int personId)
 {
     if (!canSelect()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для чтения"));
+        setLicenseError(tr("Недостаточно прав для чтения"));
         return;
     }
     if (!m_categoriesLoaded)
@@ -122,7 +122,7 @@ ORDER BY l.id
     const int id = getContext().executeQuery(this, sql.constData(), &params,
                                              &PersonBackend::licenseSelectCallback, MAINSCHEMA);
     if (id == -1)
-        setLicenseError(QStringLiteral("Не удалось отправить запрос"));
+        setLicenseError(tr("Не удалось отправить запрос"));
 }
 
 void PersonBackend::clearLicenses()
@@ -138,7 +138,7 @@ bool PersonBackend::runLicense(const QString &sql, const QVariantMap &params)
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &PersonBackend::licenseModifyCallback, MAINSCHEMA);
     if (id == -1) {
-        setLicenseError(QStringLiteral("Не удалось отправить запрос"));
+        setLicenseError(tr("Не удалось отправить запрос"));
         return false;
     }
     return true;
@@ -147,22 +147,22 @@ bool PersonBackend::runLicense(const QString &sql, const QVariantMap &params)
 bool PersonBackend::addLicense(int personId, const QVariantMap &values)
 {
     if (!canAdd()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для добавления"));
+        setLicenseError(tr("Недостаточно прав для добавления"));
         return false;
     }
     const QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
     if (number.isEmpty()) {
-        setLicenseError(QStringLiteral("Не заполнено поле: Номер_ВУ"));
+        setLicenseError(tr("Не заполнено поле: Номер_ВУ"));
         return false;
     }
     QString date;
     if (!parseDate(values.value(QStringLiteral("Дата_выдачи")), date)) {
-        setLicenseError(QStringLiteral("Неверная дата в поле: Дата_выдачи"));
+        setLicenseError(tr("Неверная дата в поле: Дата_выдачи"));
         return false;
     }
     const QStringList cats = parseCategories(values.value(QStringLiteral("Категории")));
     if (cats.isEmpty()) {
-        setLicenseError(QStringLiteral("Укажите хотя бы одну категорию"));
+        setLicenseError(tr("Укажите хотя бы одну категорию"));
         return false;
     }
 
@@ -183,17 +183,17 @@ bool PersonBackend::addLicense(int personId, const QVariantMap &values)
 bool PersonBackend::editLicense(int licenseId, const QVariantMap &values)
 {
     if (!canEdit()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для изменения"));
+        setLicenseError(tr("Недостаточно прав для изменения"));
         return false;
     }
     const QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
     if (number.isEmpty()) {
-        setLicenseError(QStringLiteral("Не заполнено поле: Номер_ВУ"));
+        setLicenseError(tr("Не заполнено поле: Номер_ВУ"));
         return false;
     }
     QString date;
     if (!parseDate(values.value(QStringLiteral("Дата_выдачи")), date)) {
-        setLicenseError(QStringLiteral("Неверная дата в поле: Дата_выдачи"));
+        setLicenseError(tr("Неверная дата в поле: Дата_выдачи"));
         return false;
     }
 
@@ -209,7 +209,7 @@ bool PersonBackend::editLicense(int licenseId, const QVariantMap &values)
 
     const QStringList cats = parseCategories(values.value(QStringLiteral("Категории")));
     if (cats.isEmpty()) {
-        setLicenseError(QStringLiteral("Укажите хотя бы одну категорию"));
+        setLicenseError(tr("Укажите хотя бы одну категорию"));
         return false;
     }
 
@@ -235,7 +235,7 @@ bool PersonBackend::editLicense(int licenseId, const QVariantMap &values)
 bool PersonBackend::removeLicense(int licenseId)
 {
     if (!canDelete()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для удаления"));
+        setLicenseError(tr("Недостаточно прав для удаления"));
         return false;
     }
     SqlParams p;
@@ -249,12 +249,12 @@ bool PersonBackend::removeLicense(int licenseId)
 bool PersonBackend::addLicenseCategory(int licenseId, const QString &category)
 {
     if (!canAdd()) {
-        setLicenseError(QStringLiteral("Недостаточно прав для добавления"));
+        setLicenseError(tr("Недостаточно прав для добавления"));
         return false;
     }
     const QString name = category.trimmed();
     if (name.isEmpty()) {
-        setLicenseError(QStringLiteral("Укажите категорию"));
+        setLicenseError(tr("Укажите категорию"));
         return false;
     }
 

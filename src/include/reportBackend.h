@@ -54,7 +54,7 @@ public:
     // Пустой sql - запрос отчёта по умолчанию, иначе пользовательский SELECT
     Q_INVOKABLE void loadData(const QString &sql = QString()) override {
         if (!canSelect()) {
-            fail(QStringLiteral("Недостаточно прав для чтения"));
+            fail(tr("Недостаточно прав для чтения"));
             return;
         }
         const bool isDefault = sql.trimmed().isEmpty();
@@ -64,22 +64,22 @@ public:
         const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                               &ReportBackend::selectCallback, MAINSCHEMA);
         if (id == -1)
-            fail(QStringLiteral("Не удалось отправить запрос"));
+            fail(tr("Не удалось отправить запрос"));
     }
 
     // Пользовательский запрос. В отчётах допустим только SELECT (право R)
     Q_INVOKABLE void executeUserQuery(const QString &sql) override {
         const QString text = sql.trimmed();
         if (text.isEmpty()) {
-            fail(QStringLiteral("Запрос пуст"));
+            fail(tr("Запрос пуст"));
             return;
         }
         if (SqlGuard::hasMultipleStatements(text)) {
-            fail(QStringLiteral("Допускается только один запрос за раз"));
+            fail(tr("Допускается только один запрос за раз"));
             return;
         }
         if (SqlGuard::detectQueryType(text) != SqlGuard::QueryType::Select) {
-            fail(QStringLiteral("В отчётах допустим только SELECT"));
+            fail(tr("В отчётах допустим только SELECT"));
             return;
         }
         loadData(text);
@@ -125,12 +125,12 @@ private:
 
     bool exportTable(const QString &dir, const QString &fileName, const QString &ext) {
         if (!canSelect()) {
-            fail(QStringLiteral("Недостаточно прав для выгрузки"));
+            fail(tr("Недостаточно прав для выгрузки"));
             return false;
         }
         QAbstractItemModel *m = m_model.get();
         if (m->columnCount() == 0 || m->rowCount() == 0) {
-            fail(QStringLiteral("Нет данных для выгрузки"));
+            fail(tr("Нет данных для выгрузки"));
             return false;
         }
 
@@ -138,21 +138,21 @@ private:
         if (name.endsWith(ext, Qt::CaseInsensitive))
             name.chop(ext.size());
         if (name.isEmpty()) {
-            fail(QStringLiteral("Укажите имя файла"));
+            fail(tr("Укажите имя файла"));
             return false;
         }
         static const QRegularExpression forbiddenCharsRegex(QStringLiteral("[\\\\/:*?\"<>|]"));
         if (name.contains(forbiddenCharsRegex)) {
-            fail(QStringLiteral("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
+            fail(tr("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
             return false;
         }
         if (dir.trimmed().isEmpty()) {
-            fail(QStringLiteral("Выберите папку для сохранения"));
+            fail(tr("Выберите папку для сохранения"));
             return false;
         }
         QDir target(dir);
         if (!target.exists() && !target.mkpath(QStringLiteral("."))) {
-            fail(QStringLiteral("Не удалось создать папку: ") + QDir::toNativeSeparators(dir));
+            fail(tr("Не удалось создать папку: %1").arg(QDir::toNativeSeparators(dir)));
             return false;
         }
 
@@ -175,7 +175,7 @@ private:
             fail(error);
             return false;
         }
-        setInfo(QStringLiteral("Сохранено: ") + QDir::toNativeSeparators(path));
+        setInfo(tr("Сохранено: %1").arg(QDir::toNativeSeparators(path)));
         return true;
     }
 

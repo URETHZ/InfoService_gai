@@ -1,9 +1,10 @@
 #include "reportBackend.h"
+#include <QCoreApplication>
 
 MODULE_EXPORT void *CarsRightHandDrive(Context ctx)
 {
     return static_cast<void *>(new ReportBackend(ctx, {
-        QStringLiteral("Автомобили с правым рулём"),
+        QCoreApplication::translate("Reports", "Автомобили с правым рулём"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",
        br."Название" AS "Марка",
@@ -19,7 +20,7 @@ LEFT JOIN maindatabase."Марка" br ON br.id = mo."id_Марки"
 WHERE a."Руль" = 'правый'
 ORDER BY a."Гос_номер"
 )sql"),
-        QStringLiteral("Автомобили с правым рулём"),
+        QCoreApplication::translate("Reports", "Автомобили с правым рулём"),
         {
             QStringLiteral("Гос. номер"),
             QStringLiteral("Марка"),

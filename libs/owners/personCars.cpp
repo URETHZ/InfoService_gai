@@ -23,7 +23,7 @@ bool PersonBackend::runCar(const QString &sql, const QVariantMap &params, int pe
     const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                              &PersonBackend::carModifyCallback, MAINSCHEMA);
     if (id == -1) {
-        setCarsError(QStringLiteral("Не удалось отправить запрос"));
+        setCarsError(tr("Не удалось отправить запрос"));
         return false;
     }
     return true;
@@ -37,7 +37,7 @@ void PersonBackend::carModifyCallback(void *user, int, const QVariantList &rows,
         return;
     }
     if (rows.isEmpty()) {
-        self->setCarsError(QStringLiteral("Автомобиль не найден: проверьте госномер и владельца"));
+        self->setCarsError(tr("Автомобиль не найден: проверьте госномер и владельца"));
         return;
     }
     self->setCarsError(QString());
@@ -48,12 +48,12 @@ void PersonBackend::carModifyCallback(void *user, int, const QVariantList &rows,
 bool PersonBackend::attachCar(int personId, const QString &plate)
 {
     if (!canEdit()) {
-        setCarsError(QStringLiteral("Недостаточно прав для изменения"));
+        setCarsError(tr("Недостаточно прав для изменения"));
         return false;
     }
     const QString number = plate.trimmed().toUpper();
     if (number.isEmpty()) {
-        setCarsError(QStringLiteral("Укажите госномер автомобиля"));
+        setCarsError(tr("Укажите госномер автомобиля"));
         return false;
     }
 
@@ -72,12 +72,12 @@ bool PersonBackend::attachCar(int personId, const QString &plate)
 bool PersonBackend::detachCar(int personId, const QString &plate)
 {
     if (!canEdit()) {
-        setCarsError(QStringLiteral("Недостаточно прав для изменения"));
+        setCarsError(tr("Недостаточно прав для изменения"));
         return false;
     }
     const QString number = plate.trimmed().toUpper();
     if (number.isEmpty()) {
-        setCarsError(QStringLiteral("Укажите госномер автомобиля"));
+        setCarsError(tr("Укажите госномер автомобиля"));
         return false;
     }
 

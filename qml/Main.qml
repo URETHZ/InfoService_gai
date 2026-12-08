@@ -6,7 +6,7 @@ ApplicationWindow {
     width: 700
     height: 500
     visible: true
-    title: "АИС ГАИ"
+    title: qsTr("АИС ГАИ")
     color: Theme.workspace
 
     // Стек экранов
@@ -68,9 +68,20 @@ ApplicationWindow {
                                     : moduleName(node) + ":" + node.func_name
         }
 
+        // Страницы, которые определяются не по menu_id, а по функции модуля
+        // (пункт «Автомобили» можно переносить по меню - его menu_id от этого не зависит)
+        readonly property var funcPageMapping: ({
+            "Cars": "modules/owners/CarsPage.qml"
+        })
+
         // Функция получения пути
         function getPagePath(menuId) {
             return pageMapping[menuId] || "modules/DefaultPage.qml"
+        }
+
+        // Путь страницы для пункта меню: сначала по func_name, затем по menu_id
+        function getNodePagePath(node) {
+            return funcPageMapping[node.func_name] || getPagePath(node.menu_id)
         }
     }
 }

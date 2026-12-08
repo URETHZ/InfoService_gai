@@ -231,9 +231,9 @@ void SettingsBackend::addBusy(int delta)
 QVariantList SettingsBackend::themes() const
 {
     return {
-             QVariantMap{ { "id", "dark" },     { "title", QString::fromUtf8("Тёмная (по умолчанию)") } },
-             QVariantMap{ { "id", "light" },    { "title", QString::fromUtf8("Светлая") } },
-             QVariantMap{ { "id", "contrast" }, { "title", QString::fromUtf8("Высокая контрастность") } },
+             QVariantMap{ { "id", "dark" },     { "title", tr("Тёмная (по умолчанию)") } },
+             QVariantMap{ { "id", "light" },    { "title", tr("Светлая") } },
+             QVariantMap{ { "id", "contrast" }, { "title", tr("Высокая контрастность") } },
              };
 }
 
@@ -242,6 +242,7 @@ QVariantList SettingsBackend::languages() const
     return {
              QVariantMap{ { "id", "ru" }, { "title", QString::fromUtf8("Русский") } },
              QVariantMap{ { "id", "en" }, { "title", QStringLiteral("English") } },
+             QVariantMap{ { "id", "zh" }, { "title", QString::fromUtf8("简体中文") } },
              };
 }
 
@@ -267,7 +268,7 @@ void SettingsBackend::sendQuery(const QString &sql, const QVariantMap &params,
                                       &SettingsBackend::queryCallback, SYSTEMSHEMA);
     if (id == -1) {
         addBusy(-1);
-        setError(QStringLiteral("Не удалось отправить запрос"));
+        setError(tr("Не удалось отправить запрос"));
         return;
     }
     m_pending.insert(id, Pending{ key, value });
@@ -297,7 +298,7 @@ void SettingsBackend::handleResult(int requestId, const QVariantList &rows,
 
     if (p.key == QLatin1String("__load")) {
         if (rows.isEmpty()) {
-            setError(QStringLiteral("Пользователь не найден"));
+            setError(tr("Пользователь не найден"));
             return;
         }
         applyLoaded(rows.first().toMap());
@@ -307,7 +308,7 @@ void SettingsBackend::handleResult(int requestId, const QVariantList &rows,
 
     if (p.key == QLatin1String("__totpEnable")) {
         if (rows.isEmpty()) {
-            setError(QStringLiteral("Ключ 2FA не сохранён"));
+            setError(tr("Ключ 2FA не сохранён"));
             return;
         }
         m_totpSecret = m_pendingSecret; // busy-о guard гарантирует, что он не перезаписан
@@ -320,7 +321,7 @@ void SettingsBackend::handleResult(int requestId, const QVariantList &rows,
     }
     if (p.key == QLatin1String("__totpDisable")) {
         if (rows.isEmpty()) {
-            setError(QStringLiteral("2FA не настроена или уже отключена"));
+            setError(tr("2FA не настроена или уже отключена"));
             return;
         }
         m_totpSecret.clear();
@@ -340,7 +341,7 @@ void SettingsBackend::handleResult(int requestId, const QVariantList &rows,
 void SettingsBackend::load(const QString &login)
 {
     if (login.trimmed().isEmpty()) {
-        setError(QStringLiteral("Не удалось определить текущего пользователя"));
+        setError(tr("Не удалось определить текущего пользователя"));
         return;
     }
     m_login = login;
@@ -378,7 +379,7 @@ void SettingsBackend::applyLoaded(const QVariantMap &row)
     m_totpSecret  = encrypted.isEmpty() ? QString() : decryptSecret(encrypted);
     if (m_totpEnabled && m_totpSecret.isEmpty()) {
         m_totpEnabled = false;
-        setError(QStringLiteral("Ключ 2FA повреждён — настройте 2FA заново"));
+        setError(tr("Ключ 2FA повреждён — настройте 2FA заново"));
     }
 
     // Зеркало в тот же settings.ini, что читает AppSettings (без секретов!)
@@ -424,28 +425,28 @@ bool SettingsBackend::validate(const QString &key, const QVariant &value,
                                QVariant &normalized, QString &error) const
 {
     if (!kColumns.contains(key)) {
-        error = QStringLiteral("Неизвестный параметр: ") + key;
+        error = tr("Неизвестный параметр: %1").arg(key);
         return false;
     }
     if (key == QLatin1String("theme")) {
         const QString v = value.toString();
         for (const QVariant &t : themes())
             if (t.toMap().value("id").toString() == v) { normalized = v; return true; }
-        error = QStringLiteral("Неизвестная тема: ") + v;
+        error = tr("Неизвестная тема: %1").arg(v);
         return false;
     }
     if (key == QLatin1String("language")) {
         const QString v = value.toString();
         for (const QVariant &l : languages())
             if (l.toMap().value("id").toString() == v) { normalized = v; return true; }
-        error = QStringLiteral("Неизвестный язык: ") + v;
+        error = tr("Неизвестный язык: %1").arg(v);
         return false;
     }
     if (key == QLatin1String("fontSize")) {
         bool ok = false;
         const int v = value.toInt(&ok);
         if (!ok || v < 10 || v > 22) {
-            error = QStringLiteral("Размер шрифта должен быть от 10 до 22");
+            error = tr("Размер шрифта должен быть от 10 до 22");
             return false;
         }
         normalized = v;
@@ -455,7 +456,7 @@ bool SettingsBackend::validate(const QString &key, const QVariant &value,
         bool ok = false;
         const int v = value.toInt(&ok);
         if (!ok || v < 0 || v > 120) {
-            error = QStringLiteral("Автоблокировка: от 0 до 120 минут (0 — выключено)");
+            error = tr("Автоблокировка: от 0 до 120 минут (0 — выключено)");
             return false;
         }
         normalized = v;
@@ -467,7 +468,7 @@ bool SettingsBackend::validate(const QString &key, const QVariant &value,
     }
     const QString v = value.toString().trimmed(); // exportDir
     if (v.size() > 500) {
-        error = QStringLiteral("Слишком длинный путь");
+        error = tr("Слишком длинный путь");
         return false;
     }
     normalized = v;
@@ -477,11 +478,11 @@ bool SettingsBackend::validate(const QString &key, const QVariant &value,
 void SettingsBackend::save(const QString &key, const QVariant &value)
 {
     if (!canEdit()) {
-        setError(QStringLiteral("Недостаточно прав для изменения настроек"));
+        setError(tr("Недостаточно прав для изменения настроек"));
         return;
     }
     if (m_userId <= 0) {
-        setError(QStringLiteral("Настройки ещё не загружены"));
+        setError(tr("Настройки ещё не загружены"));
         return;
     }
     QVariant normalized;
@@ -507,15 +508,15 @@ void SettingsBackend::save(const QString &key, const QVariant &value)
 void SettingsBackend::beginTotpSetup()
 {
     if (!canEdit()) {
-        setError(QStringLiteral("Недостаточно прав для изменения настроек"));
+        setError(tr("Недостаточно прав для изменения настроек"));
         return;
     }
     if (m_userId <= 0) {
-        setError(QStringLiteral("Настройки ещё не загружены"));
+        setError(tr("Настройки ещё не загружены"));
         return;
     }
     if (busy()) {
-        setError(QStringLiteral("Дождитесь завершения текущей операции"));
+        setError(tr("Дождитесь завершения текущей операции"));
         return;
     }
     m_pendingSecret = base32Encode(randomBytes(20));
@@ -533,19 +534,19 @@ void SettingsBackend::cancelTotpSetup()
 void SettingsBackend::confirmTotpSetup(const QString &code)
 {
     if (!canEdit()) {
-        setError(QStringLiteral("Недостаточно прав для изменения настроек"));
+        setError(tr("Недостаточно прав для изменения настроек"));
         return;
     }
     if (m_pendingSecret.isEmpty()) {
-        setError(QStringLiteral("Сначала нажмите «Настроить 2FA»"));
+        setError(tr("Сначала нажмите «Настроить 2FA»"));
         return;
     }
     if (busy()) {
-        setError(QStringLiteral("Дождитесь завершения текущей операции"));
+        setError(tr("Дождитесь завершения текущей операции"));
         return;
     }
     if (!verifyTotp(m_pendingSecret, code)) {
-        setError(QStringLiteral("Код не подходит. Проверьте, что время на телефоне "
+        setError(tr("Код не подходит. Проверьте, что время на телефоне "
                                 "синхронизировано, и попробуйте следующий код"));
         return;
     }
@@ -568,19 +569,19 @@ void SettingsBackend::confirmTotpSetup(const QString &code)
 void SettingsBackend::disableTotp(const QString &code)
 {
     if (!canEdit()) {
-        setError(QStringLiteral("Недостаточно прав для изменения настроек"));
+        setError(tr("Недостаточно прав для изменения настроек"));
         return;
     }
     if (!m_totpEnabled || m_totpSecret.isEmpty()) {
-        setError(QStringLiteral("2FA не настроена"));
+        setError(tr("2FA не настроена"));
         return;
     }
     if (busy()) {
-        setError(QStringLiteral("Дождитесь завершения текущей операции"));
+        setError(tr("Дождитесь завершения текущей операции"));
         return;
     }
     if (!verifyTotp(m_totpSecret, code)) {
-        setError(QStringLiteral("Неверный код из приложения"));
+        setError(tr("Неверный код из приложения"));
         return;
     }
     setError(QString());

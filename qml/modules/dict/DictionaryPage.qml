@@ -50,6 +50,20 @@ Page {
     // Открывает панель. Режимы: "add", "edit" и "delete" (подтверждение).
     // Поля берутся из столбцов таблицы, кроме id. Для изменения они заполняются
     // данными выделенной строки
+    // Значение по умолчанию для поля новой записи
+    function defaultValue(name) {
+        const inspector = { "Фамилия": "Сидоров", "Имя": "Алексей",
+                            "Отчество": "Сергеевич", "Звание": "лейтенант" }
+        if (inspector[name] !== undefined)
+            return inspector[name]
+        if (name !== "Название")
+            return ""
+        // Название справочника с номером, чтобы записи не повторялись
+        if (controller.title === "Категория ВУ")
+            return "BE"
+        return controller.title + " " + Math.floor(1000 + Math.random() * 9000)
+    }
+
     function openEditor(mode) {
         if (!controller)
             return
@@ -62,7 +76,7 @@ Page {
         let idValue = null
         for (let c = 0; c < dataTable.columnCount; ++c) {
             const name = dataTable.headerName(c)
-            const value = row >= 0 ? dataTable.cellValue(row, c) : ""
+            const value = row >= 0 ? dataTable.cellValue(row, c) : defaultValue(name)
             lines.push(name + ": " + String(value ?? ""))
             if (name === "id")
                 idValue = value
@@ -72,7 +86,7 @@ Page {
         if (mode !== "add" && idValue === null)
             return                       // без id запись не определить
         if (fields.length === 0)
-            fields.push({ name: "Название", value: "" }) // пустой справочник: столбцов в модели нет
+            fields.push({ name: "Название", value: mode === "add" ? defaultValue("Название") : "" }) // пустой справочник: столбцов в модели нет
 
         editorFields = mode === "delete" ? [] : fields
         editorSummary = lines.join("\n")
@@ -135,7 +149,7 @@ Page {
 
     FolderDialog {
         id: folderDialog
-        title: "Папка для сохранения"
+        title: qsTr("Папка для сохранения")
         currentFolder: page.controller ? page.controller.toUrl(page.exportDir) : ""
         onAccepted: page.exportDir = page.controller.toLocalPath(selectedFolder)
     }
@@ -203,18 +217,18 @@ Page {
                     spacing: 4
 
                     PanelButton {
-                        text: "Добавить"
+                        text: qsTr("Добавить")
                         visible: page.controller ? page.controller.canAdd : false
                         onClicked: page.openEditor("add")
                     }
                     PanelButton {
-                        text: "Удалить"
+                        text: qsTr("Удалить")
                         visible: page.controller ? page.controller.canDelete : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("delete")
                     }
                     PanelButton {
-                        text: "Изменить"
+                        text: qsTr("Изменить")
                         visible: page.controller ? page.controller.canEdit : false
                         enabled: dataTable.hasSelection
                         onClicked: page.openEditor("edit")
@@ -232,7 +246,7 @@ Page {
                             enabled: dataTable.rowCount > 0
                             ToolTip.visible: hovered
                             ToolTip.delay: 500
-                            ToolTip.text: "Экспорт в Word"
+                            ToolTip.text: qsTr("Экспорт в Word")
                             onClicked: page.openExport("word")
                         }
                         PanelButton {
@@ -242,13 +256,13 @@ Page {
                             enabled: dataTable.rowCount > 0
                             ToolTip.visible: hovered
                             ToolTip.delay: 500
-                            ToolTip.text: "Экспорт в Excel"
+                            ToolTip.text: qsTr("Экспорт в Excel")
                             onClicked: page.openExport("excel")
                         }
                     }
                     Item { Layout.fillHeight: true } // прижимает «Выполнить» вниз
                     PanelButton {
-                        text: "Выполнить SQL-запрос"
+                        text: qsTr("Выполнить SQL-запрос")
                         accent: Theme.accent
                         visible: page.controller ? page.controller.canSelect : false
                         onClicked: page.runUserQuery()
@@ -294,7 +308,7 @@ Page {
                     spacing: 6
 
                     Text {
-                        text: "Удалить запись?"
+                        text: qsTr("Удалить запись?")
                         color: Theme.text
                         font.pixelSize: 16
                         Layout.fillWidth: true
@@ -370,7 +384,7 @@ Page {
                     spacing: 8
 
                     PanelButton {
-                        text: page.editorMode === "delete" ? "Удалить" : "Сохранить"
+                        text: page.editorMode === "delete" ? qsTr("Удалить") : qsTr("Сохранить")
                         accent: page.editorMode === "delete" ? Theme.dangerButton : Theme.accent
                         Layout.fillWidth: false
                         Layout.preferredWidth: 100
@@ -388,7 +402,7 @@ Page {
                         onClicked: page.saveEditor()
                     }
                     PanelButton {
-                        text: "Отмена"
+                        text: qsTr("Отмена")
                         accent: Theme.panel
                         textColor: Theme.text
                         Layout.fillWidth: false
@@ -420,7 +434,7 @@ Page {
                         spacing: 4
 
                         Text {
-                            text: "Имя файла"
+                            text: qsTr("Имя файла")
                             color: Theme.text
                             font.pixelSize: 13
                         }
@@ -465,7 +479,7 @@ Page {
                         spacing: 4
 
                         Text {
-                            text: "Папка"
+                            text: qsTr("Папка")
                             color: Theme.text
                             font.pixelSize: 13
                         }
@@ -490,7 +504,7 @@ Page {
                                 }
                             }
                             PanelButton {
-                                text: "Обзор…"
+                                text: qsTr("Обзор…")
                                 Layout.fillWidth: false
                                 Layout.preferredWidth: 90
                                 Layout.preferredHeight: 32
@@ -504,7 +518,7 @@ Page {
                         spacing: 8
 
                         PanelButton {
-                            text: "Экспорт"
+                            text: qsTr("Экспорт")
                             accent: Theme.accent
                             textColor: Theme.onaccent
                             Layout.fillWidth: false
@@ -514,7 +528,7 @@ Page {
                             onClicked: page.runExport()
                         }
                         PanelButton {
-                            text: "Отмена"
+                            text: qsTr("Отмена")
                             accent: Theme.panel
                             textColor: Theme.text
                             Layout.fillWidth: false

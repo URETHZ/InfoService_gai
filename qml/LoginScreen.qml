@@ -13,20 +13,20 @@ Page {
 
     // Первое подключение - когда включаем приложение
     Component.onCompleted:  {
-        mainFrame.title = "АИС ГАИ - Авторизация"
+        mainFrame.title = qsTr("АИС ГАИ - Авторизация")
         mainFrame.minimumHeight = 400
         mainFrame.minimumWidth = 350
         statusConnFrame.visible = true
-        statusConnFrame.setText = "Подключение..."
+        statusConnFrame.setText = qsTr("Подключение...")
     }
 
     // Когда возвращаемся из настроек
     StackView.onActivating: {
-        mainFrame.title = "АИС ГАИ - Авторизация"
+        mainFrame.title = qsTr("АИС ГАИ - Авторизация")
         mainFrame.minimumHeight = 400
         mainFrame.minimumWidth = 350
         statusConnFrame.visible = true
-        statusConnFrame.setText = "Подключение..."
+        statusConnFrame.setText = qsTr("Подключение...")
     }
 
     Timer {
@@ -49,11 +49,13 @@ Page {
         property bool secondQuery: false
         property int idExecuteMenuList: 0
         property int idExecuteRights: 0
+        property int idExecuteSettings: 0
+        property bool thirdQuery: false   // настройки пользователя получены (или не удалось - берём по умолчанию)
         property bool lastSignalSuccess: false
 
         function onConnectionSuccess() {
             if(!lastSignalSuccess) {
-                statusConnFrame.setText = "Подключено"
+                statusConnFrame.setText = qsTr("Подключено")
                 statusConnFrame.isOnline = true
                 hideStatusTimer.restart()
                 lastSignalSuccess=true
@@ -62,7 +64,7 @@ Page {
 
         function onConnectionFailed(error) {
             lastSignalSuccess = false
-            statusConnFrame.setText = "Переподключение..."
+            statusConnFrame.setText = qsTr("Переподключение...")
             statusConnFrame.isOnline = false
             statusConnFrame.visible = true
         }
@@ -80,26 +82,28 @@ Page {
                     idExecuteMenuList = Authorization.takeMenuList()
                     // Загружаем права доступа.
                     idExecuteRights = Authorization.takeRights({":login" : login.text} )
+                    // Загружаем настройки пользователя (язык, тема и т.д.)
+                    idExecuteSettings = Authorization.takeSettings({":login" : login.text})
                     break
                 case 1:
-                    errorLabel.text = "Неверный логин"
+                    errorLabel.text = qsTr("Неверный логин")
                     errorLabel.visible = true
                     break
                 case 2:
-                    errorLabel.text = "Неверный пароль"
+                    errorLabel.text = qsTr("Неверный пароль")
                     errorLabel.visible = true
                     forgotPasswordLink.visible = true
                     break
                 case 3:
-                    errorLabel.text = "Учетная запись заблокирована"
+                    errorLabel.text = qsTr("Учетная запись заблокирована")
                     errorLabel.visible = true
                     break
                 case 4:
-                    errorLabel.text = "Ошибка сервера"
+                    errorLabel.text = qsTr("Ошибка сервера")
                     errorLabel.visible = true
                     break
                 default:
-                    errorLabel.text = "Неизвестная ошибка авторизации"
+                    errorLabel.text = qsTr("Неизвестная ошибка авторизации")
                     errorLabel.visible = true
                     break
                 }
@@ -107,14 +111,23 @@ Page {
             case idExecuteMenuList:
                 Authorization.setMenuList(data)
                 firstQuery = true
-                if (secondQuery){
+                if (secondQuery && thirdQuery){
                     mainStack.replace("General.qml")
                 }
                 break
             case idExecuteRights:
                 Authorization.setRights(data)
                 secondQuery = true
-                if (firstQuery){
+                if (firstQuery && thirdQuery){
+                    mainStack.replace("General.qml")
+                }
+                break
+            case idExecuteSettings:
+                // setSettings применяет язык (QTranslator + retranslate) до открытия главного окна
+                Authorization.setSettings(data)
+                Theme.setMode(Authorization.theme)
+                thirdQuery = true
+                if (firstQuery && secondQuery){
                     mainStack.replace("General.qml")
                 }
                 break
@@ -122,6 +135,16 @@ Page {
         }
 
         function onQueryError(requestId, error) {
+            // Не удалось получить настройки - это не причина отказывать во входе:
+            // входим с настройками по умолчанию
+            if (requestId === idExecuteSettings && idExecuteSettings !== 0) {
+                Authorization.setSettings([])
+                Theme.setMode(Authorization.theme)
+                thirdQuery = true
+                if (firstQuery && secondQuery)
+                    mainStack.replace("General.qml")
+                return
+            }
             switch(requestId){
             default:
                 errorLabel.visible = true
@@ -272,7 +295,7 @@ Page {
                 width: tfWidht
 
                 Label {
-                    text: "Авторизация"
+                    text: qsTr("Авторизация")
                     color: Theme.text
                     Layout.alignment: Qt.AlignHCenter
                     font.pixelSize: 22
@@ -340,7 +363,7 @@ Page {
                         Text {
                             id: forgotPasswordLink
                             visible: false
-                            text: "Восстановить"
+                            text: qsTr("Восстановить")
                             color: mouseArea.containsMouse ? Theme.accentHover : Theme.accent
                             font.pixelSize: 16
                             font.underline: mouseArea.containsMouse
@@ -365,7 +388,7 @@ Page {
                         CheckBox {
                             id: showPassword
                             checked: true
-                            text: "Скрыть пароль"
+                            text: qsTr("Скрыть пароль")
 
                             indicator: Rectangle {
                                 implicitWidth: 18
@@ -401,7 +424,7 @@ Page {
                 Button {
                     id: loginBtn
                     property bool isProcessing: false
-                    text: isProcessing ? "Вход..." : "Войти"
+                    text: isProcessing ? qsTr("Вход...") : qsTr("Войти")
                     Layout.preferredWidth: parent.tfWidht * 0.7
                     Layout.preferredHeight: 45
                     Layout.alignment: Qt.AlignCenter
@@ -429,13 +452,13 @@ Page {
                         errorLabel.text = ""
 
                         if (login.text.trim() === "") {
-                            errorLabel.text = "Введите логин."
+                            errorLabel.text = qsTr("Введите логин.")
                             errorLabel.visible = true
                             login.forceActiveFocus() // Ставим курсор в поле логина
                             return
                         }
                         if (password.text === "") {
-                            errorLabel.text = "Введите пароль."
+                            errorLabel.text = qsTr("Введите пароль.")
                             errorLabel.visible = true
                             forgotPasswordLink.visible = true
                             password.forceActiveFocus()
@@ -552,7 +575,7 @@ Page {
         radius: height / 2
         color: isOnline ? Qt.alpha(Theme.success, 0.5) : Qt.alpha(Theme.danger, 0.5)
         property bool isOnline: false
-        property string setText: "Статус подключения"
+        property string setText: qsTr("Статус подключения")
         readonly property real hPadding: 30
         readonly property real maxWidth: parent.width * 0.7
 

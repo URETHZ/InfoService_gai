@@ -20,13 +20,13 @@ class AboutBackend : public QObject {
 public:
     explicit AboutBackend(Context ctx) : m_ctx(ctx) {}
 
-    QString appName() const { return QStringLiteral("АИС ГАИ"); }
+    QString appName() const { return tr("АИС ГАИ"); }
     QString version() const { return QStringLiteral("0.1"); }
     QString description() const {
-        return QStringLiteral("Автоматизированная информационная система ГАИ: учёт транспортных "
-                              "средств и владельцев, ДТП, техосмотров, угонов.");
+        return tr("Автоматизированная информационная система ГАИ: учёт транспортных "
+                  "средств и владельцев, ДТП, техосмотров, угонов.");
     }
-    QString author() const { return QStringLiteral("Курсовая работа по дисциплине «Базы данных»"); }
+    QString author() const { return tr("Курсовая работа по дисциплине «Базы данных»"); }
     QString buildDate() const { return QStringLiteral(__DATE__); }
     QString qtVersion() const { return QString::fromLatin1(qVersion()); }
     QString technologies() const {

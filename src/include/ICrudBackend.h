@@ -23,7 +23,7 @@ public:
 
     // Название справочника: заголовок в документе и имя листа при выгрузке.
     // Наследник переопределяет, чтобы дать своё название
-    virtual QString title() const { return QStringLiteral("Справочник"); }
+    virtual QString title() const { return tr("Справочник"); }
     QString defaultFileName() const { return title(); }
     // Папка «Документы» текущего пользователя
     QString defaultExportDir() const {
@@ -111,24 +111,24 @@ private:
 
     bool exportTable(const QString &dir, const QString &fileName, const QString &ext) {
         if (!canSelect())
-            return failExport(QStringLiteral("Недостаточно прав для выгрузки"));
+            return failExport(tr("Недостаточно прав для выгрузки"));
         QAbstractItemModel *m = model();
         if (!m || m->columnCount() == 0 || m->rowCount() == 0)
-            return failExport(QStringLiteral("Нет данных для выгрузки"));
+            return failExport(tr("Нет данных для выгрузки"));
 
         QString name = fileName.trimmed();
         if (name.endsWith(ext, Qt::CaseInsensitive))
             name.chop(ext.size());
         if (name.isEmpty())
-            return failExport(QStringLiteral("Укажите имя файла"));
+            return failExport(tr("Укажите имя файла"));
         static const QRegularExpression forbiddenCharsRegex(QStringLiteral("[\\\\/:*?\"<>|]"));
         if (name.contains(forbiddenCharsRegex))
-            return failExport(QStringLiteral("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
+            return failExport(tr("В имени файла нельзя использовать символы \\ / : * ? \" < > |"));
         if (dir.trimmed().isEmpty())
-            return failExport(QStringLiteral("Выберите папку для сохранения"));
+            return failExport(tr("Выберите папку для сохранения"));
         QDir target(dir);
         if (!target.exists() && !target.mkpath(QStringLiteral(".")))
-            return failExport(QStringLiteral("Не удалось создать папку: ") + QDir::toNativeSeparators(dir));
+            return failExport(tr("Не удалось создать папку: %1").arg(QDir::toNativeSeparators(dir)));
 
         QStringList headers;
         for (int c = 0; c < m->columnCount(); ++c)
@@ -147,7 +147,7 @@ private:
                                   : OfficeExport::writeXlsx(path, title(), headers, rows);
         if (!error.isEmpty())
             return failExport(error);
-        setInfo(QStringLiteral("Сохранено: ") + QDir::toNativeSeparators(path));
+        setInfo(tr("Сохранено: %1").arg(QDir::toNativeSeparators(path)));
         return true;
     }
 

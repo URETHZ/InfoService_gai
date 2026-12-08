@@ -1,4 +1,5 @@
 #include "ICrudBackend.h"
+#include <QCoreApplication>
 #include <QVariant>
 #include <QStringList>
 #include <memory>
@@ -43,14 +44,14 @@ public:
     }
 
     QAbstractItemModel *model() const override { return m_model.get(); }
-    QString title() const override { return QStringLiteral("Инспекторы"); }
+    QString title() const override { return QCoreApplication::translate("InspectorModule", "Инспекторы"); }
     void setModelData(const QVariantList &rows) override { m_model->setData(rows); }
 
     // Пустой запрос - таблица целиком, иначе пользовательский SELECT
     Q_INVOKABLE void loadData(const QString &userSql = QString()) override
     {
         if (!canSelect()) {
-            setError(QStringLiteral("Недостаточно прав для чтения"));
+            setError(QCoreApplication::translate("InspectorModule", "Недостаточно прав для чтения"));
             return;
         }
         const QString sql = userSql.trimmed().isEmpty()
@@ -66,13 +67,13 @@ ORDER BY id
         const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                                  &ICrudBackend::selectCallback, MAINSCHEMA);
         if (id == -1)
-            setError(QStringLiteral("Не удалось отправить запрос"));
+            setError(QCoreApplication::translate("InspectorModule", "Не удалось отправить запрос"));
     }
 
     Q_INVOKABLE bool addRow(const QVariantMap &values) override
     {
         if (!canAdd()) {
-            setError(QStringLiteral("Недостаточно прав для добавления"));
+            setError(QCoreApplication::translate("InspectorModule", "Недостаточно прав для добавления"));
             return false;
         }
         QVariantMap params;
@@ -90,7 +91,7 @@ ORDER BY id
     Q_INVOKABLE bool editRow(int row, const QVariantMap &values) override
     {
         if (!canEdit()) {
-            setError(QStringLiteral("Недостаточно прав для изменения"));
+            setError(QCoreApplication::translate("InspectorModule", "Недостаточно прав для изменения"));
             return false;
         }
         QVariantMap params;
@@ -110,7 +111,7 @@ ORDER BY id
     Q_INVOKABLE bool removeRow(int row) override
     {
         if (!canDelete()) {
-            setError(QStringLiteral("Недостаточно прав для удаления"));
+            setError(QCoreApplication::translate("InspectorModule", "Недостаточно прав для удаления"));
             return false;
         }
         QVariantMap params;
@@ -128,11 +129,11 @@ private:
         const QString first = values.value(QStringLiteral("Имя")).toString().trimmed();
         const QString rank  = values.value(QStringLiteral("Звание")).toString().trimmed().toLower();
 
-        if (last.isEmpty())  { setError(QStringLiteral("Не заполнено поле: Фамилия")); return false; }
-        if (first.isEmpty()) { setError(QStringLiteral("Не заполнено поле: Имя"));     return false; }
-        if (rank.isEmpty())  { setError(QStringLiteral("Не заполнено поле: Звание"));  return false; }
+        if (last.isEmpty())  { setError(QCoreApplication::translate("InspectorModule", "Не заполнено поле: Фамилия")); return false; }
+        if (first.isEmpty()) { setError(QCoreApplication::translate("InspectorModule", "Не заполнено поле: Имя"));     return false; }
+        if (rank.isEmpty())  { setError(QCoreApplication::translate("InspectorModule", "Не заполнено поле: Звание"));  return false; }
         if (!kRanks.contains(rank)) {
-            setError(QStringLiteral("Неизвестное звание. Допустимо: ") + kRanks.join(QStringLiteral(", ")));
+            setError(QCoreApplication::translate("InspectorModule", "Неизвестное звание. Допустимо: %1").arg(kRanks.join(QStringLiteral(", "))));
             return false;
         }
 
@@ -152,7 +153,7 @@ private:
         const int id = getContext().executeQuery(this, utf8.constData(), &params,
                                                  &ICrudBackend::modifyCallback, MAINSCHEMA);
         if (id == -1) {
-            setError(QStringLiteral("Не удалось отправить запрос"));
+            setError(QCoreApplication::translate("InspectorModule", "Не удалось отправить запрос"));
             return false;
         }
         return true;

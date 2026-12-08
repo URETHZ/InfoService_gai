@@ -1,9 +1,10 @@
 #include "reportBackend.h"
+#include <QCoreApplication>
 
 MODULE_EXPORT void *StolenCars(Context ctx)
 {
     return static_cast<void *>(new ReportBackend(ctx, {
-        QStringLiteral("Угнанные автомобили"),
+        QCoreApplication::translate("Reports", "Угнанные автомобили"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",
        br."Название" AS "Марка",
@@ -17,7 +18,7 @@ LEFT JOIN maindatabase."Модель" mo ON mo.id = a."id_Модели"
 LEFT JOIN maindatabase."Марка" br ON br.id = mo."id_Марки"
 ORDER BY s."Дата_угона" DESC
 )sql"),
-        QStringLiteral("Угнанные автомобили"),
+        QCoreApplication::translate("Reports", "Угнанные автомобили"),
         {
             QStringLiteral("Гос. номер"),
             QStringLiteral("Марка"),

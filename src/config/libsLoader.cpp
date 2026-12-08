@@ -35,26 +35,39 @@ LibsLoader*  LibsLoader::create(QQmlEngine *, QJSEngine *) {
     QJSEngine::setObjectOwnership(&instance(), QJSEngine::CppOwnership);
     return &instance();
 }
+QString LibsLoader::moduleKey(const QString &dllName) {
+    QString key = dllName.trimmed().toLower();
+    if (key.endsWith(QLatin1String(".dll")))
+        key.chop(4);
+    return key;
+}
 bool LibsLoader::isLoaded(QString dllName) {
-    return LibsLoader::loaded.value(dllName, 0);
+    return LibsLoader::loaded.contains(moduleKey(dllName));
 }
 bool LibsLoader::loadModule(QString dllName) {
     if(!LibsLoader::isLoaded(dllName)) {
         QString path = libsPath + "\\" + dllName;
         QLibrary *lib = new QLibrary(path, this);
         if (!lib->load()) {
-            m_error = "Модуль " +dllName+ " не найден";
+            m_error = tr("Модуль %1 не найден").arg(dllName);
             delete lib;
             return false;
         }
-        loaded.insert(dllName, lib);
+        loaded.insert(moduleKey(dllName), lib);
     }
     return true;
 }
 
 // Выполняем из обработчика метод создания объекта - результат передаем в контекст окна
 QObject* LibsLoader::runModuleFunction(QString dllName, QString funcName, int menu_id) {
-    QLibrary *lib = loaded.value(dllName);
+    // Модуль мог быть загружен под другим написанием имени ("OWNERS.dll" / "OWNERS"),
+    // а если его нет вообще - возвращаем ошибку, а не разыменовываем nullptr
+    QLibrary *lib = loaded.value(moduleKey(dllName), nullptr);
+    if (!lib) {
+        m_error = tr("Модуль %1 не загружен").arg(dllName);
+        emit errorChanged();
+        return nullptr;
+    }
     typedef void* (*CreateFunc)(Context);
     CreateFunc createModule = (CreateFunc)lib->resolve(funcName.toUtf8());
     if (createModule) {
@@ -67,6 +80,6 @@ QObject* LibsLoader::runModuleFunction(QString dllName, QString funcName, int me
 
         return static_cast<QObject*>(rawPtr);
     }
-    m_error = "Функция не найдена";
+    m_error = tr("Функция не найдена");
     return nullptr;
 }

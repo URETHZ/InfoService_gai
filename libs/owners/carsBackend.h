@@ -13,7 +13,9 @@
 // этот класс показывает все автомобили и позволяет фильтровать по владельцу.
 //
 // Наследуется от ICrudBackend (не от IOwnerBackend), т.к. это самостоятельный модуль.
-// Таблица: maindatabase."Автомобиль"
+// Таблица: maindatabase."Автомобиль". Первичный ключ - "Гос_номер" (столбца id нет),
+// поэтому изменение и удаление идут через editCar()/removeCar() по госномеру,
+// а editRow()/removeRow() из ICrudBackend (они принимают int) для авто не применимы.
 // Справочники: maindatabase."Марка", maindatabase."Модель"
 class CarsBackend : public ICrudBackend {
     Q_OBJECT
@@ -24,17 +26,28 @@ class CarsBackend : public ICrudBackend {
 public:
     explicit CarsBackend(Context ctx);
 
+    QString title() const override { return tr("Автомобили"); }
+
     QAbstractItemModel *model() const override { return m_model.get(); }
     QAbstractItemModel *brandsModel() const { return m_brands.get(); }
     QAbstractItemModel *modelsModel() const { return m_models.get(); }
 
-    // Загрузка списка автомобилей. Если ownerId > 0 - фильтр по владельцу
-    Q_INVOKABLE void loadData(int ownerId = -1) ;
-    Q_INVOKABLE void loadData(const QString &sql) override {}
+    // Фильтр по владельцу (Автомобиль.id_Владельца). ownerId <= 0 - все автомобили.
+    // Фильтр запоминается: после добавления/изменения/удаления таблица перезагружается с ним же.
+    // Сразу загружает список
+    Q_INVOKABLE void setOwnerFilter(int ownerId);
+    int ownerId() const { return m_ownerId; }
+
+    // Пустой sql - список автомобилей (с учётом фильтра), иначе выполняется переданный SELECT
+    Q_INVOKABLE void loadData(const QString &sql = QString()) override;
     void setModelData(const QVariantList &rows) override { m_model->setData(rows); }
 
-    // CRUD
+    // CRUD. Ключ автомобиля - госномер
     bool addRow(const QVariantMap &values) override;
+    Q_INVOKABLE bool editCar(const QString &plate, const QVariantMap &values);
+    Q_INVOKABLE bool removeCar(const QString &plate);
+
+    // Контракт ICrudBackend: у автомобиля нет числового id - всегда ошибка
     bool editRow(int row, const QVariantMap &values) override;
     bool removeRow(int row) override;
 
@@ -47,7 +60,7 @@ signals:
     void modelsLoaded();
 
 protected:
-    // SQL для списка автомобилей (с JOIN на справочники и владельца)
+    // SQL для списка автомобилей (с названиями марки/модели и владельца)
     static QString carsSelectSql();
 
 private:
@@ -60,6 +73,7 @@ private:
     std::unique_ptr<TableModel> m_model;
     std::unique_ptr<TableModel> m_brands;
     std::unique_ptr<TableModel> m_models;
+    int m_ownerId = -1;
 };
 
 #endif // CARSBACKEND_H

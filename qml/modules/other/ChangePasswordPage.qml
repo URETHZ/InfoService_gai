@@ -32,7 +32,7 @@ Page {
         function onPasswordChanged() {
             oldInput.clear()
             newInput.clear()
-            frame.successText = "Пароль успешно изменён"
+            frame.successText = qsTr("Пароль успешно изменён")
             oldInput.forceActiveFocus()
         }
     }
@@ -56,14 +56,14 @@ Page {
             spacing: 12
 
             Text {
-                text: "Смена пароля"
+                text: qsTr("Смена пароля")
                 color: Theme.text
                 font.pixelSize: 18
                 font.bold: true
                 Layout.fillWidth: true
             }
             Text {
-                text: "Пользователь: " + Authorization.currentLogin
+                text: qsTr("Пользователь: %1").arg(Authorization.currentLogin)
                 textFormat: Text.PlainText
                 color: Theme.textMuted
                 font.pixelSize: 13
@@ -72,7 +72,7 @@ Page {
             }
 
             Text {
-                text: "Старый пароль"
+                text: qsTr("Старый пароль")
                 color: Theme.textMuted
                 font.pixelSize: 13
                 Layout.topMargin: 4
@@ -103,7 +103,7 @@ Page {
             }
 
             Text {
-                text: "Новый пароль"
+                text: qsTr("Новый пароль")
                 color: Theme.textMuted
                 font.pixelSize: 13
             }
@@ -135,7 +135,7 @@ Page {
                 CheckBox {
                     id: showPasswords
                     checked: true
-                    text: "Скрыть пароль"
+                    text: qsTr("Скрыть пароль")
 
                     indicator: Rectangle {
                             implicitWidth: 18
@@ -171,7 +171,7 @@ Page {
             // Результат: ошибка красным, успех зелёным
             Text {
                 visible: text !== ""
-                text: !frame.allowed ? "Недостаточно прав для смены пароля"
+                text: !frame.allowed ? qsTr("Недостаточно прав для смены пароля")
                     : frame.errorText !== "" ? frame.errorText
                     : frame.successText
                 color: (!frame.allowed || frame.errorText !== "") ? "#f48771" : Theme.success
@@ -181,7 +181,7 @@ Page {
             }
 
             PanelButton {
-                text: frame.busy ? "Проверка…" : "Сменить пароль"
+                text: frame.busy ? qsTr("Проверка…") : qsTr("Сменить пароль")
                 accent: "#0e639c"
                 enabled: frame.canSubmit
                 Layout.preferredHeight: 34

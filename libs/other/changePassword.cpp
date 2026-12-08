@@ -45,19 +45,19 @@ bool ChangePasswordBackend::changePassword(const QString &login, const QString &
     if (m_busy)
         return false;
     if (!canChange()) {
-        setError(QStringLiteral("Недостаточно прав для смены пароля"));
+        setError(tr("Недостаточно прав для смены пароля"));
         return false;
     }
     if (login.trimmed().isEmpty()) {
-        setError(QStringLiteral("Не удалось определить текущего пользователя"));
+        setError(tr("Не удалось определить текущего пользователя"));
         return false;
     }
     if (oldPassword.isEmpty() || newPassword.isEmpty()) {
-        setError(QStringLiteral("Введите старый и новый пароль"));
+        setError(tr("Введите старый и новый пароль"));
         return false;
     }
     if (oldPassword == newPassword) {
-        setError(QStringLiteral("Новый пароль должен отличаться от старого"));
+        setError(tr("Новый пароль должен отличаться от старого"));
         return false;
     }
 
@@ -73,7 +73,7 @@ bool ChangePasswordBackend::changePassword(const QString &login, const QString &
         "SELECT password FROM systemval.users WHERE username = :login",
         &params, &ChangePasswordBackend::checkCallback, SYSTEMSHEMA);
     if (id == -1) {
-        fail(QStringLiteral("Не удалось отправить запрос"));
+        fail(tr("Не удалось отправить запрос"));
         return false;
     }
     return true;
@@ -88,18 +88,18 @@ void ChangePasswordBackend::checkCallback(void *user, int, const QVariantList &r
         return;
     }
     if (rows.isEmpty()) {
-        self->fail(QStringLiteral("Пользователь не найден"));
+        self->fail(tr("Пользователь не найден"));
         return;
     }
 
     const QString stored = rows.first().toMap().value(QStringLiteral("password")).toString();
     const QStringList parts = stored.split(':');
     if (parts.size() != 2) {
-        self->fail(QStringLiteral("Сохранённый пароль имеет неизвестный формат"));
+        self->fail(tr("Сохранённый пароль имеет неизвестный формат"));
         return;
     }
     if (gethashPasswordbySalt(self->m_oldPassword, parts[0]) != parts[1]) {
-        self->fail(QStringLiteral("Неверный старый пароль"));
+        self->fail(tr("Неверный старый пароль"));
         return;
     }
 
@@ -116,7 +116,7 @@ void ChangePasswordBackend::checkCallback(void *user, int, const QVariantList &r
         "WHERE username = :login AND password = :old RETURNING user_id",
         &params, &ChangePasswordBackend::updateCallback, SYSTEMSHEMA);
     if (id == -1)
-        self->fail(QStringLiteral("Не удалось отправить запрос"));
+        self->fail(tr("Не удалось отправить запрос"));
 }
 
 // Шаг 2: пароль обновлён
@@ -128,7 +128,7 @@ void ChangePasswordBackend::updateCallback(void *user, int, const QVariantList &
         return;
     }
     if (rows.isEmpty()) {
-        self->fail(QStringLiteral("Пароль не изменён: данные пользователя уже изменились, повторите попытку"));
+        self->fail(tr("Пароль не изменён: данные пользователя уже изменились, повторите попытку"));
         return;
     }
     self->clearSecrets();

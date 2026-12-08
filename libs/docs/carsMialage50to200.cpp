@@ -1,9 +1,10 @@
 #include "reportBackend.h"
+#include <QCoreApplication>
 
 MODULE_EXPORT void *CarsMileage50to200k(Context ctx)
 {
     return static_cast<void *>(new ReportBackend(ctx, {
-        QStringLiteral("Автомобили с пробегом 50-200 тыс. км"),
+        QCoreApplication::translate("Reports", "Автомобили с пробегом 50-200 тыс. км"),
         QString::fromUtf8(R"sql(
 SELECT a."Гос_номер" AS "Гос. номер",
        br."Название" AS "Марка",
@@ -21,7 +22,7 @@ JOIN LATERAL (SELECT t."Пробег", t."Дата_ТО"
 WHERE lt."Пробег" BETWEEN 50000 AND 200000
 ORDER BY lt."Пробег"
 )sql"),
-        QStringLiteral("Автомобили с пробегом 50-200 тыс км"),
+        QCoreApplication::translate("Reports", "Автомобили с пробегом 50-200 тыс км"),
         {
             QStringLiteral("Гос. номер"),
             QStringLiteral("Марка"),
