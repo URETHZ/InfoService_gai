@@ -53,6 +53,8 @@ set(QML_SOURCES
     qml/modules/dict/DictionaryPage.qml
     qml/modules/owners/Owners.qml
     qml/Theme.qml
+    qml/RecoveryPassword.qml
+    qml/modules/owners/CarsPage.qml
 )
 
 set(GAI_MODULE_COMMON
@@ -71,7 +73,6 @@ foreach(f IN LISTS QML_SOURCES)
         message(STATUS "QML пока нет, пропущен: ${f}")
     endif()
 endforeach()
-set(QML_SOURCES ${QML_READY})
 
 file(GLOB IMAGE_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/qml/images/icons/*.svg"
@@ -88,6 +89,8 @@ qt_add_qml_module(appGai
     SOURCES
         ${CPP_SOURCES}
         ${GAI_MODULE_COMMON}
+        src/auth/recoveryPasswordBackend.h
+        src/auth/recoveryPasswordBackend.cpp
 )
 
 
@@ -194,6 +197,8 @@ add_library(OWNERS SHARED
     libs/owners/ownersCommon.h
     src/include/ICrudBackend.h
     src/include/IOwnerBackend.h
+    libs/owners/carsBackend.h
+    libs/owners/carsBackend.cpp
     ${GAI_MODULE_COMMON}
 )
 target_include_directories(OWNERS PRIVATE src/include libs/owners)

@@ -59,7 +59,7 @@ QObject* LibsLoader::runModuleFunction(QString dllName, QString funcName, int me
     CreateFunc createModule = (CreateFunc)lib->resolve(funcName.toUtf8());
     if (createModule) {
         // Получаем права,выданные на данный модуль
-        int rights = Authorization::instance().getRightsToModule(menu_id);
+        int rights = (menu_id >= 0) ? Authorization::instance().getRightsToModule(menu_id) : 0xFF;
 
         Context ctx = { rights, executeQueryImpl, cancelRequestsImpl };
         // Получаем void* и приводим его к нашему интерфейсу

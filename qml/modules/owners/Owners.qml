@@ -356,8 +356,20 @@ Page {
                         text: "Автомобили"
                         visible: page.controller ? page.controller.canSelect : false
                         enabled: dataTable.hasSelection
-                        // TODO: показать автомобили выбранного лица (controller.loadCars(id))
-                        onClicked: {}
+
+                        onClicked: {
+                        const row = selectedRow()
+                                if (row < 0) return
+                                const ownerId = modelValue(row, "id")
+                                const ownerName = modelValue(row, "Фамилия") || modelValue(row, "Название_организации")
+                                const lib = LibsLoader.runModuleFunction("OWNERS", "Cars", 99)
+                                generalStack.push("CarsPage.qml", {
+                                              controller:  lib,
+                                              ownerId: ownerId,
+                                              ownerName: ownerName,
+                                              menuId: 99  // id пункта "Автомобили" в меню
+                                })
+                        }
                     }
                     PanelButton {
                         text: "ВУ"

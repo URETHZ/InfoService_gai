@@ -354,7 +354,7 @@ Page {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    // Здесь будет логика: mainStack.push("ForgotPassword.qml")
+                                    mainStack.push("RecoveryPassword.qml")
                                 }
                             }
                         }
