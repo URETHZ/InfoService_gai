@@ -31,6 +31,7 @@ set(CPP_SOURCES
     src/server/queryManager.cpp
     src/server/queryManager.h
 )
+set(APP_ICON_RESOURCE_WINDOWS "${CMAKE_CURRENT_SOURCE_DIR}/app_icon.rc")
 
 set(QML_SOURCES
     qml/Main.qml
@@ -76,11 +77,12 @@ endforeach()
 
 file(GLOB IMAGE_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/qml/images/icons/*.svg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.ico"
     "${CMAKE_CURRENT_SOURCE_DIR}/qml/images/authFrameImage/*.svg"
 )
 
 # ================= 1. ГОЛОВНОЙ МОДУЛЬ (.exe) =================
-qt_add_executable(appGai ${CPP_SOURCES})
+qt_add_executable(appGai ${CPP_SOURCES} ${APP_ICON_RESOURCE_WINDOWS} )
 
 qt_add_qml_module(appGai
     URI Gai

@@ -11,6 +11,7 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle("Basic");
 
     // app.setWindowIcon(QIcon("/qml/images/authFrameImage/i5.svg")); - иконка
+    //app.setWindowIcon(QIcon(":/qml/logo_gray.ico"));
 
     QQmlApplicationEngine engine;
     QObject::connect(
