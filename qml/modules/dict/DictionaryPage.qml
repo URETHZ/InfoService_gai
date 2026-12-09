@@ -539,6 +539,12 @@ Page {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
                             text: fieldBox.modelData.value
+                            // Названия в справочниках не длиннее 100 символов (точный предел и список
+                            // допустимых значений проверяет модуль); управляющие символы не вводятся
+                            maximumLength: fieldBox.fieldName === "Звание" ? 30
+                                     : (fieldBox.fieldName === "Фамилия" || fieldBox.fieldName === "Имя"
+                                        || fieldBox.fieldName === "Отчество") ? 50 : 100
+                            validator: RegularExpressionValidator { regularExpression: /[^\u0000-\u001f]*/ }
                             color: Theme.text
                             selectionColor: Theme.accent
                             selectByMouse: true

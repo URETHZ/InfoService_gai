@@ -1,6 +1,8 @@
 #include "databaseController.h"
 #include <QSqlDatabase>
 #include <QThread>
+#include <QRegularExpression>
+#include <QTimeZone>
 #include <QVariant>
 
 
@@ -45,7 +47,15 @@ bool DataBaseController::ConnectToDB(const QString &user)
     if(!connections.contains(name)){
         return false;
     }
-    connections.value(name).setConnectOptions("connect_timeout=5");
+    // Часовой пояс сеанса = часовой пояс этого компьютера. Иначе now()/CURRENT_TIMESTAMP в
+    // ограничениях таблиц (например, chk_ДТП_дата: дата не позже текущего момента) считаются по
+    // поясу сервера, и время «сейчас», введённое пользователем, оказывается «в будущем»
+    QString options = QStringLiteral("connect_timeout=5");
+    const QString zone = QString::fromLatin1(QTimeZone::systemTimeZoneId());
+    static const QRegularExpression zoneRx(QStringLiteral("^[A-Za-z0-9_+\\-]+(/[A-Za-z0-9_+\\-]+)*$"));
+    if (zoneRx.match(zone).hasMatch())
+        options += QStringLiteral(" options='-c TimeZone=%1'").arg(zone);
+    connections.value(name).setConnectOptions(options);
     return connections.value(name).open();
 }
 

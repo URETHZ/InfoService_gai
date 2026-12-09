@@ -411,6 +411,8 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
                                 placeholderText: fieldBox.fieldName.indexOf("Дата") === 0 ? "ДД.ММ.ГГГГ" : ""
+                                maximumLength: 10
+                                validator: RegularExpressionValidator { regularExpression: /[0-9.]{0,10}/ }
                                 placeholderTextColor: Theme.textDisabled
                                 color: Theme.text
                                 selectionColor: Theme.accent

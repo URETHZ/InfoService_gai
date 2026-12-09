@@ -1,6 +1,7 @@
 #include <QVariant>
 #include "companyBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 
 MODULE_EXPORT int moduleApiVersion()
 {
@@ -31,12 +32,21 @@ const Field kFields[] = {
 const char *kCompanyTable = R"(maindatabase."Юридическое_лицо")";
 const char *kOwnerTable   = R"(maindatabase."Владелец")";
 
-QVariant fieldValue(const Field &f, const QVariantMap &values)
+// Значение поля для запроса: пустое -> NULL, иначе проверенное и приведённое к виду БД.
+// false + текст ошибки, если значение недопустимо
+bool fieldValue(const Field &f, const QVariantMap &values, QVariant &result, QString &error)
 {
-    const QVariant v = values.value(QString::fromUtf8(f.name));
-    if (!hasValue(v))
-        return nullText();
-    return v.toString().trimmed();
+    const QString name = QString::fromUtf8(f.name);
+    const QVariant v = values.value(name);
+    if (!hasValue(v)) {
+        result = nullText();
+        return true;
+    }
+    QString text = v.toString();
+    if (!InputCheck::column(name, text, error))
+        return false;
+    result = text;
+    return true;
 }
 
 } // namespace
@@ -129,10 +139,16 @@ bool CompanyBackend::addRow(const QVariantMap &values)
             setError(tr("Не заполнено поле: %1").arg(QString::fromUtf8(f.name)));
             return false;
         }
+        QVariant value;
+        QString error;
+        if (!fieldValue(f, values, value, error)) {
+            setError(error);
+            return false;
+        }
         const QString p = QStringLiteral(":v%1").arg(n++);
         columns << QStringLiteral("\"%1\"").arg(QString::fromUtf8(f.name));
         exprs << p;
-        params.insert(p, fieldValue(f, values));
+        params.insert(p, value);
     }
 
     QString expr;
@@ -173,9 +189,15 @@ bool CompanyBackend::editRow(int row, const QVariantMap &values)
             setError(tr("Не заполнено поле: %1").arg(key));
             return false;
         }
+        QVariant value;
+        QString error;
+        if (!fieldValue(f, values, value, error)) {
+            setError(error);
+            return false;
+        }
         const QString p = QStringLiteral(":v%1").arg(n++);
         sets << QStringLiteral("\"%1\" = %2").arg(key, p);
-        params.insert(p, fieldValue(f, values));
+        params.insert(p, value);
     }
 
     QString expr;

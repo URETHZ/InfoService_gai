@@ -60,6 +60,7 @@ set(QML_SOURCES
     qml/RecoveryPassword.qml
     qml/modules/owners/CarsPage.qml
     qml/modules/owners/OwnerPicker.qml
+    qml/modules/owners/AccidentsPage.qml
 )
 
 set(GAI_MODULE_COMMON
@@ -143,6 +144,7 @@ add_library(REFER SHARED
     libs/dicts/dicts.cpp
     libs/dicts/inspectors.cpp
     src/include/ICrudBackend.h
+    src/include/inputCheck.h
     src/include/officeExport.h
     ${GAI_MODULE_COMMON}
 )
@@ -209,6 +211,7 @@ add_library(OWNERS SHARED
     libs/owners/ownersCommon.h
     src/include/ICrudBackend.h
     src/include/IOwnerBackend.h
+    src/include/inputCheck.h
     libs/owners/carsBackend.h
     libs/owners/carsBackend.cpp
     ${GAI_MODULE_COMMON}
@@ -216,6 +219,8 @@ add_library(OWNERS SHARED
     libs/owners/inspectionsBackend.cpp
     libs/owners/theftsBackend.h
     libs/owners/theftsBackend.cpp
+    libs/owners/accidentsBackend.h
+    libs/owners/accidentsBackend.cpp
 )
 target_include_directories(OWNERS PRIVATE src/include libs/owners)
 target_link_libraries(OWNERS PRIVATE Qt6::Core Qt6::Qml)

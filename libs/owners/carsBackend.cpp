@@ -1,5 +1,6 @@
 #include "carsBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 #include "moduleAPI.h"
 #include "IOwnerBackend.h"
 #include <QDate>
@@ -57,6 +58,10 @@ bool taxValue(const QVariantMap &values, double power, QVariant &tax, QString &e
     const double t = toDouble(input);
     if (t < 0.0) {
         error = QObject::tr("Годовой налог не может быть отрицательным");
+        return false;
+    }
+    if (t > 99999999.99) {
+        error = QObject::tr("Годовой налог слишком большой (не более 99 999 999,99)");
         return false;
     }
     tax = qRound(t * 100.0) / 100.0;
@@ -231,6 +236,16 @@ bool CarsBackend::addRow(const QVariantMap &values)
         return false;
     }
 
+    // Длины столбцов: Цвет varchar(30), Номер_двигателя varchar(20)
+    {
+        QString c = color, e = engine, lengthError;
+        if (!InputCheck::text(QStringLiteral("Цвет"), c, 30, lengthError)
+            || !InputCheck::text(QStringLiteral("Номер двигателя"), e, 20, lengthError)) {
+            setError(lengthError);
+            return false;
+        }
+    }
+
     // chk_авто_год: 1900..текущий год
     const int year = values.value(QStringLiteral("Год выпуска")).toInt();
     const int currentYear = QDate::currentDate().year();
@@ -350,7 +365,14 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
             setError(tr("Не заполнено поле: %1").arg(key));
             return false;
         }
-        sets << QStringLiteral("\"%1\" = ").arg(column) + p.add(s);
+        const int maxLen = key == QStringLiteral("Цвет") ? 30
+                         : key == QStringLiteral("Номер двигателя") ? 20 : 50;
+        QString checked = s, lengthError;
+        if (!InputCheck::text(key, checked, maxLen, lengthError)) {
+            setError(lengthError);
+            return false;
+        }
+        sets << QStringLiteral("\"%1\" = ").arg(column) + p.add(checked);
         return true;
     };
     if (!requiredText(QStringLiteral("Тип ТС"), QStringLiteral("Тип"))) return false;
@@ -404,6 +426,10 @@ bool CarsBackend::editCar(const QString &plate, const QVariantMap &values)
         const double t = toDouble(values.value(QStringLiteral("Годовой налог")));
         if (t < 0.0) {
             setError(tr("Годовой налог не может быть отрицательным"));
+            return false;
+        }
+        if (t > 99999999.99) {
+            setError(tr("Годовой налог слишком большой (не более 99 999 999,99)"));
             return false;
         }
         sets << QStringLiteral("\"Годовой_налог\" = ") + p.add(qRound(t * 100.0) / 100.0);

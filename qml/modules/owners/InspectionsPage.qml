@@ -443,6 +443,14 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
                                 placeholderText: fieldBox.fieldName.indexOf("Дата") === 0 ? "ДД.ММ.ГГГГ" : ""
+                                // Дата - только цифры и точки; суммы и пробег - число с двумя знаками; талон до 15 символов
+                                maximumLength: fieldBox.fieldName === "Номер талона" ? 15
+                                         : fieldBox.fieldName.indexOf("Дата") === 0 ? 10 : 11
+                                validator: RegularExpressionValidator {
+                                    regularExpression: fieldBox.fieldName === "Номер талона" ? /[^\u0000-\u001f]*/
+                                                     : fieldBox.fieldName.indexOf("Дата") === 0 ? /[0-9.]{0,10}/
+                                                     : /[0-9]{0,8}([.,][0-9]{0,2})?/
+                                }
                                 placeholderTextColor: Theme.textDisabled
                                 color: Theme.text
                                 selectionColor: Theme.accent

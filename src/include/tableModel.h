@@ -6,6 +6,7 @@
 #include <QVariantMap>
 #include <QStringList>
 #include <QDate>
+#include <QDateTime>
 #include <QMetaType>
 #include <algorithm>
 
@@ -160,6 +161,10 @@ private:
         if (isNum(a) && isNum(b)) { da = a.toDouble(); db = b.toDouble(); okA = okB = true; }
         else {
             const QString sa = a.toString().trimmed(), sb = b.toString().trimmed();
+            // дата со временем (столбец «Дата и время» в разделе ДТП)
+            const QDateTime ta = QDateTime::fromString(sa, QStringLiteral("dd.MM.yyyy HH:mm"));
+            const QDateTime tb = QDateTime::fromString(sb, QStringLiteral("dd.MM.yyyy HH:mm"));
+            if (ta.isValid() && tb.isValid()) return ta < tb ? -1 : (ta > tb ? 1 : 0);
             const QDate qa = QDate::fromString(sa, QStringLiteral("dd.MM.yyyy"));
             const QDate qb = QDate::fromString(sb, QStringLiteral("dd.MM.yyyy"));
             if (qa.isValid() && qb.isValid()) return qa < qb ? -1 : (qa > qb ? 1 : 0);

@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include "personBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 
 // moduleApiVersion для всей Owners.dll экспортируется в company.cpp
 
@@ -53,10 +54,15 @@ bool fieldExpr(const Field &f, const QVariantMap &values, SqlParams &params,
             error = QCoreApplication::translate("PersonBackend", "Неверная дата в поле: %1").arg(name);
             return false;
         }
+        if (!InputCheck::pastDate(name, iso, error))   // не раньше 1900 и не в будущем (chk_физ_дата_выдачи)
+            return false;
         expr = QStringLiteral("CAST(%1 AS date)").arg(params.add(iso));
         return true;
     }
-    expr = params.add(v.toString().trimmed());
+    QString text = v.toString();
+    if (!InputCheck::column(name, text, error))   // формат и длина по правилам столбца
+        return false;
+    expr = params.add(text);
     return true;
 }
 

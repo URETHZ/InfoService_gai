@@ -2041,4 +2041,288 @@ PostgreSQL. Здесь же можно выбрать картинку экра�
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неверная дата и время ДТП (нужно ДД.ММ.ГГГГ ЧЧ:ММ)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Год ДТП не может быть раньше 1900</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Дата и время ДТП не могут быть в будущем</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AccidentsBackend</name>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Недостаточно прав для чтения</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Не удалось отправить запрос</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Недостаточно прав для добавления</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неизвестный тип ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неизвестная степень тяжести</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Номер дома: цифры и не более одной русской буквы (например, 25А)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Описание не должно быть длиннее 1000 символов</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Добавьте хотя бы одного участника ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Изменение ДТП в этом разделе не предусмотрено</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Удаление ДТП в этом разделе не предусмотрено</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Не указан идентификатор ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AccidentsPage</name>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не указан —</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не указана —</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не назначен —</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Укажите дату и время ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время: ДД.ММ.ГГГГ ЧЧ:ММ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Такой даты или времени не существует</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Год ДТП не может быть раньше 1900</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время ДТП не могут быть в будущем</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер дома: не более 10 символов</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер дома: цифры и не более одной русской буквы (например, 25А)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Описание: не более 1000 символов</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавить</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Выполнить SQL-запрос</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавьте хотя бы одного участника ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Автомобиль %1 уже в списке участников</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Новое ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Обстоятельства</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>ДД.ММ.ГГГГ ЧЧ:ММ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Тип ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Степень тяжести</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Виновник скрылся</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Да</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Нет</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Город</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Улица</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер ближайшего дома</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>например, 25А</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Инспектор</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Описание</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Что произошло (необязательно)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Найдите автомобиль и добавьте его в список участников</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавить в участники</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Сохранить</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Отмена</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники ДТП</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники не указаны.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Закрыть</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

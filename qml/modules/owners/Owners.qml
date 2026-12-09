@@ -45,6 +45,35 @@ Page {
         "Номер_дома": qsTr("например, 25А")
     })
 
+
+    // Ограничения ввода в полях редактора (повторяют ограничения БД; точную проверку делает
+    // модуль перед записью, здесь - только чтобы нельзя было набрать заведомо лишнее)
+    readonly property var fieldMaxLength: ({
+        "Фамилия": 50,
+        "Имя": 50,
+        "Отчество": 50,
+        "Фамилия_руководителя": 50,
+        "Имя_руководителя": 50,
+        "Отчество_руководителя": 50,
+        "Название_организации": 200,
+        "Кем_выдан": 200,
+        "Серия_паспорта": 4,
+        "Номер_паспорта": 6,
+        "Код_ОК_028_2012": 10,
+        "Аббревиатура": 10,
+        "Телефон": 20,
+        "Номер_дома": 10,
+        "Дата_выдачи": 10
+    })
+    readonly property var fieldPatterns: ({
+        "Серия_паспорта": /[0-9]{0,4}/,
+        "Номер_паспорта": /[0-9]{0,6}/,
+        "Код_ОК_028_2012": /[0-9]{0,10}/,
+        "Телефон": /[+0-9 ()\\-]{0,20}/,
+        "Номер_дома": /[0-9]{0,9}[а-яА-Я]?/,
+        "Дата_выдачи": /[0-9.]{0,10}/
+    })
+
     // Редактор записи (добавление и изменение)
     property string editorMode: ""   // "" - закрыт, "add", "edit" или "delete"
     property var editorFields: []    // [{ name, value, optional }]
@@ -563,6 +592,10 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
                                 placeholderText: page.fieldHints[fieldBox.fieldName] ?? ""
+                                maximumLength: page.fieldMaxLength[fieldBox.fieldName] ?? 200
+                                validator: RegularExpressionValidator {
+                                    regularExpression: page.fieldPatterns[fieldBox.fieldName] ?? /[^\u0000-\u001f]*/
+                                }
                                 placeholderTextColor: Theme.textDisabled
                                 color: Theme.text
                                 selectionColor: Theme.accent
@@ -748,6 +781,8 @@ Page {
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
                             placeholderText: qsTr("например, 54АА123456")
+                            maximumLength: 12
+                            validator: RegularExpressionValidator { regularExpression: /[0-9А-Яа-яA-Za-z ]{0,12}/ }
                             placeholderTextColor: Theme.textDisabled
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent
@@ -769,6 +804,8 @@ Page {
                             Layout.preferredHeight: 32
                             readOnly: card.isView && !page.licenseEditing
                             placeholderText: qsTr("ДД.ММ.ГГГГ")
+                            maximumLength: 10
+                            validator: RegularExpressionValidator { regularExpression: /[0-9.]{0,10}/ }
                             placeholderTextColor: Theme.textDisabled
                             color: readOnly ? Theme.textDisabled : Theme.text
                             selectionColor: Theme.accent

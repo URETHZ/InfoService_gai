@@ -29,6 +29,30 @@ Page {
         "Руль": ["правый", "левый"]
     })
 
+
+    // Ограничения ввода в полях редактора (повторяют ограничения БД; точную проверку делает
+    // модуль перед записью, здесь - только чтобы нельзя было набрать заведомо лишнее)
+    readonly property var fieldMaxLength: ({
+        "Гос. номер": 9,
+        "Цвет": 30,
+        "Номер двигателя": 20,
+        "VIN": 17,
+        "Год выпуска": 4,
+        "Объём двигателя": 4,
+        "Мощность": 6,
+        "Годовой налог": 11,
+        "Дата постановки на учёт": 10
+    })
+    readonly property var fieldPatterns: ({
+        "Гос. номер": /[0-9А-Яа-яA-Za-z]{0,9}/,
+        "Год выпуска": /[0-9]{0,4}/,
+        "Объём двигателя": /[0-9]{0,2}([.,][0-9]?)?/,
+        "Мощность": /[0-9]{0,3}([.,][0-9]{0,2})?/,
+        "Годовой налог": /[0-9]{0,8}([.,][0-9]{0,2})?/,
+        "VIN": /[A-Za-z0-9]{0,17}/,
+        "Дата постановки на учёт": /[0-9.]{0,10}/
+    })
+
     readonly property var fieldHints: ({
         "Гос. номер": qsTr("например, А123ВС154"),
         "Марка": qsTr("из справочника марок"),
@@ -582,6 +606,10 @@ Page {
                                 Layout.preferredHeight: 32
                                 text: fieldBox.modelData.value
                                 placeholderText: page.fieldHints[fieldBox.fieldName] ?? ""
+                                maximumLength: page.fieldMaxLength[fieldBox.fieldName] ?? 200
+                                validator: RegularExpressionValidator {
+                                    regularExpression: page.fieldPatterns[fieldBox.fieldName] ?? /[^\u0000-\u001f]*/
+                                }
                                 placeholderTextColor: Theme.textDisabled
                                 color: Theme.text
                                 selectionColor: Theme.accent

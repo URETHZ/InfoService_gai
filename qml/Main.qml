@@ -74,7 +74,8 @@ ApplicationWindow {
         // Страницы, которые определяются не по menu_id, а по функции модуля
         // (пункт «Автомобили» можно переносить по меню - его menu_id от этого не зависит)
         readonly property var funcPageMapping: ({
-            "Cars": "modules/owners/CarsPage.qml"
+            "Cars": "modules/owners/CarsPage.qml",
+            "Accidents": "modules/owners/AccidentsPage.qml"   // раздел «ДТП» (корневой пункт меню)
         })
 
         // Функция получения пути

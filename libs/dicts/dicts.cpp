@@ -1,5 +1,7 @@
 //#include "moduleAPI.h"
 #include "ICrudBackend.h"
+#include "inputCheck.h"
+#include <QCoreApplication>
 #include <QVariant>
 #include "tableModel.h"
 
@@ -26,9 +28,12 @@ public:
     }
 
     Q_INVOKABLE bool addRow(const QVariantMap &values) override {
+        QString name;
+        if (!checkName(values, name))
+            return false;
         QString insertStr = QString("INSERT INTO maindatabase.%1 (Название) VALUES (:value);").arg(m_tableName);
         QVariantMap params;
-        params.insert(":value", values.value("Название"));
+        params.insert(":value", name);
 
         QByteArray sqlUtf8 = insertStr.toUtf8();
         int id = getContext().executeQuery(this, sqlUtf8.constData(), &params, &ICrudBackend::modifyCallback, MAINSCHEMA);
@@ -36,9 +41,12 @@ public:
     }
 
     Q_INVOKABLE bool editRow(int row, const QVariantMap &values) override {
+        QString name;
+        if (!checkName(values, name))
+            return false;
         QString updateStr = QString("UPDATE maindatabase.%1 SET Название = :value WHERE id = :term").arg(m_tableName);
         QVariantMap params;
-        params.insert(":value", values.value("Название"));
+        params.insert(":value", name);
         params.insert(":term", row);
 
         QByteArray sqlUtf8 = updateStr.toUtf8();
@@ -72,6 +80,31 @@ public:
     }
 
 private:
+    // Проверка названия по правилам таблицы (chk_*_название, длина varchar, список категорий ВУ)
+    bool checkName(const QVariantMap &values, QString &name) {
+        name = values.value("Название").toString().trimmed();
+        if (name.isEmpty()) {
+            setError(QCoreApplication::translate("ReferenceModule", "Не заполнено поле: Название"));
+            return false;
+        }
+        QString error;
+        if (m_tableName == "Категория_ВУ") {
+            if (!InputCheck::licenseCategories().contains(name)) {
+                setError(QCoreApplication::translate("ReferenceModule", "Категория ВУ: допустимо %1 (регистр важен)")
+                             .arg(InputCheck::licenseCategories().join(", ")));
+                return false;
+            }
+            return true;
+        }
+        // Город, Улица, Отдел - varchar(100); Марка, Модель - varchar(50)
+        const int maxLen = (m_tableName == "Марка" || m_tableName == "Модель") ? 50 : 100;
+        if (!InputCheck::text("Название", name, maxLen, error)) {
+            setError(error);
+            return false;
+        }
+        return true;
+    }
+
     QString m_tableName;
     std::unique_ptr<TableModel> m_model;
 };

@@ -1,15 +1,35 @@
 #include "inspectionsBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 #include "moduleAPI.h"
+
+#include <QCoreApplication>
 
 using namespace OwnersSql;
 
 namespace {
-double toDouble(const QVariant &v)
+// Пределы столбцов numeric(10,2): Пробег, Оплата_ТО, Оплата_знака
+const double kMaxNumeric = 99999999.99;
+
+// Дата ТО: корректная, не раньше 1900 и не позже сегодня (chk_ТО_дата)
+bool checkInspectionDate(const QVariant &v, QString &iso, QString &error)
 {
-    QString s = v.toString().trimmed();
-    s.replace(QLatin1Char(','), QLatin1Char('.'));
-    return s.toDouble();
+    if (!parseDate(v, iso)) {
+        error = QCoreApplication::translate("InspectionsBackend", "Неверная дата ТО (нужно ДД.ММ.ГГГГ)");
+        return false;
+    }
+    return InputCheck::pastDate(QStringLiteral("Дата ТО"), iso, error);
+}
+
+// Талон: обязателен, varchar(15)
+bool checkTicket(const QVariant &v, QString &ticket, QString &error)
+{
+    ticket = v.toString().trimmed();
+    if (ticket.isEmpty()) {
+        error = QCoreApplication::translate("InspectionsBackend", "Не заполнено поле: Номер талона");
+        return false;
+    }
+    return InputCheck::text(QStringLiteral("Номер талона"), ticket, 15, error);
 }
 } // namespace
 
@@ -112,17 +132,14 @@ bool InspectionsBackend::addRow(const QVariantMap &values)
         setError(tr("Не выбран автомобиль"));
         return false;
     }
-    QString dateIso;
-    if (!parseDate(values.value(QStringLiteral("Дата ТО")), dateIso)) {
-        setError(tr("Неверная дата ТО (нужно ДД.ММ.ГГГГ)"));
-        return false;
-    }
-    const double probeg = toDouble(values.value(QStringLiteral("Пробег")));
-    const double oplata = toDouble(values.value(QStringLiteral("Оплата ТО")));
-    const double oplataZnaka = toDouble(values.value(QStringLiteral("Оплата знака")));
-    const QString nomer = values.value(QStringLiteral("Номер талона")).toString().trimmed();
-    if (nomer.isEmpty()) {
-        setError(tr("Не заполнено поле: Номер талона"));
+    QString dateIso, error, nomer;
+    double probeg = 0, oplata = 0, oplataZnaka = 0;
+    if (!checkInspectionDate(values.value(QStringLiteral("Дата ТО")), dateIso, error)
+        || !InputCheck::money(QStringLiteral("Пробег"), values.value(QStringLiteral("Пробег")), 0, kMaxNumeric, probeg, error)
+        || !InputCheck::money(QStringLiteral("Оплата ТО"), values.value(QStringLiteral("Оплата ТО")), 0, kMaxNumeric, oplata, error)
+        || !InputCheck::money(QStringLiteral("Оплата знака"), values.value(QStringLiteral("Оплата знака")), 0, kMaxNumeric, oplataZnaka, error)
+        || !checkTicket(values.value(QStringLiteral("Номер талона")), nomer, error)) {
+        setError(error);
         return false;
     }
     const int inspector = values.value(QStringLiteral("Инспектор")).toInt();
@@ -157,23 +174,32 @@ bool InspectionsBackend::editRow(int id, const QVariantMap &values)
     SqlParams p;
 
     if (values.contains(QStringLiteral("Дата ТО"))) {
-        QString iso;
-        if (!parseDate(values.value(QStringLiteral("Дата ТО")), iso)) {
-            setError(tr("Неверная дата ТО (нужно ДД.ММ.ГГГГ)"));
+        QString iso, error;
+        if (!checkInspectionDate(values.value(QStringLiteral("Дата ТО")), iso, error)) {
+            setError(error);
             return false;
         }
         sets << QStringLiteral("\"Дата_ТО\" = CAST(") + p.add(iso) + QStringLiteral(" AS date)");
     }
-    if (values.contains(QStringLiteral("Пробег")))
-        sets << QStringLiteral("\"Пробег\" = ") + p.add(toDouble(values.value(QStringLiteral("Пробег"))));
-    if (values.contains(QStringLiteral("Оплата ТО")))
-        sets << QStringLiteral("\"Оплата_ТО\" = ") + p.add(toDouble(values.value(QStringLiteral("Оплата ТО"))));
-    if (values.contains(QStringLiteral("Оплата знака")))
-        sets << QStringLiteral("\"Оплата_знака\" = ") + p.add(toDouble(values.value(QStringLiteral("Оплата знака"))));
+    const struct { const char *key; const char *column; } kMoney[] = {
+        { "Пробег", "Пробег" }, { "Оплата ТО", "Оплата_ТО" }, { "Оплата знака", "Оплата_знака" }
+    };
+    for (const auto &m : kMoney) {
+        const QString key = QString::fromUtf8(m.key);
+        if (!values.contains(key))
+            continue;
+        double amount = 0;
+        QString error;
+        if (!InputCheck::money(key, values.value(key), 0, kMaxNumeric, amount, error)) {
+            setError(error);
+            return false;
+        }
+        sets << QStringLiteral("\"%1\" = ").arg(QString::fromUtf8(m.column)) + p.add(amount);
+    }
     if (values.contains(QStringLiteral("Номер талона"))) {
-        const QString nomer = values.value(QStringLiteral("Номер талона")).toString().trimmed();
-        if (nomer.isEmpty()) {
-            setError(tr("Не заполнено поле: Номер талона"));
+        QString nomer, error;
+        if (!checkTicket(values.value(QStringLiteral("Номер талона")), nomer, error)) {
+            setError(error);
             return false;
         }
         sets << QStringLiteral("\"Номер_талона\" = ") + p.add(nomer);

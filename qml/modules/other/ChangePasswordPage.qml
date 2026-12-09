@@ -78,6 +78,7 @@ Page {
                 Layout.topMargin: 4
             }
             TextField {
+                maximumLength: 64
                 id: oldInput
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
@@ -108,6 +109,7 @@ Page {
                 font.pixelSize: Theme.fs(13)
             }
             TextField {
+                maximumLength: 64
                 id: newInput
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34

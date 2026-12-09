@@ -1,5 +1,6 @@
 #include "personBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 
 #include <QRegularExpression>
 
@@ -28,6 +29,18 @@ QStringList parseCategories(const QVariant &v)
             clean << t;
     }
     return clean;
+}
+
+// Категории только из справочника: неизвестные не пропускаем молча, а сообщаем об ошибке
+bool unknownCategory(const QStringList &cats, QString &name)
+{
+    for (const QString &c : cats) {
+        if (!InputCheck::licenseCategories().contains(c)) {
+            name = c;
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace
@@ -150,19 +163,32 @@ bool PersonBackend::addLicense(int personId, const QVariantMap &values)
         setLicenseError(tr("Недостаточно прав для добавления"));
         return false;
     }
-    const QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
+    QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
     if (number.isEmpty()) {
         setLicenseError(tr("Не заполнено поле: Номер_ВУ"));
         return false;
     }
-    QString date;
+    QString date, checkError;
+    if (!InputCheck::licenseNumber(number, checkError)) {   // chk_ВУ_номер
+        setLicenseError(checkError);
+        return false;
+    }
     if (!parseDate(values.value(QStringLiteral("Дата_выдачи")), date)) {
         setLicenseError(tr("Неверная дата в поле: Дата_выдачи"));
+        return false;
+    }
+    if (!InputCheck::pastDate(QStringLiteral("Дата_выдачи"), date, checkError)) {   // chk_ВУ_дата
+        setLicenseError(checkError);
         return false;
     }
     const QStringList cats = parseCategories(values.value(QStringLiteral("Категории")));
     if (cats.isEmpty()) {
         setLicenseError(tr("Укажите хотя бы одну категорию"));
+        return false;
+    }
+    if (QString bad; unknownCategory(cats, bad)) {
+        setLicenseError(tr("Неизвестная категория: %1. Допустимо: %2")
+                            .arg(bad, InputCheck::licenseCategories().join(QStringLiteral(", "))));
         return false;
     }
 
@@ -186,14 +212,22 @@ bool PersonBackend::editLicense(int licenseId, const QVariantMap &values)
         setLicenseError(tr("Недостаточно прав для изменения"));
         return false;
     }
-    const QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
+    QString number = values.value(QStringLiteral("Номер_ВУ")).toString().trimmed();
     if (number.isEmpty()) {
         setLicenseError(tr("Не заполнено поле: Номер_ВУ"));
         return false;
     }
-    QString date;
+    QString date, checkError;
+    if (!InputCheck::licenseNumber(number, checkError)) {   // chk_ВУ_номер
+        setLicenseError(checkError);
+        return false;
+    }
     if (!parseDate(values.value(QStringLiteral("Дата_выдачи")), date)) {
         setLicenseError(tr("Неверная дата в поле: Дата_выдачи"));
+        return false;
+    }
+    if (!InputCheck::pastDate(QStringLiteral("Дата_выдачи"), date, checkError)) {   // chk_ВУ_дата
+        setLicenseError(checkError);
         return false;
     }
 
@@ -210,6 +244,11 @@ bool PersonBackend::editLicense(int licenseId, const QVariantMap &values)
     const QStringList cats = parseCategories(values.value(QStringLiteral("Категории")));
     if (cats.isEmpty()) {
         setLicenseError(tr("Укажите хотя бы одну категорию"));
+        return false;
+    }
+    if (QString bad; unknownCategory(cats, bad)) {
+        setLicenseError(tr("Неизвестная категория: %1. Допустимо: %2")
+                            .arg(bad, InputCheck::licenseCategories().join(QStringLiteral(", "))));
         return false;
     }
 
@@ -255,6 +294,11 @@ bool PersonBackend::addLicenseCategory(int licenseId, const QString &category)
     const QString name = category.trimmed();
     if (name.isEmpty()) {
         setLicenseError(tr("Укажите категорию"));
+        return false;
+    }
+    if (!InputCheck::licenseCategories().contains(name)) {
+        setLicenseError(tr("Неизвестная категория: %1. Допустимо: %2")
+                            .arg(name, InputCheck::licenseCategories().join(QStringLiteral(", "))));
         return false;
     }
 

@@ -1,5 +1,6 @@
 #include "theftsBackend.h"
 #include "ownersCommon.h"
+#include "inputCheck.h"
 #include "moduleAPI.h"
 
 using namespace OwnersSql;
@@ -90,9 +91,13 @@ bool TheftsBackend::addRow(const QVariantMap &values)
         setError(tr("Не выбран автомобиль"));
         return false;
     }
-    QString dateIso;
+    QString dateIso, dateError;
     if (!parseDate(values.value(QStringLiteral("Дата угона")), dateIso)) {
         setError(tr("Неверная дата угона (нужно ДД.ММ.ГГГГ)"));
+        return false;
+    }
+    if (!InputCheck::pastDate(QStringLiteral("Дата угона"), dateIso, dateError)) {   // chk_угон_дата
+        setError(dateError);
         return false;
     }
     const bool wanted = values.value(QStringLiteral("Статус")).toString().trimmed()
@@ -119,9 +124,13 @@ bool TheftsBackend::editRow(int id, const QVariantMap &values)
     SqlParams p;
 
     if (values.contains(QStringLiteral("Дата угона"))) {
-        QString iso;
+        QString iso, dateError;
         if (!parseDate(values.value(QStringLiteral("Дата угона")), iso)) {
             setError(tr("Неверная дата угона (нужно ДД.ММ.ГГГГ)"));
+            return false;
+        }
+        if (!InputCheck::pastDate(QStringLiteral("Дата угона"), iso, dateError)) {
+            setError(dateError);
             return false;
         }
         sets << QStringLiteral("\"Дата_угона\" = CAST(") + p.add(iso) + QStringLiteral(" AS date)");

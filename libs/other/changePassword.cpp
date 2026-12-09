@@ -4,6 +4,12 @@
 #include "defenitions.h"
 #include "hexByArgon2.h"
 
+namespace {
+// Требования к новому паролю (меняются здесь)
+const int kMinPasswordLength = 6;   // как при восстановлении пароля
+const int kMaxPasswordLength = 64;
+}
+
 MODULE_EXPORT int moduleApiVersion()
 {
     return MODULE_API_VERSION;
@@ -58,6 +64,23 @@ bool ChangePasswordBackend::changePassword(const QString &login, const QString &
     }
     if (oldPassword == newPassword) {
         setError(tr("Новый пароль должен отличаться от старого"));
+        return false;
+    }
+    // Требования к новому паролю (старый не проверяем: он мог быть задан по прежним правилам)
+    if (newPassword.size() < kMinPasswordLength) {
+        setError(tr("Новый пароль слишком короткий: не менее %1 символов").arg(kMinPasswordLength));
+        return false;
+    }
+    if (newPassword.size() > kMaxPasswordLength) {
+        setError(tr("Новый пароль слишком длинный: не более %1 символов").arg(kMaxPasswordLength));
+        return false;
+    }
+    if (newPassword != newPassword.trimmed()) {
+        setError(tr("Пароль не должен начинаться или заканчиваться пробелом"));
+        return false;
+    }
+    if (newPassword.compare(login.trimmed(), Qt::CaseInsensitive) == 0) {
+        setError(tr("Пароль не должен совпадать с логином"));
         return false;
     }
 

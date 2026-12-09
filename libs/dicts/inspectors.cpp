@@ -1,4 +1,5 @@
 #include "ICrudBackend.h"
+#include "inputCheck.h"
 #include <QCoreApplication>
 #include <QVariant>
 #include <QStringList>
@@ -125,8 +126,8 @@ private:
     // Проверка и подготовка параметров :last, :first, :middle, :rank
     bool collect(const QVariantMap &values, QVariantMap &params, bool)
     {
-        const QString last  = values.value(QStringLiteral("Фамилия")).toString().trimmed();
-        const QString first = values.value(QStringLiteral("Имя")).toString().trimmed();
+        QString last  = values.value(QStringLiteral("Фамилия")).toString().trimmed();
+        QString first = values.value(QStringLiteral("Имя")).toString().trimmed();
         const QString rank  = values.value(QStringLiteral("Звание")).toString().trimmed().toLower();
 
         if (last.isEmpty())  { setError(QCoreApplication::translate("InspectorModule", "Не заполнено поле: Фамилия")); return false; }
@@ -137,11 +138,19 @@ private:
             return false;
         }
 
-        const QVariant mid = values.value(QStringLiteral("Отчество"));
+        // Формат ФИО: буквы, пробел, дефис, апостроф; не длиннее 50 символов (varchar(50))
+        QString error;
+        QString middle = values.value(QStringLiteral("Отчество")).toString().trimmed();
+        if (!InputCheck::personName(QStringLiteral("Фамилия"), last, 50, error)
+            || !InputCheck::personName(QStringLiteral("Имя"), first, 50, error)
+            || !InputCheck::personName(QStringLiteral("Отчество"), middle, 50, error)) {
+            setError(error);
+            return false;
+        }
+
         params.insert(QStringLiteral(":last"), last);
         params.insert(QStringLiteral(":first"), first);
-        params.insert(QStringLiteral(":middle"),
-                      hasValue(mid) ? QVariant(mid.toString().trimmed()) : nullText());
+        params.insert(QStringLiteral(":middle"), middle.isEmpty() ? nullText() : QVariant(middle));
         params.insert(QStringLiteral(":rank"), rank);
         return true;
     }

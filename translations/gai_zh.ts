@@ -2174,4 +2174,288 @@ SELECT 查询的结果会直接显示在表格中。您可以通过
         <translation>关闭</translation>
     </message>
 </context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неверная дата и время ДТП (нужно ДД.ММ.ГГГГ ЧЧ:ММ)</source>
+        <translation>事故日期和时间无效（格式应为 DD.MM.YYYY HH:MM）</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Год ДТП не может быть раньше 1900</source>
+        <translation>事故年份不能早于 1900 年</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Дата и время ДТП не могут быть в будущем</source>
+        <translation>事故日期和时间不能晚于当前时间</translation>
+    </message>
+</context>
+<context>
+    <name>AccidentsBackend</name>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>ДТП</source>
+        <translation>交通事故</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Недостаточно прав для чтения</source>
+        <translation>没有读取权限</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Не удалось отправить запрос</source>
+        <translation>无法发送请求</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Недостаточно прав для добавления</source>
+        <translation>没有添加权限</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неизвестный тип ДТП</source>
+        <translation>未知的事故类型</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Неизвестная степень тяжести</source>
+        <translation>未知的严重程度</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Номер дома: цифры и не более одной русской буквы (например, 25А)</source>
+        <translation>门牌号：数字，后面最多跟一个俄文字母（例如 25А）</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Описание не должно быть длиннее 1000 символов</source>
+        <translation>描述不得超过 1000 个字符</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Добавьте хотя бы одного участника ДТП</source>
+        <translation>请至少添加一名事故参与车辆</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Изменение ДТП в этом разделе не предусмотрено</source>
+        <translation>此分区不支持修改交通事故</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Удаление ДТП в этом разделе не предусмотрено</source>
+        <translation>此分区不支持删除交通事故</translation>
+    </message>
+    <message>
+        <location filename="../libs/owners/accidentsBackend.cpp" line="1"/>
+        <source>Не указан идентификатор ДТП</source>
+        <translation>未指定交通事故标识</translation>
+    </message>
+</context>
+<context>
+    <name>AccidentsPage</name>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не указан —</source>
+        <translation>— 未指定 —</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не указана —</source>
+        <translation>— 未指定 —</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>— не назначен —</source>
+        <translation>— 未指派 —</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Укажите дату и время ДТП</source>
+        <translation>请输入事故日期和时间</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время: ДД.ММ.ГГГГ ЧЧ:ММ</source>
+        <translation>日期和时间：DD.MM.YYYY HH:MM</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Такой даты или времени не существует</source>
+        <translation>该日期或时间不存在</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Год ДТП не может быть раньше 1900</source>
+        <translation>事故年份不能早于 1900 年</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время ДТП не могут быть в будущем</source>
+        <translation>事故日期和时间不能晚于当前时间</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер дома: не более 10 символов</source>
+        <translation>门牌号：不超过 10 个字符</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер дома: цифры и не более одной русской буквы (например, 25А)</source>
+        <translation>门牌号：数字，后面最多跟一个俄文字母（例如 25А）</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Описание: не более 1000 символов</source>
+        <translation>描述：不超过 1000 个字符</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавить</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники</source>
+        <translation>参与车辆</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Выполнить SQL-запрос</source>
+        <translation>执行 SQL 查询</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавьте хотя бы одного участника ДТП</source>
+        <translation>请至少添加一名事故参与车辆</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Автомобиль %1 уже в списке участников</source>
+        <translation>汽车 %1 已在参与车辆列表中</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Новое ДТП</source>
+        <translation>新建交通事故</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Обстоятельства</source>
+        <translation>事故经过</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники (%1)</source>
+        <translation>参与车辆 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Дата и время</source>
+        <translation>日期和时间</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>ДД.ММ.ГГГГ ЧЧ:ММ</source>
+        <translation>DD.MM.YYYY HH:MM</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Тип ДТП</source>
+        <translation>事故类型</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Степень тяжести</source>
+        <translation>严重程度</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Виновник скрылся</source>
+        <translation>肇事者逃逸</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Да</source>
+        <translation>是</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Нет</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Город</source>
+        <translation>城市</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Улица</source>
+        <translation>街道</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Номер ближайшего дома</source>
+        <translation>最近的门牌号</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>например, 25А</source>
+        <translation>例如 25А</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Инспектор</source>
+        <translation>检查员</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Описание</source>
+        <translation>描述</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Что произошло (необязательно)</source>
+        <translation>事故经过说明（选填）</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Найдите автомобиль и добавьте его в список участников</source>
+        <translation>查找汽车并将其添加到参与车辆列表</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Добавить в участники</source>
+        <translation>添加为参与车辆</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Сохранить</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Отмена</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники ДТП</source>
+        <translation>事故参与车辆</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Участники не указаны.</source>
+        <translation>未指定参与车辆。</translation>
+    </message>
+    <message>
+        <location filename="../qml/modules/owners/AccidentsPage.qml" line="1"/>
+        <source>Закрыть</source>
+        <translation>关闭</translation>
+    </message>
+</context>
 </TS>
